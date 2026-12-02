@@ -9,7 +9,7 @@
 //!
 //! LibGM does not free you from all redundancies found in the data file format.
 //! It does not aim to restore a data file into a classic GameMaker project structure.
-//! This tradeoff makes parsing and building faster, allows you to view and edit slightly malformed
+//! This tradeoff makes loading and savig data files faster, allows you to view and edit slightly malformed
 //! data files, and stays as close to the original data file layout when serializing.
 //! Perhaps there can be a high-level crate in the future that abstracts on this library.
 //!
@@ -60,7 +60,7 @@
 //! # Ok(()) }
 //! ```
 //!
-//! More complicated parsing for data files stored in memory:
+//! More complicated deserialization for data files stored in memory:
 //! ```no_run
 //! # fn some_sophisticated_source() -> &'static [u8] { &[] }
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -93,7 +93,7 @@
 //! Other games may encounter some issues.
 //! Please report them to the attached Codeberg repository.
 //!
-//! LibGM is designed to roundtrip: Parsing a data file and then building it
+//! LibGM is designed to roundtrip: Loading a data file and then saving it
 //! without any modifications should produce the same exact output file.
 //! If this assertion fails for some game, you can report this issue as well.
 //!
@@ -164,7 +164,7 @@
 //
 #![allow(
     // Reading data can always fail (e.g. trying to read out of bounds).
-    // Almost all parser related functions have to read
+    // Almost all deserialization related functions have to read
     // data at some point down the call hierarchy.
     // Putting the same `# Errors` header everywhere is meaningless.
     clippy::missing_errors_doc,
@@ -182,7 +182,7 @@
 
     // "Cast from usize to u32 can truncate".
     // This is irrelevant because all `usize`s are related to element count or data length.
-    // If either of those is out of `u32` bounds, the data reading/parsing will fail anyway
+    // If either of those is out of `u32` bounds, then deserialization will fail anyway
     // since data files are only allowed to be smaller than 2 GB (`i32` limit).
     clippy::cast_possible_truncation,
 

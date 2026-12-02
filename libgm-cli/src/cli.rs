@@ -28,7 +28,7 @@ pub struct Args {
     #[arg(long)]
     pub fatal: bool,
 
-    /// Whether to allow invalid constants / alignment while parsing.
+    /// Whether to allow invalid constants / alignment while deserializing.
     ///
     /// Default: false
     #[arg(long)]

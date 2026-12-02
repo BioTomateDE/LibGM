@@ -1,6 +1,6 @@
 [package]
 name = "libgm"
-version = "0.8.1"
+version = "0.8.2"
 description = "A tool for unpacking and modding GameMaker games"
 keywords = ["gamemaker", "modding", "undertale", "deltarune"]
 categories = ["parser-implementations", "game-development", "encoding"]
@@ -11,8 +11,9 @@ repository.workspace = true
 license.workspace = true
 
 [features]
-default = ["catch-panic", "check-integrity", "bzip2-image", "png-image"]
+default = ["catch-panic", "check-integrity", "bzip2-image", "png-image", "mmap"]
 catch-panic = []
+mmap = ["memmap2"]
 check-integrity = []
 bzip2-image = ["dep:bzip2"]
 png-image = ["image/png"]
@@ -27,3 +28,4 @@ bzip2 = { version = "0.6", optional = true }           # BZip2+QOI encoded image
 dotnet-rng = "1.0"                                     # GMS2 general info checksum
 image = { version = "0.25", default-features = false } # Texture Pages (+ PNG)
 log = "0.4"
+memmap2 = { version = "0.9", optional = true }

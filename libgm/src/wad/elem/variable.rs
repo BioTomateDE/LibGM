@@ -178,7 +178,7 @@ fn read_occurrence_chain(
     reader.chunk = reader
         .chunks
         .get(ChunkName::CODE)
-        .ok_or("Chunk CODE not set while parsing variable occurrences")?;
+        .ok_or("Chunk CODE not set while deserializing variable occurrences")?;
 
     reader.cur_pos = first_occurrence_pos + 4;
 

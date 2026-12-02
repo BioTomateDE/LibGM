@@ -15,6 +15,7 @@ use std::path::PathBuf;
 use std::time::Duration;
 use std::time::Instant;
 
+use libgm::gml::Code;
 use libgm::prelude::*;
 use libgm::wad::data::GMData;
 use libgm::wad::load::LoadingOptions;
@@ -25,10 +26,9 @@ use self::diff::print_diffs;
 
 fn handle_file(path: &Path, args: &Args) -> Result<Duration> {
     log::info!("Loading data file {}", path.display());
-    let raw_data: Vec<u8> = std::fs::read(path).ctx_any("reading data file")?;
     let loader = if args.lenient { LoadingOptions::LENIENT } else { LoadingOptions::STRICT };
     let begin = Instant::now();
-    let mut data: GMData = loader.load_bytes(&raw_data)?;
+    let mut data: GMData = loader.load_file(path)?;
     let time = begin.elapsed();
     if args.bench {
         log::info!("Loading data took {time:.2?}");
@@ -42,7 +42,7 @@ fn handle_file(path: &Path, args: &Args) -> Result<Duration> {
         action.perform(&mut data)?;
     }
 
-    tests::perform(&mut data, &args.tests, &raw_data)?;
+    tests::perform(&data, &args.tests, path)?;
 
     for data_file2 in &args.diffs {
         log::info!("Diffing with data file {}", data_file2.display());
@@ -50,14 +50,9 @@ fn handle_file(path: &Path, args: &Args) -> Result<Duration> {
         print_diffs(&data, &data2);
     }
 
-    for code_name in &args.codes {
-        let code = data.codes.by_name(code_name, &data.strings)?;
-        let assembly = libgm::gml::assembly::disassemble_code(code, &data)?;
-        println!("===== {code_name} =====");
-        println!("{assembly}");
-        println!();
+    if !args.codes.is_empty() {
+        disassemble_codes(&args.codes, &data).ctx("disassembling code entries")?;
     }
-
     if args.dump_sprites {
         dump::dump_sprites(&data)?;
     }
@@ -92,8 +87,25 @@ fn handle_file(path: &Path, args: &Args) -> Result<Duration> {
         save_file(&data, path)?;
     }
 
-    println!();
     Ok(time)
+}
+
+fn disassemble_codes(code_idents: &[String], data: &GMData) -> Result<()> {
+    let last_idx = code_idents.len() - 1;
+    for (idx, code_ident) in code_idents.iter().enumerate() {
+        let code: &Code = if let Ok(index) = code_ident.parse::<u32>() {
+            data.codes.by_ref(GMRef::from(index))?
+        } else {
+            data.codes.by_name(code_ident, &data.strings)?
+        };
+        let assembly = libgm::gml::assembly::disassemble_code(code, data)?;
+        println!("===== {} =====", code.name.display(&data.strings));
+        println!("{assembly}");
+        if idx != last_idx {
+            println!();
+        }
+    }
+    Ok(())
 }
 
 fn main() {
@@ -117,7 +129,8 @@ fn main() {
 
     let mut benches: Vec<Duration> = Vec::new();
 
-    for data_file_path in files {
+    let last_idx = files.len() - 1;
+    for (idx, data_file_path) in files.into_iter().enumerate() {
         match handle_file(&data_file_path, &args) {
             Ok(time) => benches.push(time),
             Err(error) => {
@@ -126,6 +139,9 @@ fn main() {
                     std::process::exit(2);
                 }
             }
+        }
+        if idx != last_idx {
+            println!();
         }
     }
 

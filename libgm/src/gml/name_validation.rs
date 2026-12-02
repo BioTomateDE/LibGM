@@ -44,7 +44,7 @@ fn validate(mut name: &str) -> Result<()> {
             let e = "RoomCC code entry name has too few parts (not enough underscores to be valid)";
             let (instance_id, event_kind) = last_three_parts(&mut name).ok_or(e)?;
             validate_room_event_kind(event_kind)?;
-            instance_id.parse::<u16>().ctx_any("parsing Instance ID in RoomCC code entry")?;
+            instance_id.parse::<u16>().ctx_any("decoding Instance ID in RoomCC code entry")?;
         }
         "Object" => {
             // Collision event has an object name as its subtype.
@@ -57,7 +57,7 @@ fn validate(mut name: &str) -> Result<()> {
             let (event_type, event_subtype) = last_three_parts(&mut name).ok_or(e)?;
             let event_subtype: i32 = event_subtype
                 .parse::<i32>()
-                .ctx_any("parsing Event subtype in Object code entry")?;
+                .ctx_any("decoding Event subtype in Object code entry")?;
             validate_event(event_type, event_subtype)?;
         }
         _ => bail!("Invalid code entry kind {kind:?}"),

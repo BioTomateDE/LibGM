@@ -115,7 +115,7 @@ impl GMComplexElement for Sprite {
                         mask_height = (margin_bottom - margin_top + 1) as u32;
                     }
                     collision_masks = read_mask_data(reader, mask_width, mask_height)
-                        .ctx("parsing mask data for normal special Sprite")?;
+                        .ctx("decoding mask data for normal special Sprite")?;
                     SpecialData::Normal
                 }
 
@@ -199,7 +199,7 @@ impl GMComplexElement for Sprite {
                             for _ in 0..texture_count {
                                 spine_textures.push(
                                     spine::TextureEntry::deserialize(reader)
-                                        .ctx("parsing Texture Entry for Spine v2/3 data")?,
+                                        .ctx("deserializing Texture Entry for Spine v2/3 data")?,
                                 );
                             }
                         }
@@ -231,14 +231,14 @@ impl GMComplexElement for Sprite {
 
             if sequence_pos != 0 {
                 reader.assert_pos(sequence_pos, "Sequence")?;
-                let ctx = || format!("parsing Sequence for Sprite {name:?}");
+                let ctx = || format!("deserializing Sequence for Sprite {name:?}");
                 reader.read_gms2_chunk_version("Sequence").ctx(ctx)?;
                 sequence = Some(Sequence::deserialize(reader).ctx(ctx)?);
             }
 
             if nine_slice_pos != 0 {
                 reader.assert_pos(nine_slice_pos, "Nine Slice")?;
-                let ctx = || format!("parsing Nine Slice for Sprite {name:?}");
+                let ctx = || format!("deserializing Nine Slice for Sprite {name:?}");
                 nine_slice = Some(NineSlice::deserialize(reader).ctx(ctx)?);
             }
 

@@ -139,7 +139,7 @@ impl GMElement for Track {
             writer.write_i32(*tag);
         }
         for animation_curve in &self.owned_resources {
-            // this can be null if there were no owned resources when parsing
+            // this can be null if there were no owned resources when deserializing
             writer.write_gm_string(self.animcurve_string)?;
             writer.write_elem(animation_curve)?;
         }

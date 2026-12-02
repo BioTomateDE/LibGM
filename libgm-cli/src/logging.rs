@@ -51,7 +51,7 @@ fn format_target(record: &Record) -> Option<String> {
 
 fn color_by_level(level: Level) -> Color {
     match level {
-        Level::Trace => Color::Magenta,
+        Level::Trace => Color::White,
         Level::Debug => Color::Blue,
         Level::Info => Color::Green,
         Level::Warn => Color::Yellow,

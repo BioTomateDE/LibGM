@@ -129,7 +129,7 @@ impl Display for IdeVersion {
 /// > I am not a GameMaker OG, I am desperately trying to find information on these old versions and documenting them.
 ///
 /// Pre-GameMaker Studio versions (Mark Overmars times), such as 8.1, are not included here.
-/// This GameMaker data file / WAD format was introduced in GameMaker Studio, which is what this library can parse and modify.
+/// This GameMaker data file / WAD format was introduced in GameMaker Studio, which is what this library can deserialize and modify.
 /// Previous (Pre-Studio) versions used a completly different way of storing game assets, and LibGM does not support them.
 ///
 /// <https://web.archive.org/web/20150304025626/https://store.yoyogames.com/downloads/gm-studio/release-notes-studio.html>

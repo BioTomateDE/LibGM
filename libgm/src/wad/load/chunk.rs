@@ -88,7 +88,7 @@ impl DataReader<'_> {
             self.handle_misaligned_chunk(T::NAME)?;
         }
 
-        log::trace!("Parsing chunk {} took {stopwatch}", T::NAME);
+        log::trace!("Deserializing chunk {} took {stopwatch}", T::NAME);
         Ok(element)
     }
 

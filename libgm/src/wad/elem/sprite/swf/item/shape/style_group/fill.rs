@@ -23,8 +23,7 @@ impl GMElement for Data {
             2 => Self::Gradient(gradient::Data::deserialize(reader)?),
             3 => Self::Bitmap(bitmap::Data::deserialize(reader)?),
             _ => bail!(
-                "Invalid YYSWF Fill Type 0x{:08X} at position {} while parsing Sprite YYSWF Fill \
-                 Data",
+                "Invalid YYSWF Fill Type 0x{:08X} at position {} while deserializing Sprite YYSWF Fill Data",
                 fill_type,
                 reader.cur_pos,
             ),

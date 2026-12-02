@@ -61,8 +61,8 @@ pub enum Instruction {
     /// Pops a value from the stack, and generally **stores it in a variable**,
     /// array, or otherwise.
     ///
-    /// Generally, `type2` signifies the type of the value on the stack (the one
-    /// to pop) and `type1` will be [`DataType::Variable`].
+    /// Generally, `type2` signifies the type of the value on the stack (the one to pop)
+    /// and `type1` will be [`DataType::Variable`].
     /// However, there are exceptions to this. For example, when the variable
     /// reference mode is not [`ReferenceType::Normal`], then `type1` may be
     /// [`DataType::Int32`] instead.
@@ -171,10 +171,7 @@ pub enum Instruction {
     ///
     /// Also known as `B`, `br`, `Jump`, `jmp`.
     ///
-    /// The jump offset may be negative and is expressed in multiples of 4
-    /// bytes. For example, a jump offset of 2 may skip `push.s`, a jump
-    /// offset of 5 may skip `push.d`. Most of the time, this will skip
-    /// multiple instructions at the same time.
+    /// The jump offset is explained in [`Instruction::jump_offset`].
     Branch { jump_offset: i32 },
 
     /// Pops a boolean/int32 value from the stack.
@@ -183,7 +180,7 @@ pub enum Instruction {
     ///
     /// Also known as `BranchTrue`, `bt`.
     ///
-    /// The jump offset is explained in [`Instruction::Branch`].
+    /// The jump offset is explained in [`Instruction::jump_offset`].
     BranchIf { jump_offset: i32 },
 
     /// Pops a boolean/int32 value from the stack.
@@ -192,19 +189,18 @@ pub enum Instruction {
     ///
     /// Also known as `BranchFalse`, `bf`.
     ///
-    /// The jump offset is explained in [`Instruction::Branch`].
+    /// The jump offset is explained in [`Instruction::jump_offset`].
     BranchUnless { jump_offset: i32 },
 
     /// Pushes a `with` context* used for GML `with` statements,
     /// to the VM environment/self instance stack.
     ///
-    /// This does not push any value to the value stack (like
-    /// [`Instruction::Push`]). It is rather classified as branch
-    /// instruction. The specified jump offset will be branched to when the
-    /// `with` loop is done. The branch target leads to the code after the
-    /// `with` block.
+    /// This does not push any value to the value stack (like [`Instruction::Push`]).
+    /// It is rather classified as branch instruction.
+    /// The specified jump offset will be branched to when the `with` loop is done.
+    /// The branch target leads to the code after the `with` block.
     ///
-    /// The jump offset is further explained in [`Instruction::Branch`].
+    /// The jump offset is explained in [`Instruction::jump_offset`].
     PushWithContext { jump_offset: i32 },
 
     /// Pops/ends a `with` context from the VM environment/self instance stack.
@@ -215,7 +211,7 @@ pub enum Instruction {
     /// There is a different mode for this instruction with the same opcode:
     /// [`Instruction::PopWithContextExit`].
     ///
-    /// The jump offset is further explained in [`Instruction::Branch`].
+    /// The jump offset is explained in [`Instruction::jump_offset`].
     PopWithContext { jump_offset: i32 },
 
     /// A variation of [`Instruction::PopWithContext`].
@@ -346,8 +342,7 @@ pub enum Instruction {
     /// Pushes a multidimensional array:
     /// 1) Pops an index from the stack
     /// 2) Pops array reference from stack ([`DataType::Variable`])
-    /// 3) Pushes a new array reference from the passed-in array at the desired
-    ///    index
+    /// 3) Pushes a new array reference from the passed-in array at the desired index
     ///
     /// This instruction is used for all multidimensional
     /// index pushes from the second through the second to last.
@@ -500,8 +495,7 @@ impl Instruction {
 
     /// Attempts to extract a `GMRef<GMFunction>` from the instruction.
     ///
-    /// This can succeed for `Push` and `PushReference` and will always succeed
-    /// for `Call`.
+    /// This can succeed for `Push` and `PushReference` and will always succeed for `Call`.
     #[must_use]
     pub const fn function_mut(&mut self) -> Option<&mut GMRef<Function>> {
         match self {
@@ -514,7 +508,21 @@ impl Instruction {
         }
     }
 
-    /// Attempts to extract a jump offset in bytes from the instruction.
+    /// Attempts to extract a jump/branch offset from the instruction.
+    ///
+    /// The offset may be negative and is expressed in multiples of 4 bytes.
+    ///
+    /// The absolute target address can be calculated by adding
+    /// the jump offset to this instruction's address.
+    /// It must be non-negative and less or equal to the code length.
+    /// Jumps to the very end of the code are allowed.
+    /// You must also ensure that the address is aligned properly:
+    /// it must point to the beginning of an instruction (or end of code).
+    ///
+    /// # Examples
+    /// - `br 0` will keep jumping back to itself forever.
+    /// - `br 1` is essentially a no-op.
+    /// - `br 4` could jump over a `push.d` instruction or over two `call` instructions.
     ///
     /// This will always succeed for `Branch`, `BranchIf`,
     /// `BranchUnless`, `PushWithContext` and `PopWithContext`.
@@ -546,8 +554,7 @@ impl Instruction {
         }
     }
 
-    /// Attempts to extract the first (or the only) data type from the
-    /// instruction.
+    /// Attempts to extract the first (or the only) data type from the instruction.
     ///
     /// For binary operations, this will be RHS (the right hand side).
     ///

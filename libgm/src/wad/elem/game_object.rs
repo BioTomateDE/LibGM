@@ -175,7 +175,7 @@ impl GMComplexElement for GameObject {
             physics_shape_vertices.push((x, y));
         }
 
-        let events = EventGroups::deserialize(reader).ctx("parsing game object events")?;
+        let events = EventGroups::deserialize(reader).ctx("deserializing game object events")?;
 
         Ok(Self {
             name,

@@ -261,7 +261,7 @@ impl<T: EventSubtype> GMElement for Event<T> {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let subtype: i32 = reader.read_i32()?;
         let subtype: T =
-            T::decode(subtype).ctx(|| format!("parsing Event subtype {}", typename::<T>()))?;
+            T::decode(subtype).ctx(|| format!("decoding Event subtype {}", typename::<T>()))?;
         let actions: Vec<Action> = reader.read_pointer_list()?;
         Ok(Self { subtype, actions })
     }

@@ -7,7 +7,7 @@ use libgm::wad::data::GMData;
 
 use crate::diff::print_diff;
 
-pub fn test(data: &mut GMData) -> Result<()> {
+pub fn test(data: &GMData) -> Result<()> {
     for i in 0..data.codes.len() {
         let code_ref = GMRef::from(i);
         let code = data.codes.by_ref(code_ref)?;

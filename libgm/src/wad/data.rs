@@ -92,7 +92,7 @@ pub struct Metadata {
     /// * JSON language files
     ///
     /// If you do not want these files to be available,
-    /// you set this to `None` after parsing.
+    /// you set this to `None` after deserialization.
     // NOTE: This is currently unused.
     pub location: Option<PathBuf>,
 

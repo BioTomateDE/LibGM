@@ -7,7 +7,7 @@
 A tool for unpacking and modding GameMaker games such as Undertale or Deltarune.
 
 ## Benefits of this Rust port
-- Parsing and building data files is ~8x faster than UndertaleModLib.
+- Loading and saving data files is ~8x faster than UndertaleModLib.
 - Clean and maintainable library code.
 - Thorough documentation on [docs.rs](https://docs.rs/libgm).
 - Configurable lenient options for trying to load half-broken data files (see `LoadingOptions`).
@@ -47,11 +47,12 @@ The new GMRT runtime (currently in beta) will also have a new format which LibGM
 | check-integrity         | enabled  |              |
 | bzip2-image             | enabled  | bzip2        |
 | png-image               | enabled  | image/png    |
+| mmap                    | enabled  | memmap2      |
 
 - `catch-panic` catches panics in GameMaker (de)serialization functions
   and returns them as a LibGM error.
   (Panics can only occur when there is a bug in LibGM.)
-- `check-integrity` enables alignment and constant validation while parsing.
+- `check-integrity` enables alignment and constant validation while deserializing.
   These checks may still be demoted to a warning using `LoadingOptions`.
   Some checks regarding panic safety or memory allocation are always enabled.
 - `bzip2-image` enables (de)serialization of BZip2+QOI encoded texture pages.
@@ -60,6 +61,10 @@ The new GMRT runtime (currently in beta) will also have a new format which LibGM
 - `png-image` enables PNG (de)serialization.
   In games older than GM 2022.2, you will not be able to serialize
   `GMImage`s storing `DynamicImage`s with this feature disabled.
+- `mmap` reduces RAM usage for file loading by mapping the file contents 
+  to memory instead of copying the bytes. The file is locked before mapping it.
+  If another process modifies the file while mapped, bypassing the lock, then
+  Undefined Behavior may occur.
 
 ## Credits
 Huge thanks to the Underminers Team! Without

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-//! Functions and writer structs related to parsing GameMaker data files.
+//! Functions and writer structs related to deserializing GameMaker data files.
 //!
 //! Some of these functions are also re-exported at the crate root.
 
@@ -101,8 +101,7 @@ impl LoadingOptions {
     /// all memory accesses occur on correct boundaries.
     ///
     /// Disable this flag if your data file has uncommon/malformed alignment
-    /// (e.g. a port to a niche platform), but you want to try to parse it
-    /// anyway.
+    /// (e.g. a port to a niche platform), but you want to try to load it anyway.
     ///
     /// > Default: **true**
     #[inline]
@@ -134,7 +133,7 @@ impl LoadingOptions {
     /// For more information on the data file format, see [`crate::wad`].
     pub fn load_bytes(&self, raw_data: impl AsRef<[u8]>) -> Result<GMData> {
         let raw_data = raw_data.as_ref();
-        catch(|| deserialize(raw_data, self)).ctx("parsing GameMaker data bytes")
+        catch(|| deserialize(raw_data, self)).ctx("loading GameMaker data from bytes")
     }
 
     #[deprecated(since = "0.8.0", note = "renamed to load_bytes")]
@@ -150,21 +149,13 @@ impl LoadingOptions {
     pub fn load_file(&self, data_file_path: impl AsRef<Path>) -> Result<GMData> {
         let path = data_file_path.as_ref();
 
-        let meta = std::fs::metadata(path)
-            .ctx_any(|| format!("reading metadata of data file {}", path.display()))?;
+        #[cfg(feature = "mmap")]
+        let result = load_file_mmap(path, self);
+        #[cfg(not(feature = "mmap"))]
+        let result = load_file_regular(path, self);
 
-        if meta.len() > i32::MAX as u64 {
-            bail!("{ERR_MASSIVE}");
-        }
-
-        let stopwatch = Stopwatch::start();
-        let raw_data: Vec<u8> =
-            std::fs::read(path).ctx_any(|| format!("reading data file {}", path.display()))?;
-        log::trace!("Reading data file bytes took {stopwatch}");
-
-        let mut gm_data = catch(|| deserialize(&raw_data, self))
-            .ctx(|| format!("deserializing GameMaker data file {}", path.display()))?;
-
+        let mut gm_data: GMData =
+            result.ctx(|| format!("deserializing GameMaker data file `{}`", path.display()))?;
         gm_data.meta.location = Some(path.to_path_buf());
         Ok(gm_data)
     }
@@ -183,8 +174,8 @@ impl LoadingOptions {
 
 /// Deserializes a GameMaker data file (stored in memory) with default options.
 ///
-/// If you want to customize parsing options, check out [`LoadingOptions`].
-/// If you want to parse a data file stored on disk, check out [`load_file`].
+/// If you want to customize deserialization options, check out [`LoadingOptions`].
+/// If you want to load a data file stored on disk, check out [`load_file`].
 ///
 /// For more information on the data file format, see [`crate::wad`].
 pub fn load_bytes(raw_data: impl AsRef<[u8]>) -> Result<GMData> {
@@ -198,7 +189,7 @@ pub fn parse_bytes(raw_data: impl AsRef<[u8]>) -> Result<GMData> {
 
 /// Deserializes a GameMaker data file (stored on disk) with default options.
 ///
-/// If you want to customize parsing options or load a data file
+/// If you want to customize deserialization options or load a data file
 /// stored in memory, check out [`LoadingOptions::load_bytes`].
 pub fn load_file(data_file_path: impl AsRef<Path>) -> Result<GMData> {
     LoadingOptions::default().load_file(data_file_path)
@@ -211,7 +202,7 @@ pub fn parse_file(data_file_path: impl AsRef<Path>) -> Result<GMData> {
 
 /// Deserializes a GameMaker audio group file (stored on disk) with default options.
 ///
-/// If you want to customize parsing options or load a audio
+/// If you want to customize deserialization options or load a audio
 /// group data stored in memory, check out [`LoadingOptions::load_audiogroup_bytes`].
 pub fn load_audiogroup_file(path: impl AsRef<Path>) -> Result<Audios> {
     let path = path.as_ref();
@@ -223,6 +214,41 @@ pub fn load_audiogroup_file(path: impl AsRef<Path>) -> Result<Audios> {
 }
 
 // ================ Actual logic here ================
+#[cfg(not(feature = "mmap"))]
+fn load_file_regular(path: &Path, options: &LoadingOptions) -> Result<GMData> {
+    let meta: std::fs::Metadata = std::fs::metadata(path)
+        .ctx_any(|| format!("fetching metadata of data file `{}`", path.display()))?;
+    if meta.len() > i32::MAX as u64 {
+        bail!("{ERR_MASSIVE}");
+    }
+
+    let stopwatch = Stopwatch::start();
+    let raw_data: Vec<u8> =
+        std::fs::read(path).ctx_any(|| format!("reading data file `{}`", path.display()))?;
+    log::trace!("Loading data file bytes into memory took {stopwatch}");
+    deserialize(&raw_data, options)
+}
+
+#[cfg(feature = "mmap")]
+fn load_file_mmap(path: &Path, options: &LoadingOptions) -> Result<GMData> {
+    let file = std::fs::File::open(path).ctx_any("opening data file")?;
+    let meta: std::fs::Metadata = file.metadata().ctx_any("fetching metadata of data file")?;
+    // assert!(meta.is_file(), "Data file is not a file somehow: {meta:?}");
+    if meta.len() > i32::MAX as u64 {
+        bail!("{ERR_MASSIVE}");
+    }
+
+    // Only advisory; may be bypassed by privileged processes
+    file.try_lock().ctx_any("locking file")?;
+
+    // SAFETY: We have placed a lock on the file to ensure the file cannot be modified
+    //         while mapped (except maybe by privileged processes, but that's not my problem)
+    let mmap = unsafe { ::memmap2::Mmap::map(&file) }.ctx_any("memory-mapping data file")?;
+    // TODO: should we use the `populate` option to prefault the pages? benchmarks welcome
+
+    let raw_data: &[u8] = &mmap;
+    deserialize(raw_data, options)
+}
 
 fn read_form(raw_data: &'_ [u8], options: LoadingOptions) -> Result<DataReader<'_>> {
     let root = raw_data.get(0..4);
@@ -327,7 +353,7 @@ fn read_bytecode_chunks(reader: &mut DataReader) -> Result<(Codes, Functions, Va
 
 fn deserialize(raw_data: &[u8], options: &LoadingOptions) -> Result<GMData> {
     let stopwatch = Stopwatch::start();
-    let mut reader: DataReader = read_form(raw_data, options.clone()).ctx("parsing FORM")?;
+    let mut reader: DataReader = read_form(raw_data, options.clone()).ctx("deserializing FORM")?;
 
     if !reader.chunks.contains(ChunkName::STRG) {
         bail!("Chunk STRG does not exist");
@@ -443,6 +469,6 @@ fn deserialize(raw_data: &[u8], options: &LoadingOptions) -> Result<GMData> {
         variables,
     };
 
-    log::trace!("Parsing data took {stopwatch}");
+    log::trace!("Loading data took {stopwatch}");
     Ok(data)
 }

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 pub mod assembler;
 
+use std::path::Path;
+
 use clap::ValueEnum;
 use libgm::prelude::*;
 use libgm::wad::data::GMData;
@@ -36,7 +38,7 @@ pub fn deduplicate(mut tests: Vec<Test>) -> Vec<Test> {
     tests
 }
 
-pub fn perform(data: &mut GMData, tests: &[Test], raw_data: &[u8]) -> Result<()> {
+pub fn perform(data: &GMData, tests: &[Test], path: &Path) -> Result<()> {
     if tests.is_empty() {
         return Ok(());
     }
@@ -52,13 +54,9 @@ pub fn perform(data: &mut GMData, tests: &[Test], raw_data: &[u8]) -> Result<()>
             }
             Test::Reparse => {
                 log::info!("Performing Reparse Test");
-                let raw: Vec<u8> = save_bytes(data)?;
-                if raw != raw_data {
+                if reparse(data, path)? {
                     log::warn!("Built data file's bytes differ from the original!");
                 }
-                #[allow(unused)]
-                let new_data = load_bytes(raw)?;
-                // libgm_cli::diff::print_diffs(data, &new_data);
             }
             Test::Assembler => {
                 log::info!("Performing Assembler Test");
@@ -71,4 +69,24 @@ pub fn perform(data: &mut GMData, tests: &[Test], raw_data: &[u8]) -> Result<()>
         }
     }
     Ok(())
+}
+
+fn reparse(data: &GMData, path: &Path) -> Result<bool> {
+    let serialized: Vec<u8> = save_bytes(data)?;
+
+    let meta = std::fs::metadata(path).ctx_any("fetching metadata of data file")?;
+    if meta.len() != serialized.len() as u64 {
+        return Ok(true);
+    }
+
+    // could be optimized
+    let raw_data: Vec<u8> = std::fs::read(path).ctx_any("reading data file into memory")?;
+    if serialized != raw_data {
+        log::warn!("Built data file's bytes differ from the original!");
+    }
+
+    #[allow(unused)]
+    let new_data = load_bytes(serialized)?;
+    // crate::diff::print_diffs(data, &new_data);
+    Ok(false)
 }

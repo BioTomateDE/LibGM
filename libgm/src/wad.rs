@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-//! Everything related to parsing and building of GameMaker data files.
+//! Everything related to (de)serialization of GameMaker data files.
 
 mod memory;
 mod reference;

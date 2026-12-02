@@ -21,7 +21,7 @@ use crate::wad::version::GMVersion;
 #[derive(Debug, Clone)]
 pub struct DataReader<'a> {
     /// The raw data buffer belonging to the GameMaker data file which is
-    /// currently being parsed.
+    /// currently being deserialized.
     data: &'a [u8],
 
     /// The current read position within the data buffer.
@@ -49,40 +49,40 @@ pub struct DataReader<'a> {
 
     pub chunk_order: ChunkOrder,
 
-    /// Metadata about the currently parsed chunk of data.
+    /// Metadata about the chunk that is currently being deserialized.
     /// This includes the chunk's name, start position, and end position within
     /// the data buffer. When reading data, these bounds are checked to
     /// ensure the read operation stays within the chunk.
     pub chunk: ChunkBounds,
 
     /// The name of the last chunk in the data file.
-    /// Is properly initialized after parsing `FORM`.
+    /// Is properly initialized after deserializing `FORM`.
     pub last_chunk: ChunkName,
 
     /// Chunk `STRG`.
-    /// Is properly initialized after parsing `FORM`.
+    /// Is properly initialized after deserializing `FORM`.
     pub string_chunk: ChunkBounds,
 
-    /// Contains parsing options (wow!).
-    /// Properly initialized after parsing `FORM`.
+    /// Contains deserialization options.
+    /// Properly initialized after deserializing `FORM`.
     pub options: LoadingOptions,
 
     /// Should only be set by [`crate::wad::elem::string`].
-    /// This means that `STRG` has to be parsed before any other chunk
+    /// This means that `STRG` has to be deserialized before any other chunk
     /// (any chunk with string pointers).
     pub string_occurrences: HashMap<u32, GMRef<String>>,
 
     /// Should only be set by [`crate::wad::elem::texture_page_item`].
-    /// This means that `TPAG` has to be parsed before any chunk with texture
+    /// This means that `TPAG` has to be deserialized before any chunk with texture
     /// page item pointers.
     pub texture_page_item_occurrences: HashMap<u32, GMRef<TexturePageItem>>,
 
     /// Should only be set by [`crate::wad::elem::variable`].
-    /// This means that `VARI` has to be parsed before `CODE`.
+    /// This means that `VARI` has to be deserialized before `CODE`.
     pub variable_occurrences: HashMap<u32, (GMRef<Variable>, VariableType)>,
 
     /// Should only be set by [`crate::wad::elem::function`].
-    /// This means that `FUNC` has to be parsed before `CODE`.
+    /// This means that `FUNC` has to be deserialized before `CODE`.
     pub function_occurrences: HashMap<u32, GMRef<Function>>,
 }
 
@@ -90,7 +90,7 @@ impl<'a> DataReader<'a> {
     /// Creates a new [`DataReader`] for the given raw GameMaker data.
     ///
     /// Most fields will be filled with a sentinel/stub value before
-    /// being properly initialized while parsing FORM.
+    /// being properly initialized while deserializing FORM.
     pub fn new(data: &'a [u8]) -> Self {
         // Memory Safety Assertion. This should've been verified before, though.
         let end_pos: u32 = data.len().try_into().expect("Data length out of u32 bounds");
@@ -196,7 +196,7 @@ impl<'a> DataReader<'a> {
 
         let string: String = String::from_utf8(bytes).ctx_any(|| {
             format!(
-                "parsing literal UTF-8 string with length {} at position {}",
+                "deserializing literal UTF-8 string with length {} at position {}",
                 length,
                 self.cur_pos - length,
             )
