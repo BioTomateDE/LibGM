@@ -13,7 +13,7 @@ license.workspace = true
 [features]
 default = ["catch-panic", "check-integrity", "bzip2-image", "png-image", "mmap"]
 catch-panic = []
-mmap = ["memmap2"]
+mmap = ["dep:memmap2"]
 check-integrity = []
 bzip2-image = ["dep:bzip2"]
 png-image = ["image/png"]
