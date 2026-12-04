@@ -86,8 +86,8 @@ impl ChunkName {
             b"UILR" => Self::UILR,
             b"VARI" => Self::VARI,
             // unused / weird chunks
-            b"GEN7" => bail!("Found GEN7 chunk, please report this"), // alternative unusd GEN8
-            b"GENL" => bail!("Found GENL chunk, please report this"), // alternative unusd GEN8
+            b"GEN7" => bail!("Found GEN7 chunk, please report this"), // alternative unused GEN8
+            b"GENL" => bail!("Found GENL chunk, please report this"), // alternative unused GEN8
             b"PSPS" => bail!("PlayStation 3 chunk PSPS is not supported"),
             b"STAT" => bail!("Xbox One chunk STAT is not supported"),
             b"DBGI" => bail!("Debug chunk DBGI is not supported for normal data files"),
@@ -487,13 +487,13 @@ macro_rules! gm_list_chunk {
             type Element = $elem_type;
 
             fn element_refs(&self) -> impl Iterator<Item = (GMRef<Self::Element>, &Self::Element)> {
-                self.elems.iter().enumerate().map(|(idx, elem)| (idx.into(), elem))
+                self.elems.iter().enumerate().map(|(idx, elem)| (GMRef::from(idx), elem))
             }
 
             fn element_refs_mut(
                 &mut self,
             ) -> impl Iterator<Item = (GMRef<Self::Element>, &mut Self::Element)> {
-                self.elems.iter_mut().enumerate().map(|(idx, elem)| (idx.into(), elem))
+                self.elems.iter_mut().enumerate().map(|(idx, elem)| (GMRef::from(idx), elem))
             }
 
             fn by_ref(&self, gm_ref: GMRef<Self::Element>) -> Result<&Self::Element> {
@@ -505,8 +505,9 @@ macro_rules! gm_list_chunk {
             }
 
             fn push(&mut self, element: Self::Element) -> GMRef<Self::Element> {
+                let gmref = GMRef::from(self.elems.len());
                 self.elems.push(element);
-                (self.elems.len() - 1).into()
+                gmref
             }
 
             fn len(&self) -> usize {
@@ -539,7 +540,7 @@ macro_rules! gm_asset_list_chunk {
                 self.elems
                     .iter()
                     .enumerate()
-                    .filter_map(|(idx, elem)| Some((idx.into(), elem.as_ref()?)))
+                    .filter_map(|(idx, elem)| Some((GMRef::from(idx), elem.as_ref()?)))
             }
 
             fn element_refs_mut(
@@ -560,8 +561,9 @@ macro_rules! gm_asset_list_chunk {
             }
 
             fn push(&mut self, element: Self::Element) -> GMRef<Self::Element> {
+                let gmref = GMRef::from(self.elems.len());
                 self.elems.push(Some(element));
-                (self.elems.len() - 1).into()
+                gmref
             }
 
             fn len(&self) -> usize {

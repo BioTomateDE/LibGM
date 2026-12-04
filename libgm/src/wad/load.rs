@@ -274,7 +274,7 @@ fn read_form(raw_data: &'_ [u8], options: LoadingOptions) -> Result<DataReader<'
 
     // Length assertion
     let remaining_data_len = reader.read_u32().ctx("reading total data length")?;
-    let total_data_len = remaining_data_len + reader.cur_pos /* 8 */;
+    let total_data_len = remaining_data_len + 8; // 8 = reader.cur_pos
     if total_data_len as usize != raw_data.len() {
         bail!(
             "Specified FORM data length is {} but data is actually {} bytes long",

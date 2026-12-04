@@ -178,13 +178,9 @@ impl GMImage {
     /// # fn main() -> libgm::Result<()> {
     /// # use libgm::wad::elem::texture_page::Format;
     /// # let mut texture_page = libgm::wad::elem::texture_page::TexturePage::default();
-    /// let mut gm_image = texture_page
-    ///     .image
-    ///     .as_mut()
-    ///     .ok_or("No image data in texture page")?;
+    /// let mut gm_image = texture_page.image.as_mut().ok_or("No image data in texture page")?;
     /// gm_image.change_format(Format::Dyn)?; // <--- forces deserialization
     /// gm_image.change_format(Format::Bz2Qoi)?; // (or whichever format you want)
-    // rustfmt is dumb and wants to add a `/// //` here
     /// # Ok(()) }
     /// ```
     pub fn change_format(&mut self, format: Format) -> Result<bool> {

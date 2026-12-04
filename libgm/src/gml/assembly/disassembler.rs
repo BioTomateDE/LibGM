@@ -43,8 +43,7 @@ fn slice_instructions_by_bytes(
     }
     if offset != start_offset {
         bail!(
-            "Given start byte offset {start_offset} is misaligned (reached offset {offset} \
-             instead)"
+            "Given start byte offset {start_offset} is misaligned (reached offset {offset} instead)"
         );
     }
     Ok(&instructions[index..])
