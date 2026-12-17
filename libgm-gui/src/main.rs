@@ -1,0 +1,272 @@
+//! A very simple GUI to operate LibGM.
+//! For now, this can literally do nothing except report errors.
+#![windows_subsystem = "windows"]
+
+use std::path::Path;
+use std::sync::atomic::AtomicBool;
+use std::sync::atomic::Ordering;
+
+use winsafe::co;
+use winsafe::gui;
+use winsafe::prelude::*;
+
+static LOADING: AtomicBool = AtomicBool::new(false);
+static LOG_VERBOSE: AtomicBool = AtomicBool::new(false);
+
+fn main() {
+    std::panic::set_hook(Box::new(move |info| {
+        let payload: &str = info.payload_as_str().unwrap_or("<non-string panic payload>");
+        let msg = if let Some(loc) = info.location() {
+            format!("Panic at {loc}\n{payload}")
+        } else {
+            format!("Panic!\n{payload}")
+        };
+        log::error!("{msg}");
+        fatal(msg);
+    }));
+
+    // TODO: class name? resizable window.
+    let wnd = gui::WindowMain::new(gui::WindowMainOpts {
+        title: "LibGM",
+        size: gui::dpi(500, 500),
+        ex_style: co::WS_EX::ACCEPTFILES,
+        ..Default::default()
+    });
+
+    let logbox = gui::Edit::new(&wnd, gui::EditOpts {
+        position: gui::dpi(10, 150),
+        width: gui::dpi_x(480),
+        height: gui::dpi_y(340),
+        control_style: co::ES::MULTILINE | co::ES::READONLY | co::ES::AUTOVSCROLL,
+        window_style: co::WS::CHILD
+            | co::WS::VISIBLE
+            | co::WS::TABSTOP
+            | co::WS::GROUP
+            | co::WS::VSCROLL,
+        resize_behavior: (gui::Horz::Resize, gui::Vert::Resize),
+        ..Default::default()
+    });
+
+    _ = log::set_boxed_logger(Box::new(Logger {
+        inner: std::sync::Mutex::new(LoggerInner { wnd: wnd.clone(), edit: logbox.clone() }),
+    }));
+    log::set_max_level(log::LevelFilter::Debug);
+
+    // TODO: is this needed? it seems to work without it, at least on wine
+    let _com = winsafe::CoInitializeEx(co::COINIT::APARTMENTTHREADED | co::COINIT::DISABLE_OLE1DDE)
+        .inspect_err(|_| log::error!("Failed to initialize COM library; file picker won't work"))
+        .ok();
+
+    let btn_open = gui::Button::new(&wnd, gui::ButtonOpts {
+        text: "&Open",
+        position: gui::dpi(20, 20),
+        ..Default::default()
+    });
+    let label_path = gui::Label::new(&wnd, gui::LabelOpts {
+        text: "No file loaded",
+        position: gui::dpi(20, 60),
+        control_style: co::SS::NOPREFIX | co::SS::LEFT,
+        size: gui::dpi(500, 30),
+        ..Default::default()
+    });
+    let label_status = gui::Label::new(&wnd, gui::LabelOpts {
+        text: "Status: Idle",
+        position: gui::dpi(20, 80),
+        size: gui::dpi(500, 30),
+        ..Default::default()
+    });
+    let cb_verbose = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
+        text: "&Verbose logging",
+        position: gui::dpi(380, 60),
+        size: gui::dpi(150, 30),
+        ..Default::default()
+    });
+
+    // attach our events
+    let window = MyWindow { wnd, btn_open, label_status, label_path, cb_verbose };
+    let window2 = window.clone();
+    window.wnd.on().wm_drop_files(move |p: winsafe::msg::WmDropFiles| {
+        for dropped_file in p.hdrop.DragQueryFile()? {
+            let path: String = dropped_file?;
+            let meta = match std::fs::metadata(&path) {
+                Ok(meta) => meta,
+                Err(error) => {
+                    log::error!("Could not fetch metadata of dropped file `{path}`: {error}");
+                    continue;
+                }
+            };
+            if !meta.is_file() {
+                log::warn!("Ignoring dropped non-file `{path}`");
+                continue;
+            }
+            log::debug!("Dropped `{}`", path);
+            // TODO: allow loading multiple files in a queue?
+            return doohickey(path, window2.clone());
+        }
+        Ok(())
+    });
+
+    let window2 = window.clone();
+    window.btn_open.on().bn_clicked(move || {
+        log::debug!("Opening file picker");
+        let dialog = winsafe::CoCreateInstance::<winsafe::IFileOpenDialog>(
+            &co::CLSID::FileOpenDialog,
+            None::<&winsafe::IUnknown>,
+            co::CLSCTX::INPROC_SERVER,
+        )?;
+        dialog.SetFileTypes(&[
+            ("GameMaker data files", "*.win;*.unx;*.droid;*.ios;audiogroup*.dat"),
+            ("All files", "*.*"),
+        ])?;
+        dialog.SetOptions(dialog.GetOptions()? | co::FOS::FORCEFILESYSTEM)?;
+        if !dialog.Show(window2.wnd.hwnd())? {
+            // User closed the file picker
+            return Ok(());
+        }
+        let path = dialog.GetResult()?.GetDisplayName(co::SIGDN::FILESYSPATH)?;
+        log::debug!("File picker path: `{path}`");
+        doohickey(path, window2.clone())
+    });
+
+    let cb_verbose = window.cb_verbose.clone();
+    window.cb_verbose.on().bn_clicked(move || {
+        LOG_VERBOSE.store(cb_verbose.is_checked(), Ordering::Relaxed);
+        Ok(())
+    });
+
+    if let Err(error) = window.wnd.run_main(None) {
+        let error = format!("Error in UI loop:\n{error}");
+        log::error!("{error}");
+        fatal(error);
+    }
+}
+
+#[derive(Clone)]
+pub struct MyWindow {
+    wnd: gui::WindowMain, // responsible for managing the window
+    btn_open: gui::Button,
+    label_status: gui::Label,
+    label_path: gui::Label,
+    cb_verbose: gui::CheckBox,
+}
+
+struct Logger {
+    inner: std::sync::Mutex<LoggerInner>,
+}
+
+#[derive(Clone)]
+struct LoggerInner {
+    wnd: gui::WindowMain,
+    edit: gui::Edit,
+}
+
+impl Logger {
+    fn append_to_box(&self, text: String) {
+        let LoggerInner { wnd, edit } = self.inner.lock().unwrap().clone();
+        wnd.run_ui_thread(move || {
+            edit.set_selection(i32::MAX, i32::MAX); // caret to the end
+            edit.replace_selection(&text);
+            Ok(())
+        });
+    }
+}
+
+impl log::Log for Logger {
+    fn log(&self, record: &log::Record<'_>) {
+        let message: String = record.args().to_string();
+        let color = match record.level() {
+            log::Level::Error => "\x1B[31;1m",
+            log::Level::Warn => "\x1B[33;1m",
+            log::Level::Info => "\x1B[36;1m",
+            log::Level::Debug => "",
+            log::Level::Trace => "\x1B[2;1m",
+        };
+        let path = if let Some(path) = record.module_path()
+            && LOG_VERBOSE.load(Ordering::Relaxed)
+        {
+            format!("({path}) ")
+        } else {
+            String::new()
+        };
+        println!("{color}[{}\x1B[22m] {path}{message}\x1B[0m", record.level());
+        let line = format!("[{}] {path}{}\r\n", record.level(), message.replace('\n', "\r\n"));
+        self.append_to_box(line);
+    }
+
+    fn enabled(&self, _metadata: &log::Metadata) -> bool {
+        true
+    }
+
+    fn flush(&self) {}
+}
+
+fn fatal(message: impl core::fmt::Display) {
+    let message = &format!("{message}\n\n(Press Ctrl+C to copy)");
+    _ = winsafe::HWND::NULL.MessageBox(message, "Fatal LibGM Error", co::MB::ICONERROR);
+}
+
+fn load_data_file(path: impl AsRef<Path>) -> bool {
+    let path = path.as_ref();
+    log::info!("Loading data file {}", path.display());
+    let data = match libgm::wad::load_file(path) {
+        Ok(gmdata) => gmdata,
+        Err(error) => {
+            log::error!("{error}\n");
+            return false;
+        }
+    };
+
+    let g = &data.general_info;
+    let s = &data.strings;
+    log::info!("Successfully loaded data file!");
+    log::info!("===================================");
+    log::info!("Display Name: {}", g.display_name.display(s));
+    log::info!("Game Name: {}", g.game_name.display(s));
+    log::info!("Runner Name: {}", g.runner_file_name.display(s));
+    log::info!("Version: {} (IDE {}, WAD {})", data.meta.version, g.ide_version, g.wad_version);
+    if let Ok(ts) = jiff::Timestamp::new(g.creation_timestamp as i64, 0) {
+        log::info!("Created at: {ts}");
+    } else {
+        log::info!("Created at: {} seconds after 1970-01-01T00:00:00Z", g.creation_timestamp);
+    }
+    log::info!("Window dimensions: {}x{}", g.window_width, g.window_height);
+    log::info!("Config: {}", g.config.display(s));
+    log::info!("Last instance/tile ID: {}, {}", g.last_instance_id, g.last_tile_id);
+    log::info!("Room count: {}", g.room_order.len());
+    if g.debugger_enabled {
+        log::info!("GameMaker debugger is enabled");
+    }
+    if g.debugger_port != 0 {
+        log::info!("Debugger Port: {}", g.debugger_port);
+    }
+    if g.steam_appid != 0 {
+        log::info!("Steam App ID: {}", g.steam_appid);
+    }
+    log::info!("===================================\n");
+    true
+}
+
+fn doohickey(path: String, window: MyWindow) -> winsafe::AnyResult<()> {
+    if LOADING.swap(true, Ordering::AcqRel) {
+        log::debug!("Ignoring file `{path}` because a data file is currently loading");
+        return Ok(());
+    }
+    let MyWindow { wnd, btn_open, label_status, label_path, .. } = window;
+    btn_open.hwnd().EnableWindow(false);
+    label_status.hwnd().SetWindowText("Status: Loading")?;
+    label_path.hwnd().SetWindowText(&path)?;
+
+    let wnd2 = wnd.clone();
+    wnd.spawn_thread(move || {
+        let success: bool = load_data_file(path);
+        wnd2.run_ui_thread(move || {
+            btn_open.hwnd().EnableWindow(true);
+            let status = if success { "Status: Success" } else { "Status: Failure" };
+            label_status.hwnd().SetWindowText(status)?;
+            LOADING.store(false, Ordering::Relaxed);
+            Ok(())
+        });
+        Ok(())
+    });
+    Ok(())
+}

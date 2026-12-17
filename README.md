@@ -6,6 +6,13 @@
 # LibGM
 A tool for unpacking and modding GameMaker games such as Undertale or Deltarune.
 
+LibGM is meant to be used a library (or maybe as a CLI), but there is also a
+simple GUI for Windows that can report basic information and loading errors:
+- [Windows x64](https://nightly.link/BioTomateDE/LibGM/workflows/build-gui/main/libgm-gui-windows-x64.zip)
+- [Windows x86](https://nightly.link/BioTomateDE/LibGM/workflows/build-gui/main/libgm-gui-windows-x86.zip)
+- [Windows ARM64](https://nightly.link/BioTomateDE/LibGM/workflows/build-gui/main/libgm-gui-windows-arm64.zip)
+
+
 ## Benefits of this Rust port
 - Loading and saving data files is ~8x faster than UndertaleModLib.
 - Clean and maintainable library code.
@@ -47,7 +54,7 @@ The new GMRT runtime (currently in beta) will also have a new format which LibGM
 | check-integrity         | enabled  |              |
 | bzip2-image             | enabled  | bzip2        |
 | png-image               | enabled  | image/png    |
-| mmap                    | enabled  | memmap2      |
+| mmap                    | disabled | memmap2      |
 
 - `catch-panic` catches panics in GameMaker (de)serialization functions
   and returns them as a LibGM error.

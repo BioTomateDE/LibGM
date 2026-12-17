@@ -1,0 +1,42 @@
+name: Build Windows GUI
+
+on:
+    push:
+    workflow_dispatch:
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+env:
+    CARGO_TERM_COLOR: always
+    RUSTFLAGS: -Clto -Cembed-bitcode=yes -Ccodegen-units=1
+    CARGO_REGISTRY_GLOBAL_MIN_PUBLISH_AGE: 6 days
+
+jobs:
+    build:
+        name: ${{ matrix.name }}
+        runs-on: ${{ matrix.os }}
+        strategy:
+            fail-fast: true
+            matrix:
+                include:
+                    - { name: x64, target: x86_64-pc-windows-gnu, os: ubuntu-latest }
+                    - { name: x86, target: i686-pc-windows-gnu, os: ubuntu-latest }
+                    - { name: arm64, target: aarch64-pc-windows-msvc, os: windows-11-arm }
+        steps:
+            - uses: actions/checkout@v6
+            - name: Add Rust target
+              run: rustup target add ${{ matrix.target }}
+            - name: Install MinGW
+              if: runner.os == 'Linux'
+              run: sudo apt-get install -y --no-install-recommends gcc-mingw-w64-i686 gcc-mingw-w64-x86-64
+            - uses: Swatinem/rust-cache@v2
+            - run: cargo build -r --target ${{ matrix.target }}
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: libgm-gui-windows-${{ matrix.name }}
+                  path: |
+                      target/${{ matrix.target }}/release/libgm-gui.exe
+                  if-no-files-found: error
+                  retention-days: 7
