@@ -11,6 +11,7 @@ use winsafe::gui;
 use winsafe::prelude::*;
 
 static LOADING: AtomicBool = AtomicBool::new(false);
+static LOAD_LENIENT: AtomicBool = AtomicBool::new(false);
 static LOG_VERBOSE: AtomicBool = AtomicBool::new(false);
 
 fn main() {
@@ -66,19 +67,25 @@ fn main() {
         text: "No file loaded",
         position: gui::dpi(20, 60),
         control_style: co::SS::NOPREFIX | co::SS::LEFT,
-        size: gui::dpi(500, 30),
+        size: gui::dpi(270, 30),
         ..Default::default()
     });
     let label_status = gui::Label::new(&wnd, gui::LabelOpts {
         text: "Status: Idle",
         position: gui::dpi(20, 80),
-        size: gui::dpi(500, 30),
+        size: gui::dpi(270, 30),
         ..Default::default()
     });
     let cb_verbose = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
         text: "&Verbose logging",
-        position: gui::dpi(380, 60),
-        size: gui::dpi(150, 30),
+        position: gui::dpi(380, 50),
+        size: gui::dpi(150, 40),
+        ..Default::default()
+    });
+    let cb_lenient = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
+        text: "&Lenient",
+        position: gui::dpi(310, 50),
+        size: gui::dpi(50, 40),
         ..Default::default()
     });
 
@@ -131,6 +138,12 @@ fn main() {
     let cb_verbose = window.cb_verbose.clone();
     window.cb_verbose.on().bn_clicked(move || {
         LOG_VERBOSE.store(cb_verbose.is_checked(), Ordering::Relaxed);
+        Ok(())
+    });
+
+    let cb_lenient2 = cb_lenient.clone();
+    cb_lenient.on().bn_clicked(move || {
+        LOAD_LENIENT.store(cb_lenient2.is_checked(), Ordering::Relaxed);
         Ok(())
     });
 
@@ -208,7 +221,12 @@ fn fatal(message: impl core::fmt::Display) {
 fn load_data_file(path: impl AsRef<Path>) -> bool {
     let path = path.as_ref();
     log::info!("Loading data file {}", path.display());
-    let data = match libgm::wad::load_file(path) {
+    let opts = if LOAD_LENIENT.load(Ordering::Relaxed) {
+        libgm::wad::load::LoadingOptions::LENIENT
+    } else {
+        libgm::wad::load::LoadingOptions::STRICT
+    };
+    let data = match opts.load_file(path) {
         Ok(gmdata) => gmdata,
         Err(error) => {
             log::error!("{error}\n");
