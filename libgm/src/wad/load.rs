@@ -148,12 +148,10 @@ impl LoadingOptions {
     /// For more information on the data file format, see [`crate::wad`].
     pub fn load_file(&self, data_file_path: impl AsRef<Path>) -> Result<GMData> {
         let path = data_file_path.as_ref();
-
-        #[cfg(feature = "mmap")]
-        let result = load_file_mmap(path, self);
-        #[cfg(not(feature = "mmap"))]
-        let result = load_file_regular(path, self);
-
+        let result = cfg_select! {
+            feature = "mmap" => deserialize(&mmap(path, "data")?, self),
+            _ => deserialize(&read_file(path, "data")?, self),
+        };
         let mut gm_data: GMData =
             result.ctx(|| format!("deserializing GameMaker data file `{}`", path.display()))?;
         gm_data.meta.location = Some(path.to_path_buf());
@@ -163,6 +161,18 @@ impl LoadingOptions {
     #[deprecated(since = "0.8.0", note = "renamed to load_file")]
     pub fn parse_file(&self, data_file_path: impl AsRef<Path>) -> Result<GMData> {
         self.load_file(data_file_path)
+    }
+
+    /// Deserializes a GameMaker audio group file with the specified options.
+    ///
+    /// If the `mmap` crate feature is enabled, then memory-mapping will be used
+    /// instead of copying the entire file into memory.
+    pub fn load_audiogroup_file(&self, path: impl AsRef<Path>) -> Result<Audios> {
+        let path: &Path = path.as_ref();
+        cfg_select! {
+            feature = "mmap" => self.load_audiogroup_bytes(&mmap(path, "audio group")?),
+            _ => self.load_audiogroup_bytes(&read_file(path, "audio group")?),
+        }
     }
 
     /// Deserializes a GameMaker audio group file (stored in memory) with the specified options.
@@ -202,8 +212,7 @@ pub fn parse_file(data_file_path: impl AsRef<Path>) -> Result<GMData> {
 
 /// Deserializes a GameMaker audio group file (stored on disk) with default options.
 ///
-/// If you want to customize deserialization options or load a audio
-/// group data stored in memory, check out [`LoadingOptions::load_audiogroup_bytes`].
+/// If you want to customize deserialization options, check out [`LoadingOptions::load_audiogroup_file`].
 pub fn load_audiogroup_file(path: impl AsRef<Path>) -> Result<Audios> {
     let path = path.as_ref();
     let stopwatch = Stopwatch::start();
@@ -213,26 +222,35 @@ pub fn load_audiogroup_file(path: impl AsRef<Path>) -> Result<Audios> {
     LoadingOptions::default().load_audiogroup_bytes(raw_data)
 }
 
-// ================ Actual logic here ================
+/// Deserializes a GameMaker audio group file (stored in memory) with default options.
+///
+/// If you want to customize deserialization options, check out [`LoadingOptions::load_audiogroup_bytes`].
+pub fn load_audiogroup_bytes(raw_data: impl AsRef<[u8]>) -> Result<Audios> {
+    LoadingOptions::default().load_audiogroup_bytes(raw_data)
+}
+
+// Utility
 #[cfg(not(feature = "mmap"))]
-fn load_file_regular(path: &Path, options: &LoadingOptions) -> Result<GMData> {
+fn read_file(path: &Path, kind: &'static str) -> Result<Vec<u8>> {
     let meta: std::fs::Metadata = std::fs::metadata(path)
-        .ctx_any(|| format!("fetching metadata of data file `{}`", path.display()))?;
+        .ctx_any(|| format!("fetching metadata of {kind} file `{}`", path.display()))?;
     if meta.len() > i32::MAX as u64 {
         bail!("{ERR_MASSIVE}");
     }
-
     let stopwatch = Stopwatch::start();
     let raw_data: Vec<u8> =
-        std::fs::read(path).ctx_any(|| format!("reading data file `{}`", path.display()))?;
-    log::trace!("Loading data file bytes into memory took {stopwatch}");
-    deserialize(&raw_data, options)
+        std::fs::read(path).ctx_any(|| format!("reading {kind} file `{}`", path.display()))?;
+    log::trace!("Loading {kind} file bytes into memory took {stopwatch}");
+    Ok(raw_data)
 }
 
 #[cfg(feature = "mmap")]
-fn load_file_mmap(path: &Path, options: &LoadingOptions) -> Result<GMData> {
-    let file = std::fs::File::open(path).ctx_any("opening data file")?;
-    let meta: std::fs::Metadata = file.metadata().ctx_any("fetching metadata of data file")?;
+fn mmap(path: &Path, kind: &'static str) -> Result<memmap2::Mmap> {
+    let file = std::fs::File::open(path)
+        .ctx_any(|| format!("opening {kind} file `{}`", path.display()))?;
+    let meta: std::fs::Metadata = file
+        .metadata()
+        .ctx_any(|| format!("fetching metadata of {kind} file `{}`", path.display()))?;
     // assert!(meta.is_file(), "Data file is not a file somehow: {meta:?}");
     if meta.len() > i32::MAX as u64 {
         bail!("{ERR_MASSIVE}");
@@ -243,13 +261,11 @@ fn load_file_mmap(path: &Path, options: &LoadingOptions) -> Result<GMData> {
 
     // SAFETY: We have placed a lock on the file to ensure the file cannot be modified
     //         while mapped (except maybe by privileged processes, but that's not my problem)
-    let mmap = unsafe { ::memmap2::Mmap::map(&file) }.ctx_any("memory-mapping data file")?;
+    unsafe { ::memmap2::Mmap::map(&file) }.ctx_any("memory-mapping data file")
     // TODO: should we use the `populate` option to prefault the pages? benchmarks welcome
-
-    let raw_data: &[u8] = &mmap;
-    deserialize(raw_data, options)
 }
 
+// ================ Actual logic here =================
 fn read_form(raw_data: &'_ [u8], options: LoadingOptions) -> Result<DataReader<'_>> {
     let root = raw_data.get(0..4);
     let endianness = match root {
