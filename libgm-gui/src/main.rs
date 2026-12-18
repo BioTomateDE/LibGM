@@ -33,6 +33,8 @@ fn main() {
         title: "LibGM",
         size: gui::dpi(500, 500),
         ex_style: co::WS_EX::ACCEPTFILES,
+        class_name: "BioTomateDE.LibGM.WinGUI",
+        class_icon: gui::Icon::Id(1),
         ..Default::default()
     });
 

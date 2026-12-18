@@ -13,3 +13,7 @@ jiff = "1.1.1"
 libgm = { path = "../libgm/", features = ["catch-panic"] }
 log = { version = "0.4.35", features = ["alloc"] }
 winsafe = { version = "=0.0.29", features = ["gui", "ole", "shell"] }
+
+[build-dependencies]
+embed-manifest = "1.5.1"
+winresource = "0.1.34"
