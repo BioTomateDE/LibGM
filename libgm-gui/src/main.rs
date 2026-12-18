@@ -10,6 +10,8 @@ use winsafe::co;
 use winsafe::gui;
 use winsafe::prelude::*;
 
+const GIT_VERSION: &str = git_version::git_version!();
+
 static LOADING: AtomicBool = AtomicBool::new(false);
 static LOAD_LENIENT: AtomicBool = AtomicBool::new(false);
 static LOG_VERBOSE: AtomicBool = AtomicBool::new(false);
@@ -76,6 +78,13 @@ fn main() {
         size: gui::dpi(270, 30),
         ..Default::default()
     });
+    let _label_version = gui::Label::new(&wnd, gui::LabelOpts {
+        text: GIT_VERSION,
+        position: gui::dpi(400, 10),
+        size: gui::dpi(90, 30),
+        control_style: co::SS::RIGHT,
+        ..Default::default()
+    });
     let cb_verbose = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
         text: "&Verbose logging",
         position: gui::dpi(380, 50),
@@ -84,8 +93,8 @@ fn main() {
     });
     let cb_lenient = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
         text: "&Lenient",
-        position: gui::dpi(310, 50),
-        size: gui::dpi(50, 40),
+        position: gui::dpi(300, 50),
+        size: gui::dpi(60, 40),
         ..Default::default()
     });
 
