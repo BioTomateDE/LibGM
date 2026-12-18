@@ -27,8 +27,8 @@ pub use self::version::GMVersion;
 
 // use-aliases don't show deprecated warnings for some reason
 #[deprecated(since = "0.8.0", note = "renamed to load_bytes")]
-pub fn parse_bytes(raw_data: impl AsRef<[u8]>) -> crate::Result<GMData> {
-    load_bytes(raw_data)
+pub fn parse_bytes(bytes: impl AsRef<[u8]>) -> crate::Result<GMData> {
+    load_bytes(bytes)
 }
 
 #[deprecated(since = "0.8.0", note = "renamed to load_file")]

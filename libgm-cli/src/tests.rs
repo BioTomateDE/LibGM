@@ -80,8 +80,8 @@ fn reparse(data: &GMData, path: &Path) -> Result<bool> {
     }
 
     // could be optimized
-    let raw_data: Vec<u8> = std::fs::read(path).ctx_any("reading data file into memory")?;
-    if serialized != raw_data {
+    let bytes: Vec<u8> = std::fs::read(path).ctx_any("reading data file into memory")?;
+    if serialized != bytes {
         log::warn!("Built data file's bytes differ from the original!");
     }
 

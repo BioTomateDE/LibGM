@@ -19,13 +19,13 @@ pub fn format_bytes(bytes: usize) -> String {
     format!("{size:.2} {unit}")
 }
 
-pub fn hexdump(raw_data: &[u8]) -> String {
-    if raw_data.is_empty() {
+pub fn hexdump(bytes: &[u8]) -> String {
+    if bytes.is_empty() {
         return String::new();
     }
 
-    let mut buffer = String::with_capacity(raw_data.len() * 3);
-    for byte in raw_data {
+    let mut buffer = String::with_capacity(bytes.len() * 3);
+    for byte in bytes {
         use std::fmt::Write;
         let _ = write!(&mut buffer, "{byte:02X} ");
     }
@@ -34,12 +34,12 @@ pub fn hexdump(raw_data: &[u8]) -> String {
     buffer
 }
 
-pub fn hexdump_range(raw_data: &[u8], range: impl RangeBounds<usize>) -> Result<String> {
+pub fn hexdump_range(bytes: &[u8], range: impl RangeBounds<usize>) -> Result<String> {
     use std::ops::Bound::Excluded;
     use std::ops::Bound::Included;
     use std::ops::Bound::Unbounded;
 
-    let len = raw_data.len();
+    let len = bytes.len();
     let start = match range.start_bound() {
         Included(&n) => n,
         Excluded(&n) => n + 1,
@@ -58,7 +58,7 @@ pub fn hexdump_range(raw_data: &[u8], range: impl RangeBounds<usize>) -> Result<
         bail!("Invalid range: start {start} > end {end}");
     }
 
-    let slice: &[u8] = &raw_data[start..end];
+    let slice: &[u8] = &bytes[start..end];
     Ok(hexdump(slice))
 }
 

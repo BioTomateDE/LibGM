@@ -62,7 +62,7 @@ impl DataWriter<'_> {
     pub fn remove_last_chunk_padding(&mut self) {
         let last = self.last_chunk.clone();
         let chunk_length = last.padding_start_pos - last.length_pos - 4;
-        self.raw_data.truncate(last.padding_start_pos as usize);
+        self.bytes.truncate(last.padding_start_pos as usize);
         self.patch_u32(chunk_length, last.length_pos).unwrap();
     }
 }

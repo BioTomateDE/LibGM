@@ -131,14 +131,14 @@ impl LoadingOptions {
     /// If you want to deserialize a data file stored on disk, check out [`LoadingOptions::load_file`].
     ///
     /// For more information on the data file format, see [`crate::wad`].
-    pub fn load_bytes(&self, raw_data: impl AsRef<[u8]>) -> Result<GMData> {
-        let raw_data = raw_data.as_ref();
-        catch(|| deserialize(raw_data, self)).ctx("loading GameMaker data from bytes")
+    pub fn load_bytes(&self, bytes: impl AsRef<[u8]>) -> Result<GMData> {
+        let bytes = bytes.as_ref();
+        catch(|| deserialize(bytes, self)).ctx("loading GameMaker data from bytes")
     }
 
     #[deprecated(since = "0.8.0", note = "renamed to load_bytes")]
-    pub fn parse_bytes(&self, raw_data: impl AsRef<[u8]>) -> Result<GMData> {
-        self.load_bytes(raw_data)
+    pub fn parse_bytes(&self, bytes: impl AsRef<[u8]>) -> Result<GMData> {
+        self.load_bytes(bytes)
     }
 
     /// Deseerializes a GameMaker data file (stored on disk) with the specified options.
@@ -176,8 +176,8 @@ impl LoadingOptions {
     }
 
     /// Deserializes a GameMaker audio group file (stored in memory) with the specified options.
-    pub fn load_audiogroup_bytes(&self, raw_data: impl AsRef<[u8]>) -> Result<Audios> {
-        let mut reader: DataReader = read_form(raw_data.as_ref(), self.clone())?;
+    pub fn load_audiogroup_bytes(&self, bytes: impl AsRef<[u8]>) -> Result<Audios> {
+        let mut reader: DataReader = read_form(bytes.as_ref(), self.clone())?;
         reader.read_chunk()
     }
 }
@@ -188,13 +188,13 @@ impl LoadingOptions {
 /// If you want to load a data file stored on disk, check out [`load_file`].
 ///
 /// For more information on the data file format, see [`crate::wad`].
-pub fn load_bytes(raw_data: impl AsRef<[u8]>) -> Result<GMData> {
-    LoadingOptions::default().load_bytes(raw_data)
+pub fn load_bytes(bytes: impl AsRef<[u8]>) -> Result<GMData> {
+    LoadingOptions::default().load_bytes(bytes)
 }
 
 #[deprecated(since = "0.8.0", note = "renamed to load_bytes")]
-pub fn parse_bytes(raw_data: impl AsRef<[u8]>) -> Result<GMData> {
-    load_bytes(raw_data)
+pub fn parse_bytes(bytes: impl AsRef<[u8]>) -> Result<GMData> {
+    load_bytes(bytes)
 }
 
 /// Deserializes a GameMaker data file (stored on disk) with default options.
@@ -216,17 +216,17 @@ pub fn parse_file(data_file_path: impl AsRef<Path>) -> Result<GMData> {
 pub fn load_audiogroup_file(path: impl AsRef<Path>) -> Result<Audios> {
     let path = path.as_ref();
     let stopwatch = Stopwatch::start();
-    let raw_data: Vec<u8> =
+    let bytes: Vec<u8> =
         std::fs::read(path).ctx_any(|| format!("reading audio group file {}", path.display()))?;
     log::trace!("Reading audio group file bytes took {stopwatch}");
-    LoadingOptions::default().load_audiogroup_bytes(raw_data)
+    LoadingOptions::default().load_audiogroup_bytes(bytes)
 }
 
 /// Deserializes a GameMaker audio group file (stored in memory) with default options.
 ///
 /// If you want to customize deserialization options, check out [`LoadingOptions::load_audiogroup_bytes`].
-pub fn load_audiogroup_bytes(raw_data: impl AsRef<[u8]>) -> Result<Audios> {
-    LoadingOptions::default().load_audiogroup_bytes(raw_data)
+pub fn load_audiogroup_bytes(bytes: impl AsRef<[u8]>) -> Result<Audios> {
+    LoadingOptions::default().load_audiogroup_bytes(bytes)
 }
 
 // Utility
@@ -238,10 +238,10 @@ fn read_file(path: &Path, kind: &'static str) -> Result<Vec<u8>> {
         bail!("{ERR_MASSIVE}");
     }
     let stopwatch = Stopwatch::start();
-    let raw_data: Vec<u8> =
+    let bytes: Vec<u8> =
         std::fs::read(path).ctx_any(|| format!("reading {kind} file `{}`", path.display()))?;
     log::trace!("Loading {kind} file bytes into memory took {stopwatch}");
-    Ok(raw_data)
+    Ok(bytes)
 }
 
 #[cfg(feature = "mmap")]
@@ -266,8 +266,8 @@ fn mmap(path: &Path, kind: &'static str) -> Result<memmap2::Mmap> {
 }
 
 // ================ Actual logic here =================
-fn read_form(raw_data: &'_ [u8], options: LoadingOptions) -> Result<DataReader<'_>> {
-    let root = raw_data.get(0..4);
+fn read_form(bytes: &'_ [u8], options: LoadingOptions) -> Result<DataReader<'_>> {
+    let root = bytes.get(0..4);
     let endianness = match root {
         Some(b"FORM") => Endianness::Little,
         Some(b"MROF") => Endianness::Big,
@@ -275,11 +275,11 @@ fn read_form(raw_data: &'_ [u8], options: LoadingOptions) -> Result<DataReader<'
     };
 
     // Length assertion
-    if raw_data.len() >= i32::MAX as usize {
+    if bytes.len() >= i32::MAX as usize {
         bail!("{ERR_MASSIVE}");
     }
 
-    let mut reader = DataReader::new(raw_data);
+    let mut reader = DataReader::new(bytes);
     reader.options = options;
     reader.endianness = endianness;
     reader.cur_pos = 4;
@@ -291,11 +291,11 @@ fn read_form(raw_data: &'_ [u8], options: LoadingOptions) -> Result<DataReader<'
     // Length assertion
     let remaining_data_len = reader.read_u32().ctx("reading total data length")?;
     let total_data_len = remaining_data_len + 8; // 8 = reader.cur_pos
-    if total_data_len as usize != raw_data.len() {
+    if total_data_len as usize != bytes.len() {
         bail!(
             "Specified FORM data length is {} but data is actually {} bytes long",
             total_data_len,
-            raw_data.len(),
+            bytes.len(),
         );
     }
 
@@ -367,9 +367,9 @@ fn read_bytecode_chunks(reader: &mut DataReader) -> Result<(Codes, Functions, Va
     }
 }
 
-fn deserialize(raw_data: &[u8], options: &LoadingOptions) -> Result<GMData> {
+fn deserialize(bytes: &[u8], options: &LoadingOptions) -> Result<GMData> {
     let stopwatch = Stopwatch::start();
-    let mut reader: DataReader = read_form(raw_data, options.clone()).ctx("deserializing FORM")?;
+    let mut reader: DataReader = read_form(bytes, options.clone()).ctx("deserializing FORM")?;
 
     if !reader.chunks.contains(ChunkName::STRG) {
         bail!("Chunk STRG does not exist");

@@ -68,9 +68,9 @@
 //! use libgm::wad::elem::audio::Audio;
 //! use libgm::wad::elem::sound::Flags;
 //! use libgm::wad::load::LoadingOptions;
-//! let raw_data: &[u8] = some_sophisticated_source();
+//! let bytes: &[u8] = some_sophisticated_source();
 //! let loader = LoadingOptions::default().verify_constants(false).verify_alignment(true);
-//! let data: GMData = loader.load_bytes(raw_data)?;
+//! let data: GMData = loader.load_bytes(bytes)?;
 //! std::fs::create_dir_all("exported_sounds")?;
 //!
 //! for sound in data.sounds.elements() {

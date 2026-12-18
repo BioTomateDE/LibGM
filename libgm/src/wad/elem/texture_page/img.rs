@@ -210,16 +210,16 @@ impl GMImage {
     fn change_format_(&mut self, format: Format) -> Result<()> {
         // Special case when converting between Bz2Qoi and Qoi (optimization)
         match (&self.0, format) {
-            (Img::Qoi(raw_data), Format::Bz2Qoi) => {
-                let qoi_header = qoi::read_header(raw_data)?;
-                let size = Some(raw_data.len() as u32);
+            (Img::Qoi(bytes), Format::Bz2Qoi) => {
+                let qoi_header = qoi::read_header(bytes)?;
+                let size = Some(bytes.len() as u32);
                 let bz2_header = BZip2QoiHeader::new(qoi_header.width, qoi_header.height, size);
-                let data: Vec<u8> = bz2::compress(raw_data)?;
+                let data: Vec<u8> = bz2::compress(bytes)?;
                 self.0 = Img::Bz2Qoi(Blob(data), bz2_header);
                 return Ok(());
             }
-            (Img::Bz2Qoi(raw_data, _), Format::Qoi) => {
-                let data: Vec<u8> = bz2::decompress(raw_data)?;
+            (Img::Bz2Qoi(bytes, _), Format::Qoi) => {
+                let data: Vec<u8> = bz2::decompress(bytes)?;
                 self.0 = Img::Qoi(Blob(data));
                 return Ok(());
             }

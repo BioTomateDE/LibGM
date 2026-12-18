@@ -47,11 +47,11 @@ pub fn build_bytes(gm_data: &GMData) -> Result<Vec<u8>> {
 /// For more information on the data file format, see [`crate::wad`].
 pub fn save_file(gm_data: &GMData, path: impl AsRef<Path>) -> Result<()> {
     let path: &Path = path.as_ref();
-    let raw_data: Vec<u8> = catch(|| serialize(gm_data))
+    let bytes: Vec<u8> = catch(|| serialize(gm_data))
         .ctx(|| format!("building GameMaker data file {}", path.display()))?;
 
     let stopwatch = Stopwatch::start();
-    std::fs::write(path, raw_data).ctx_any("writing data file")?;
+    std::fs::write(path, bytes).ctx_any("writing data file")?;
     log::trace!("Writing data file took {stopwatch}");
     Ok(())
 }
@@ -130,11 +130,11 @@ fn serialize(data: &GMData) -> Result<Vec<u8>> {
 
     log::trace!("Building data file took {stopwatch}");
 
-    let raw_data: Vec<u8> = writer.finish();
+    let bytes: Vec<u8> = writer.finish();
 
-    if raw_data.len() >= i32::MAX as usize {
+    if bytes.len() >= i32::MAX as usize {
         bail!("Data file is bigger than 2,147,483,646 bytes which will lead to bugs in the runner")
     }
 
-    Ok(raw_data)
+    Ok(bytes)
 }

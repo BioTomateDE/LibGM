@@ -114,8 +114,8 @@ fn estimate_encoded_size(image: &DynamicImage) -> usize {
 }
 
 pub fn build(image: &DynamicImage, writer: &mut DataWriter) -> Result<()> {
-    writer.raw_data.reserve(estimate_encoded_size(image));
-    encode_to_buffer(image, &mut writer.raw_data)
+    writer.bytes.reserve(estimate_encoded_size(image));
+    encode_to_buffer(image, &mut writer.bytes)
 }
 
 pub fn encode(image: &DynamicImage) -> Result<Vec<u8>> {

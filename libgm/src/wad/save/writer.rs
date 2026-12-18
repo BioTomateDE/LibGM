@@ -24,7 +24,7 @@ pub struct DataWriter<'a> {
     pub gm_data: &'a GMData,
 
     /// The raw data being generated.
-    pub raw_data: Vec<u8>,
+    pub bytes: Vec<u8>,
 
     /// Pairs data positions of pointer placeholders with the memory address of
     /// the GameMaker element they're pointing to.
@@ -54,7 +54,7 @@ impl<'a> DataWriter<'a> {
 
         Self {
             gm_data,
-            raw_data: Vec::with_capacity(approximated_size),
+            bytes: Vec::with_capacity(approximated_size),
             pointer_placeholder_positions: Vec::new(),
             pointer_resource_positions: HashMap::new(),
             function_occurrences: vec![Vec::new(); gm_data.functions.len()],
@@ -66,13 +66,13 @@ impl<'a> DataWriter<'a> {
     #[inline]
     #[must_use]
     pub fn finish(self) -> Vec<u8> {
-        self.raw_data
+        self.bytes
     }
 
     /// The current length (aka. "position") of the internal buffer.
     #[inline]
     pub const fn pos(&self) -> u32 {
-        self.raw_data.len() as u32
+        self.bytes.len() as u32
     }
 
     #[inline]
@@ -97,7 +97,7 @@ impl<'a> DataWriter<'a> {
     pub fn write_bytes(&mut self, data: &[u8]) {
         // It's really funny how this function is a one-liner whereas
         // reading bytes needs like 50 lines to be handled correctly...
-        self.raw_data.extend_from_slice(data);
+        self.bytes.extend_from_slice(data);
     }
 
     #[inline]
@@ -121,7 +121,7 @@ impl<'a> DataWriter<'a> {
     fn patch_bytes(&mut self, bytes: &[u8], position: u32) -> Result<()> {
         let start = position as usize;
         let end = start + bytes.len();
-        if let Some(mut_slice) = self.raw_data.get_mut(start..end) {
+        if let Some(mut_slice) = self.bytes.get_mut(start..end) {
             mut_slice.copy_from_slice(bytes);
             return Ok(());
         }
@@ -129,7 +129,7 @@ impl<'a> DataWriter<'a> {
             "Could not overwrite {} bytes at position {} in data with length {}; out of bounds",
             bytes.len(),
             position,
-            self.raw_data.len(),
+            self.bytes.len(),
         ))
     }
 
