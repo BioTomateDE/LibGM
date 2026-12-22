@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
+use crate::log;
 use crate::prelude::*;
-use crate::util::bench::Stopwatch;
 use crate::wad::chunk::ChunkName;
 use crate::wad::load::reader::DataReader;
 use crate::wad::version::GMVersion;
@@ -64,7 +64,7 @@ impl ChunkMap {
     }
 }
 
-impl DataReader<'_> {
+impl DataReader<'_, '_> {
     pub fn read_chunk<T: GMChunk>(&mut self) -> Result<T> {
         // If the chunk doesn't exist, return the `default` stub.
         // This will also set `exists` to false.
@@ -73,7 +73,7 @@ impl DataReader<'_> {
         };
 
         let ctx = || format!("deserializing chunk {}", T::NAME);
-        let stopwatch = Stopwatch::start();
+        // let stopwatch = Stopwatch::start();
         self.cur_pos = chunk.start_pos;
         self.chunk = chunk;
 
@@ -100,9 +100,8 @@ impl DataReader<'_> {
         let missing = self.read_bytes_dyn(end - pos)?;
         let all_zero = missing.iter().all(|&byte| byte == 0);
 
-        self.handle_invalid_align(format!(
-            "Misaligned chunk {}: File specified chunk length {}, but only {} bytes were read \
-             (difference: {}{})",
+        self.handle_invalid(format!(
+            "Misaligned chunk {}: File specified chunk length {}, but only {} bytes were read (difference: {}{})",
             chunk_name,
             self.chunk.length(),
             pos - start,
@@ -126,7 +125,7 @@ impl DataReader<'_> {
 
             // Byte is not zero (or tried to read beyond chunk bounds) => Padding is incorrect
             self.chunk_padding = if self.cur_pos.is_multiple_of(4) { 4 } else { 1 };
-            log::debug!("Set chunk padding to {}", self.chunk_padding);
+            self.info(format!("Set chunk padding to {}", self.chunk_padding));
             return;
         }
 

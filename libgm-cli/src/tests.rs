@@ -9,6 +9,8 @@ use libgm::wad::data::GMData;
 use libgm::wad::load::load_bytes;
 use libgm::wad::save::save_bytes;
 
+use crate::info;
+
 #[derive(ValueEnum, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Test {
     All,
@@ -49,21 +51,19 @@ pub fn perform(data: &GMData, tests: &[Test], path: &Path) -> Result<()> {
                 unreachable!("Test::All is replaced by deduplication beforehand")
             }
             Test::Builder => {
-                log::info!("Performing Builder Test");
+                info!("Performing Builder Test");
                 save_bytes(data)?;
             }
             Test::Reparse => {
-                log::info!("Performing Reparse Test");
-                if reparse(data, path)? {
-                    log::warn!("Built data file's bytes differ from the original!");
-                }
+                info!("Performing Reparse Test");
+                reparse(data, path)?;
             }
             Test::Assembler => {
-                log::info!("Performing Assembler Test");
+                info!("Performing Assembler Test");
                 assembler::test(data)?;
             }
             Test::NameValidation => {
-                log::info!("Performing Name Validation Test");
+                info!("Performing Name Validation Test");
                 data.validate_names()?;
             }
         }
@@ -71,22 +71,23 @@ pub fn perform(data: &GMData, tests: &[Test], path: &Path) -> Result<()> {
     Ok(())
 }
 
-fn reparse(data: &GMData, path: &Path) -> Result<bool> {
+fn reparse(data: &GMData, path: &Path) -> Result<()> {
     let serialized: Vec<u8> = save_bytes(data)?;
 
     let meta = std::fs::metadata(path).ctx_any("fetching metadata of data file")?;
     if meta.len() != serialized.len() as u64 {
-        return Ok(true);
+        crate::log_warn("Built data file's bytes differ from the original!");
+        return Ok(());
     }
 
     // could be optimized
     let bytes: Vec<u8> = std::fs::read(path).ctx_any("reading data file into memory")?;
     if serialized != bytes {
-        log::warn!("Built data file's bytes differ from the original!");
+        crate::log_warn("Built data file's bytes differ from the original!");
     }
 
     #[allow(unused)]
     let new_data = load_bytes(serialized)?;
     // crate::diff::print_diffs(data, &new_data);
-    Ok(false)
+    Ok(())
 }

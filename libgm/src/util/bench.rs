@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-use std::fmt::Display;
-use std::fmt::Formatter;
+use std::fmt;
 use std::time::Duration;
 use std::time::Instant;
 
@@ -20,8 +19,8 @@ impl Stopwatch {
     }
 }
 
-impl Display for Stopwatch {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+impl fmt::Display for Stopwatch {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let dur = self.elapsed();
         let millis: f32 = dur.as_secs_f32() * 1000.0;
         write!(f, "{millis:.2} ms")

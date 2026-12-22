@@ -73,13 +73,15 @@ impl<T: BlobLike> DerefMut for Blob<T> {
 }
 
 pub trait BlobLike: private::Sealed {
+    /// Not part of the public API.
+    #[doc(hidden)]
     fn debugfmt(&self, f: &mut fmt::Formatter) -> fmt::Result;
 }
 
 impl<T: Copy> private::Sealed for Vec<T> {}
 impl<T: Copy> BlobLike for Vec<T> {
     fn debugfmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "Blob<Vec<{}>#{}>", type_name::<T>(), self.len())
+        write!(f, "Blob<Vec<{}; #{}>>", type_name::<T>(), self.len())
     }
 }
 

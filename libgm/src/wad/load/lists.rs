@@ -6,7 +6,7 @@ use crate::wad::elem::GMComplexElement;
 use crate::wad::elem::GMElement;
 use crate::wad::load::reader::DataReader;
 
-impl DataReader<'_> {
+impl DataReader<'_, '_> {
     /// Reads a GameMaker simple list with a 32-bit count prefix.
     ///
     /// Simple lists consist of a count followed by the elements' data in
@@ -150,7 +150,7 @@ impl DataReader<'_> {
             }
 
             let diff = i64::from(pointer) - pos;
-            self.handle_invalid_align(format!(
+            self.handle_invalid(format!(
                 "{name} pointer is misaligned: expected position {pointer} but reader is actually \
                  at {pos} (diff: {diff})",
             ))?;

@@ -8,6 +8,7 @@ use crate::gml::Code;
 use crate::gml::assembly::assemble_instructions;
 use crate::gml::instruction::InstanceType;
 use crate::gml::instruction::Instruction;
+use crate::log;
 use crate::prelude::*;
 use crate::wad::elem::variable::Variable;
 

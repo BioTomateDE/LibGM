@@ -4,9 +4,7 @@ use std::hash::BuildHasher;
 use std::hash::Hash;
 
 use crate::prelude::GMListChunk;
-use crate::util::bench::Stopwatch;
-use crate::util::fmt::format_bytes;
-use crate::wad::GMData;
+use crate::prelude::*;
 
 impl GMData {
     /// Tries to reduce memory footprint by shrinking `Vec`s and `HashMap`s so
@@ -24,10 +22,16 @@ impl GMData {
     /// Note: This function logs a message at the end.
     /// If you do not want this, use [`GMData::optimize_memory_silent`] instead.
     pub fn optimize_memory(&mut self) {
-        let stopwatch = Stopwatch::start();
-        let freed_bytes: usize = optimize_memory(self);
-        let human_size: String = format_bytes(freed_bytes);
-        log::debug!("Freed {human_size} ({freed_bytes} bytes) in {stopwatch}");
+        #[cfg(feature = "log")]
+        {
+            let stopwatch = crate::util::bench::Stopwatch::start();
+            let freed_bytes: usize = optimize_memory(self);
+            let human_size: String = crate::util::fmt::format_bytes(freed_bytes);
+            log::debug!("Freed {human_size} ({freed_bytes} bytes) in {stopwatch}");
+        }
+
+        #[cfg(not(feature = "log"))]
+        optimize_memory(self);
     }
 
     /// Tries to reduce memory footprint by shrinking `Vec`s and `HashMap`s so

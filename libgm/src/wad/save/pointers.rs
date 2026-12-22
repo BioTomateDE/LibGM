@@ -81,8 +81,8 @@
 use std::collections::HashMap;
 use std::fmt;
 
+use crate::log;
 use crate::prelude::*;
-use crate::util::bench::Stopwatch;
 use crate::util::fmt::typename;
 use crate::wad::save::writer::DataWriter;
 
@@ -175,22 +175,21 @@ impl DataWriter<'_> {
     /// Resolve pointer placeholders to their actual data positon they point to.
     /// This function should be called once after writing all chunks.
     pub(super) fn connect_pointer_placeholders(&mut self) -> Result<()> {
-        let stopwatch = Stopwatch::start();
+        // let stopwatch = Stopwatch::start();
 
         let placeholders: Vec<(u32, Pointer)> =
             std::mem::take(&mut self.pointer_placeholder_positions);
         let resources: HashMap<Pointer, u32> = std::mem::take(&mut self.pointer_resource_positions);
 
-        let placeholder_count = placeholders.len();
-        let resource_count = resources.len();
+        // let placeholder_count = placeholders.len();
+        // let resource_count = resources.len();
 
         for (placeholder_data_pos, element_mem_addr) in placeholders {
-            let resource_data_pos: u32 = *resources.get(&element_mem_addr).ok_or_else(|| {
-                format!(
-                    "Could not resolve pointer placeholder with data position \
-                     {placeholder_data_pos}"
+            let Some(&resource_data_pos) = resources.get(&element_mem_addr) else {
+                bail!(
+                    "Could not resolve pointer placeholder with data position {placeholder_data_pos}"
                 )
-            })?;
+            };
 
             // Overwrite the `0xDEAD_C0DE` placeholder.
             // This `?` should never fail.
@@ -198,8 +197,7 @@ impl DataWriter<'_> {
         }
 
         log::trace!(
-            "Resolving {placeholder_count} pointer placeholders to {resource_count} resources \
-             took {stopwatch}"
+            "Resolving {placeholder_count} pointer placeholders to {resource_count} resources took {stopwatch}"
         );
         Ok(())
     }

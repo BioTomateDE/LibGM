@@ -15,6 +15,7 @@ use std::path::Path;
 
 use writer::DataWriter;
 
+use crate::log;
 use crate::prelude::*;
 use crate::util::bench::Stopwatch;
 use crate::util::unwind::catch;
@@ -50,7 +51,7 @@ pub fn save_file(gm_data: &GMData, path: impl AsRef<Path>) -> Result<()> {
     let bytes: Vec<u8> = catch(|| serialize(gm_data))
         .ctx(|| format!("building GameMaker data file {}", path.display()))?;
 
-    let stopwatch = Stopwatch::start();
+    let _stopwatch = Stopwatch::start();
     std::fs::write(path, bytes).ctx_any("writing data file")?;
     log::trace!("Writing data file took {stopwatch}");
     Ok(())
@@ -62,7 +63,7 @@ pub fn build_file(gm_data: &GMData, path: impl AsRef<Path>) -> Result<()> {
 }
 
 fn serialize(data: &GMData) -> Result<Vec<u8>> {
-    let stopwatch = Stopwatch::start();
+    // let stopwatch = Stopwatch::start();
     let mut writer = DataWriter::new(data);
 
     let root_chunk = match data.meta.endianness {
@@ -128,7 +129,7 @@ fn serialize(data: &GMData) -> Result<Vec<u8>> {
     let data_length = writer.pos() - 8; // FORM is excluded
     writer.patch_u32(data_length, 4)?; // Pos 4 the length spec in FORM
 
-    log::trace!("Building data file took {stopwatch}");
+    log::trace!("Building data file took {_stopwatch}");
 
     let bytes: Vec<u8> = writer.finish();
 

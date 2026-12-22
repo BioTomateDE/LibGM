@@ -44,9 +44,6 @@ pub struct ParticleSystem {
 
 impl GMElement for ParticleSystem {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
-        if reader.chunk.length() > 4 {
-            log::warn!("Particle systems are not tested");
-        }
         let name: GMRef<String> = reader.read_gm_string()?;
         let origin_x = reader.read_i32()?;
         let origin_y = reader.read_i32()?;

@@ -4,16 +4,18 @@
 [![Documentation](https://img.shields.io/docsrs/libgm)](https://docs.rs/libgm)
 
 # LibGM
+
 A tool for unpacking and modding GameMaker games such as Undertale or Deltarune.
 
 LibGM is meant to be used a library (or maybe as a CLI), but there is also a
 simple GUI for Windows that can report basic information and loading errors:
+
 - [Windows x64](https://nightly.link/BioTomateDE/LibGM/workflows/build-gui/main/libgm-gui-windows-x64.zip)
 - [Windows x86](https://nightly.link/BioTomateDE/LibGM/workflows/build-gui/main/libgm-gui-windows-x86.zip)
 - [Windows ARM64](https://nightly.link/BioTomateDE/LibGM/workflows/build-gui/main/libgm-gui-windows-arm64.zip)
 
-
 ## Benefits of this Rust port
+
 - Loading and saving data files is ~8x faster than UndertaleModLib.
 - Clean and maintainable library code.
 - Thorough documentation on [docs.rs](https://docs.rs/libgm).
@@ -36,6 +38,7 @@ Invalid boolean value 4294967295 (0xFFFFFFFF) at position 51924
 ```
 
 ## What's supported
+
 LibGM supports unpacking GameMaker games made between GameMaker: Studio 1 and GameMaker 2026.
 
 GameMaker Classic (GM8 and older) has a completely different format.
@@ -44,36 +47,51 @@ You can use [OpenGMK](https://github.com/OpenGMK/OpenGMK) for these old games.
 The new GMRT runtime (currently in beta) will also have a new format which LibGM will not support.
 
 ## Disadvantages / TODOs
+
 - GML Decompiler and Compiler not yet implemented. (Help would be greatly appreciated!)
 - No editor GUI yet, only a Rust library.
 
 ## Crate features
-| Feature                 | Default  | Dependencies |
-|-------------------------|----------|--------------|
-| catch-panic             | enabled  |              |
-| check-integrity         | enabled  |              |
-| bzip2-image             | enabled  | bzip2        |
-| png-image               | enabled  | image/png    |
-| mmap                    | disabled | memmap2      |
 
-- `catch-panic` catches panics in GameMaker (de)serialization functions
+| Feature         | Default  | Dependencies  |
+| --------------- | -------- | ------------- |
+| catch-panic     | enabled  |               |
+| check-integrity | enabled  |               |
+| bzip2-image     | enabled  | [bzip2]       |
+| png-image       | enabled  | [image]/[png] |
+| mmap            | disabled | [memmap2]     |
+| log             | disabled | [log]         |
+
+[bzip2]: https://crates.io/crates/bzip2
+[image]: https://crates.io/crates/image
+[png]: https://crates.io/crates/png
+[memmap2]: https://crates.io/crates/memmap2
+[log]: https://crates.io/crates/log
+
+- **catch-panic** catches panics in GameMaker (de)serialization functions
   and returns them as a LibGM error.
   (Panics can only occur when there is a bug in LibGM.)
-- `check-integrity` enables alignment and constant validation while deserializing.
-  These checks may still be demoted to a warning using `LoadingOptions`.
+- **check-integrity** enables alignment and constant validation while deserializing.
+  These checks may still be demoted to a warning by setting `LoadingOptions.strict` to false.
   Some checks regarding panic safety or memory allocation are always enabled.
-- `bzip2-image` enables (de)serialization of BZip2+QOI encoded texture pages.
-  If you try to change the format of a `GMImage` that stores BZip2-QOI
+  (Note that setting `LoadingOptions.strict` to true does nothing if this feature is disabled.)
+- **bzip2-image** enables (de)serialization of BZip2+QOI encoded texture pages.
+  If you try to change the format of a `GMImage` that stores BZip2+QOI
   data with this feature disabled, an error will be returned.
-- `png-image` enables PNG (de)serialization.
+- **png-image** enables PNG (de)serialization.
   In games older than GM 2022.2, you will not be able to serialize
   `GMImage`s storing `DynamicImage`s with this feature disabled.
-- `mmap` reduces RAM usage for file loading by mapping the file contents 
+- **mmap** reduces RAM usage for file loading by mapping the file contents
   to memory instead of copying the bytes. The file is locked before mapping it.
-  If another process modifies the file while mapped, bypassing the lock, then
-  Undefined Behavior may occur.
+  If a privileged process modifies the file while mapped, bypassing the lock, then
+  Undefined Behavior may occur or the program may abort with SIGBUS.
+- **log** enables additional logging using the `log` crate.
+  The builtin logging facade (`LoadingOptions.logger`) allows you to pass in `FnMut`
+  closures and makes it possible to differentiate between different data files' logs when
+  loading multiple at once. This alternate logging facade also is provided for convenience.
 
 ## Credits
+
 Huge thanks to the Underminers Team! Without
 [UndertaleModTool](https://github.com/UnderminersTeam/UndertaleModTool),
 this project would've been impossible.
@@ -82,6 +100,7 @@ Discord who helped me along the way, especially
 [@colinator27](https://github.com/colinator27).
 
 ## Licencing
+
 This project is licenced under the
 [GNU Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.en.html).
 
@@ -89,6 +108,7 @@ This means that all projects using this library must also
 be licensed under GPL-3 to protect the open source community.
 
 ## Contributing
+
 All contributions are welcome! Whether that's a pull request, a feature you
 would like to see added, a bug you found; just create an Issue/PR in this repo.
 (Please do not submit AI-generated content.)

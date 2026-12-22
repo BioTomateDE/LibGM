@@ -221,6 +221,7 @@ use wad::{
 
 // Private modules
 mod actions;
+mod log;
 mod util;
 
 // Public modules
@@ -236,6 +237,12 @@ pub mod wad;
 // Convenience re-exports
 pub use self::error::Error;
 pub use self::error::Result;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum LogLevel {
+    Info,
+    Warn,
+}
 
 // === Some TODOs for the entire library ===
 //

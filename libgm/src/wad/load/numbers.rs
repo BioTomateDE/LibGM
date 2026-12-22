@@ -6,7 +6,7 @@ use crate::wad::load::reader::DataReader;
 
 macro_rules! read_int_fn {
     ($method:ident, $dtype:ty) => {
-        /// Read an integer from the data file while advancing the data position.
+        /// Reads an integer from the data file while advancing the data position.
         /// Respects the endianness setting.
         pub fn $method(&mut self) -> Result<$dtype> {
             let bytes = *self
@@ -20,7 +20,7 @@ macro_rules! read_int_fn {
     };
 }
 
-impl DataReader<'_> {
+impl DataReader<'_, '_> {
     read_int_fn!(read_u64, u64);
 
     read_int_fn!(read_u32, u32);

@@ -232,12 +232,12 @@ fn fatal(message: impl core::fmt::Display) {
 fn load_data_file(path: impl AsRef<Path>) -> bool {
     let path = path.as_ref();
     log::info!("Loading data file {}", path.display());
-    let opts = if LOAD_LENIENT.load(Ordering::Relaxed) {
-        libgm::wad::load::LoadingOptions::LENIENT
+    let mut loader = if LOAD_LENIENT.load(Ordering::Relaxed) {
+        libgm::wad::load::LoadingOptions::new_lenient()
     } else {
-        libgm::wad::load::LoadingOptions::STRICT
+        libgm::wad::load::LoadingOptions::new_strict()
     };
-    let data = match opts.load_file(path) {
+    let data = match loader.load_file(path) {
         Ok(gmdata) => gmdata,
         Err(error) => {
             log::error!("{error}\n");

@@ -16,6 +16,7 @@ use crate::gml::instruction::PushValue;
 use crate::gml::instruction::ReferenceType;
 use crate::gml::instruction::VariableType;
 use crate::gml::opcode;
+use crate::log;
 use crate::prelude::*;
 use crate::util::fmt::hexdump;
 use crate::util::init::vec_with_capacity;
@@ -274,7 +275,14 @@ impl GMElement for Instruction {
             opcode = opcode::old_to_new(opcode);
         }
 
-        // log::debug!("{} // {:02X} {:02X} {:02X} {:02X}", reader.cur_pos-4, b[0], b[1], b[2], opcode);
+        log::debug!(
+            "{} // {:02X} {:02X} {:02X} {:02X}",
+            reader.cur_pos - 4,
+            b[0],
+            b[1],
+            b[2],
+            opcode
+        );
 
         Ok(match opcode {
             opcode::CONV => {
@@ -428,24 +436,24 @@ fn get_u16(b: [u8; 3]) -> u16 {
     b0 | (b1 << 8)
 }
 
-impl DataReader<'_> {
-    fn assert_type(&self, actual: DataType, expected: DataType) -> Result<()> {
+impl DataReader<'_, '_> {
+    fn assert_type(&mut self, actual: DataType, expected: DataType) -> Result<()> {
         self.assert_data_type(actual, expected, "Instruction")
     }
 
-    fn assert_zero_b0(&self, b: [u8; 3]) -> Result<()> {
+    fn assert_zero_b0(&mut self, b: [u8; 3]) -> Result<()> {
         self.assert_int(b[0], 0, "Instruction byte #0")
     }
 
-    fn assert_zero_b1(&self, b: [u8; 3]) -> Result<()> {
+    fn assert_zero_b1(&mut self, b: [u8; 3]) -> Result<()> {
         self.assert_int(b[1], 0, "Instruction byte #1")
     }
 
-    fn assert_zero_type2(&self, b: [u8; 3]) -> Result<()> {
+    fn assert_zero_type2(&mut self, b: [u8; 3]) -> Result<()> {
         self.assert_int(b[2] >> 4, 0, "Instruction data type 2 (in byte #2)")
     }
 
-    fn decode_single_type(&self, b: [u8; 3]) -> Result<DataType> {
+    fn decode_single_type(&mut self, b: [u8; 3]) -> Result<DataType> {
         const CTX: &str = "decoding single type instruction";
         self.assert_zero_b0(b).ctx(CTX)?;
         self.assert_zero_b1(b).ctx(CTX)?;
@@ -454,7 +462,7 @@ impl DataReader<'_> {
         Ok(data_type)
     }
 
-    fn decode_double_type(&self, b: [u8; 3]) -> Result<[DataType; 2]> {
+    fn decode_double_type(&mut self, b: [u8; 3]) -> Result<[DataType; 2]> {
         const CTX: &str = "decoding double type instruction";
         self.assert_zero_b0(b).ctx(CTX)?;
         self.assert_zero_b1(b).ctx(CTX)?;
@@ -463,12 +471,12 @@ impl DataReader<'_> {
         Ok([right, left])
     }
 
-    fn decode_binary(&self, b: [u8; 3], op: BinaryOp) -> Result<Instruction> {
+    fn decode_binary(&mut self, b: [u8; 3], op: BinaryOp) -> Result<Instruction> {
         let types = self.decode_double_type(b)?;
         Ok(Instruction::Binary { op, lhs: types[1], rhs: types[0] })
     }
 
-    fn decode_comparison(&self, b: [u8; 3]) -> Result<Instruction> {
+    fn decode_comparison(&mut self, b: [u8; 3]) -> Result<Instruction> {
         self.assert_zero_b0(b)?;
         let comparison_type = ComparisonType::from_u8(b[1])?;
         let rhs = get_type1(b)?;
@@ -500,7 +508,7 @@ impl DataReader<'_> {
         Ok(Instruction::Pop { variable, type1, type2 })
     }
 
-    fn decode_duplicate(&self, b: [u8; 3]) -> Result<Instruction> {
+    fn decode_duplicate(&mut self, b: [u8; 3]) -> Result<Instruction> {
         let count: u8 = b[0];
         let mut size2: u8 = b[1];
         let data_type = get_type1(b)?;
@@ -568,7 +576,7 @@ impl DataReader<'_> {
         read_variable(self, raw_instance_type)
     }
 
-    fn decode_pushim(&self, b: [u8; 3]) -> Result<i16> {
+    fn decode_pushim(&mut self, b: [u8; 3]) -> Result<i16> {
         let integer = get_u16(b) as i16;
         let data_type = get_type1(b)?;
         self.assert_zero_type2(b)?;
@@ -593,7 +601,7 @@ impl DataReader<'_> {
         Ok(Instruction::Call { function, arg_count })
     }
 
-    fn decode_callvar(&self, b: [u8; 3]) -> Result<u16> {
+    fn decode_callvar(&mut self, b: [u8; 3]) -> Result<u16> {
         let argument_count: u16 = get_u16(b);
         let data_type: DataType = get_type1(b)?;
         self.assert_zero_type2(b)?;
@@ -929,7 +937,7 @@ fn write_function_occurrence(
 /// Check whether this data file was generated with `YYC` (`YoYo Games Compiler`).
 /// Should that be the case, the `CODE`, `VARI` and `FUNC` chunks will be empty
 /// (or not exist, depending on the WAD version).
-pub(crate) fn check_yyc(reader: &DataReader) -> Result<bool> {
+pub(crate) fn check_yyc(reader: &mut DataReader) -> Result<bool> {
     use crate::wad::chunk::ChunkName::CODE;
     use crate::wad::chunk::ChunkName::FUNC;
     use crate::wad::chunk::ChunkName::VARI;
@@ -958,7 +966,7 @@ pub(crate) fn check_yyc(reader: &DataReader) -> Result<bool> {
     }
 
     if reader.version > GMVersion::Wad16 {
-        log::warn!("Empty, but existent CODE chunk after WAD 16");
+        reader.warn("Empty, but existent CODE chunk after WAD 16");
     }
 
     if !vari.is_empty() {

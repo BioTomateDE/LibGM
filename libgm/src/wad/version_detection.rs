@@ -20,7 +20,6 @@ use crate::wad::GMVersion::*;
 use crate::wad::chunk::ChunkName;
 use crate::wad::chunk::ChunkName::*;
 use crate::wad::elem::GMElement;
-use crate::wad::load::chunk::ChunkMap;
 use crate::wad::load::reader::DataReader;
 use crate::wad::version::IdeVersion;
 
@@ -48,7 +47,7 @@ impl VersionCheck {
     }
 }
 
-fn init_by_chunk_existence(chunks: &ChunkMap) -> Option<GMVersion> {
+fn init_by_chunk_existence(reader: &mut DataReader) -> Option<GMVersion> {
     const UPGRADES: [(ChunkName, GMVersion); 6] = [
         (UILR, GM2024_13),
         (PSEM, GM2023_2),
@@ -59,8 +58,8 @@ fn init_by_chunk_existence(chunks: &ChunkMap) -> Option<GMVersion> {
     ];
 
     for (chunk_name, version) in UPGRADES {
-        if chunks.contains(chunk_name) {
-            log::debug!("Existence of chunk {chunk_name} implies a Version of at least {version}");
+        if reader.chunks.contains(chunk_name) {
+            reader.info("Existence of chunk {chunk_name} implies a Version of at least {version}");
             return Some(version);
         }
     }
@@ -110,11 +109,11 @@ fn init_by_gen8(reader: &mut DataReader) -> Result<GMVersion> {
     reader.cur_pos += 40; // Skip to Display Name
     let name: &str = reader.force_read_string().unwrap_or("<invalid string pointer>");
 
-    log::debug!("Loading {name:?} (IDE v{ide_version}, WAD {wad_version})");
+    reader.info(format!("Loading {name:?} (IDE v{ide_version}, WAD {wad_version})"));
 
     if ide_version == IdeVersion::GMS2 {
         return Ok(GMS2);
-    } else if reader.options.verify_constants {
+    } else if reader.options.strict {
         if ide_version.major != 1 {
             bail!("IDE Version {ide_version} does not have major 1 or 2");
         }
@@ -142,17 +141,17 @@ fn init_by_gen8(reader: &mut DataReader) -> Result<GMVersion> {
 /// using assertions that can only be true in new versions.
 /// Note that games which never use new features might be incorrectly detected
 /// as an older version.
-pub fn detect_format_version(mut reader: DataReader) -> Result<GMVersion> {
-    reader.version = if let Some(version) = init_by_chunk_existence(&reader.chunks) {
-        if reader.options.verify_constants {
+pub fn detect_format_version(reader: &mut DataReader) -> Result<GMVersion> {
+    reader.version = if let Some(version) = init_by_chunk_existence(reader) {
+        if reader.options.strict {
             // read just to catch errors
-            init_by_gen8(&mut reader).ctx("reading IDE and WAD version in GEN8")?;
+            init_by_gen8(reader).ctx("reading IDE and WAD version in GEN8")?;
         }
         version
     } else {
-        init_by_gen8(&mut reader).ctx("reading IDE and WAD version in GEN8")?
+        init_by_gen8(reader).ctx("reading IDE and WAD version in GEN8")?
     };
-    log::debug!("Initialized version to {}", reader.version);
+    reader.info(format!("Initialized version to {}", reader.version));
 
     // Nothing more to detect in Pre-GameMaker Studio 2
     if reader.version < GMS2 {
@@ -183,23 +182,20 @@ pub fn detect_format_version(mut reader: DataReader) -> Result<GMVersion> {
             reader.chunk = chunk;
             reader.cur_pos = reader.chunk.start_pos;
 
-            let detected_version_opt: Option<GMVersion> =
-                (check.checker_fn)(&mut reader).ctx(|| {
-                    format!(
-                        "detecting GameMaker Version {} in chunk {}",
-                        check.target_version, check.chunk_name,
-                    )
-                })?;
+            let detected_version_opt: Option<GMVersion> = (check.checker_fn)(reader).ctx(|| {
+                format!(
+                    "detecting GameMaker Version {} in chunk {}",
+                    check.target_version, check.chunk_name,
+                )
+            })?;
 
             if let Some(detected_version) = detected_version_opt
                 && reader.version < detected_version
             {
-                log::debug!(
+                reader.info(format!(
                     "Upgraded Version from {} to {} using check in chunk {}",
-                    reader.version,
-                    detected_version,
-                    check.chunk_name,
-                );
+                    reader.version, detected_version, check.chunk_name,
+                ));
                 if detected_version == Lts2022_0_3 {
                     return Ok(Lts2022_0_3);
                 }

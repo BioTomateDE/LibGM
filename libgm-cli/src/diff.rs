@@ -20,7 +20,7 @@ pub fn print_diffs(old: &GMData, new: &GMData) -> bool {
         ($($field:ident)*) => {{ $(
             if old.$field != new.$field {
                 same = false;
-                log::warn!(concat!("Difference for ", stringify!($field), ":"));
+                println!(concat!("Difference for ", stringify!($field), ":"));
                 $crate::diff::print_diff(&old.$field, &new.$field);
             }
         )* }};

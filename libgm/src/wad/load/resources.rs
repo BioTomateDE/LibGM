@@ -8,7 +8,7 @@ use crate::wad::elem::texture_page_item::TexturePageItem;
 use crate::wad::load::reader::DataReader;
 use crate::wad::reference::GMRef;
 
-impl<'a> DataReader<'a> {
+impl<'data> DataReader<'data, '_> {
     /// Read a standard GameMaker string reference.
     pub fn read_gm_string(&mut self) -> Result<GMRef<String>> {
         let occurrence_position = self.read_u32().ctx("reading string pointer")?;
@@ -31,7 +31,7 @@ impl<'a> DataReader<'a> {
         ))
     }
 
-    pub fn force_read_string(&mut self) -> Result<&'a str> {
+    pub fn force_read_string(&mut self) -> Result<&'data str> {
         let string_pos = self.read_u32()?;
         if string_pos == 0 {
             return Ok("");
@@ -82,11 +82,11 @@ impl<'a> DataReader<'a> {
         if number == -1 {
             return Ok(GMRef::none());
         }
-        if let Err(e) = check_resource_limit(number as u32) {
-            if self.options.verify_constants {
-                return Err(e).ctx(ctx);
+        if let Err(error) = check_resource_limit(number as u32) {
+            if self.options.strict {
+                return Err(error).ctx(ctx);
             }
-            log::warn!("{e}");
+            self.warn(error.ctx(ctx));
         }
         Ok(GMRef::new(number))
     }

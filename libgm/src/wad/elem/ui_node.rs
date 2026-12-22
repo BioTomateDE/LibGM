@@ -32,9 +32,6 @@ gm_list_chunk!(UILR, UINodes, UINode);
 
 impl GMElement for UINodes {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
-        if reader.chunk.length() > 12 {
-            log::warn!("UI nodes are untested; issues may occur");
-        }
         let elems: Vec<UINode> = reader.read_pointer_list()?;
         Ok(Self { elems })
     }

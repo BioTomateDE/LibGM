@@ -61,6 +61,13 @@ pub struct Sprite {
     pub special_fields: Option<Special>,
 }
 
+impl Sprite {
+    /// The textures of this sprite that are not [`GMRef::none`].
+    pub fn textures(&self) -> impl Iterator<Item = GMRef<TexturePageItem>> {
+        self.textures.iter().copied().filter(|gmref| gmref.is_some())
+    }
+}
+
 #[allow(clippy::too_many_lines)] // TODO: these functions fucking suck
 impl GMComplexElement for Sprite {
     type ReadContext = ();

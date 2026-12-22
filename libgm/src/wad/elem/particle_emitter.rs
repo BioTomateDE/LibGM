@@ -1,6 +1,4 @@
 use crate::gm_enum::gm_enum;
-// SPDX-License-Identifier: GPL-3.0-only
-use crate::prelude::*;
 use crate::wad::GMVersion;
 use crate::wad::chunk::gm_list_chunk;
 use crate::wad::elem::GMElement;
@@ -8,6 +6,8 @@ use crate::wad::elem::sprite::Sprite;
 use crate::wad::load::reader::DataReader;
 use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
+// SPDX-License-Identifier: GPL-3.0-only
+use crate::{log, prelude::*};
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct ParticleEmitters {
@@ -103,7 +103,7 @@ impl GMElement for ParticleEmitter {
             let count = reader.read_f32()?;
             emit_count = count as u32;
             #[expect(clippy::float_cmp, clippy::cast_precision_loss)]
-            if reader.options.verify_constants && count != emit_count as f32 {
+            if reader.options.strict && count != emit_count as f32 {
                 bail!("Emit count {count} is stored as a float but invalid as a natural number");
             }
 

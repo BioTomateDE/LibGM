@@ -10,6 +10,7 @@ pub fn dump_sprites(data: &GMData) -> Result<()> {
     for sprite in data.sprites.elements() {
         sprite.validate_name(&data.strings).ctx_any("validating sprite name")?;
         let name = data.strings.by_ref(sprite.name)?;
+        sprite.validate_name(&data.strings)?;
 
         for (i, &texture_ref) in sprite.textures.iter().enumerate() {
             if texture_ref.is_none() {
@@ -24,8 +25,7 @@ pub fn dump_sprites(data: &GMData) -> Result<()> {
                 None => {
                     let texture_page = data.texture_pages.by_ref(texture.texture_page)?;
                     let gm_image = texture_page.image.as_ref().ok_or(
-                        "Sprite's texture is stored in an external texture page which is not yet \
-                         supported",
+                        "Sprite's texture is stored in an external texture page which is not yet supported",
                     )?;
                     let image = gm_image.to_dynamic_image()?;
                     cached_texture_pages[page_idx] = Some((*image).to_owned());

@@ -1,12 +1,13 @@
 [workspace]
 members = ["libgm", "libgm-cli", "libgm-gui"]
+default-members = ["libgm-cli"]
 resolver = "3"
 
 [workspace.package]
 authors = ["BioTomateDE <rust@biotomate.dev>"]
 edition = "2024"
 readme = "README.md"
-repository = "https://github.com/BioTomateDE/LibGM"
+repository = "https://github.com/BioTomateDE/LibGM"  # also on https://codeberg.org/BioTomateDE/LibGM
 license = "GPL-3.0-only"
 
 [profile.release]

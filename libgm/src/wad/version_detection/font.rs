@@ -32,7 +32,7 @@ pub fn check_2022_2(reader: &mut DataReader) -> Result<Option<GMVersion>> {
         return Ok(None);
     }
     if glyph_count == 0 {
-        log::warn!("Glyph count is zero while detecting FONT_2022.2; may lead to false positives");
+        reader.warn("Glyph count is zero while detecting FONT_2022.2; may lead to false positives");
         return ver; // UTMT also assumes that it is 2022.2; even if there are no glyphs
     }
 
@@ -147,9 +147,9 @@ pub fn check_2023_6_and_2024_11(reader: &mut DataReader) -> Result<Option<GMVers
         let kerning_count = reader.read_u16()?;
         let pointer_after_kerning_list = reader.cur_pos + 4 * u32::from(kerning_count);
         if next_glyph_pointer != pointer_after_kerning_list {
-            log::warn!(
+            reader.warn(
                 "There appears to be more/fewer values than UnknownAlwaysZero before the kerning \
-                 list in GMFontGlyph; data file potentially corrupted"
+                 list in GMFontGlyph; data file potentially corrupted",
             );
         }
         return target_version!(GM2024_11); // 2024.11 succeeded (2023.6 did too but doesn't matter)

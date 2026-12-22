@@ -73,7 +73,7 @@ impl GeneralInfo {
                     if curr != expected {
                         bail!("Unexpected checksum info: expected {expected}, got {curr}");
                     }
-                    log::debug!("Game originates from a test build");
+                    reader.info("Game originates from a test build");
                     release_build = false;
                 }
             } else {

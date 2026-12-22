@@ -10,6 +10,7 @@ use crate::gml::insert_instructions;
 use crate::gml::instruction::InstanceType;
 use crate::gml::instruction::Instruction;
 use crate::gml::instruction::ReferenceType;
+use crate::log;
 use crate::prelude::*;
 use crate::wad::elem::variable::Variable;
 

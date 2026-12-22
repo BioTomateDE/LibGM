@@ -72,7 +72,7 @@ impl Error {
     }
 
     /// Pushes context to the end of the context chain, in-place.
-    pub fn push_context(&mut self, context: impl StringLike) {
+    pub fn push_ctx(&mut self, context: impl StringLike) {
         self.context.push(context.into_string());
     }
 
@@ -80,8 +80,8 @@ impl Error {
     ///
     /// This function consumes `self` and returns a modified version of it.
     #[must_use = "returns a new error with additional context"]
-    pub fn with_context(mut self, context: impl StringLike) -> Self {
-        self.push_context(context);
+    pub fn ctx(mut self, context: impl StringLike) -> Self {
+        self.push_ctx(context);
         self
     }
 
@@ -197,20 +197,20 @@ pub trait Context<T> {
 
 impl<T> Context<T> for Result<T> {
     fn ctx(self, context: impl StringLike) -> Self {
-        self.map_err(|err| err.with_context(context.into_string()))
+        self.map_err(|err| err.ctx(context.into_string()))
     }
 }
 
 // useful for `.ok_or` and `.ok_or_else` chains -->
 impl<T> Context<T> for std::result::Result<T, &str> {
     fn ctx(self, context: impl StringLike) -> Result<T> {
-        self.map_err(|e| Error::new(e.to_owned()).with_context(context))
+        self.map_err(|e| Error::new_cold(e.to_owned()).ctx(context))
     }
 }
 
 impl<T> Context<T> for std::result::Result<T, String> {
     fn ctx(self, context: impl StringLike) -> Result<T> {
-        self.map_err(|e| Error::new(e).with_context(context))
+        self.map_err(|e| Error::new_cold(e).ctx(context))
     }
 }
 // <--
@@ -233,7 +233,7 @@ pub trait ContextAny<T> {
 
 impl<T, E: std::error::Error> ContextAny<T> for std::result::Result<T, E> {
     fn ctx_any(self, context: impl StringLike) -> Result<T> {
-        self.map_err(|e| Error::new(ascii_capitalize(e.to_string())).with_context(context))
+        self.map_err(|e| Error::new_cold(ascii_capitalize(e.to_string())).ctx(context))
     }
 }
 

@@ -7,7 +7,7 @@ use crate::prelude::*;
 use crate::wad::GMVersion;
 use crate::wad::load::reader::DataReader;
 
-impl DataReader<'_> {
+impl DataReader<'_, '_> {
     /// Ensures the reader is at the specified position.
     /// This only happens if `options.verify_alignment` is true.
     #[track_caller]
@@ -23,102 +23,91 @@ impl DataReader<'_> {
         let cur = self.cur_pos;
         let diff = i64::from(position) - i64::from(self.cur_pos);
         self.cur_pos = position;
-        self.handle_invalid_align(format!(
+        self.handle_invalid(format!(
             "{pointer_name} pointer is misaligned: expected position {position} but reader is actually at {cur} (diff: {diff})"
         ))
     }
 
     pub fn read_gms2_chunk_version(&mut self, desc: &'static str) -> Result<()> {
         if self.version < GMVersion::GMS2 {
-            self.handle_invalid_const(format!("Reading {desc} in pre-GMS2 game"))?;
+            self.handle_invalid(format!("Reading {desc} in pre-GMS2 game"))?;
         }
         let chunk_version = self.read_u32()?;
         self.assert_int(chunk_version, 1, desc)?;
         Ok(())
     }
 
-    /// Returns an error if `reader.options.verify_constants` is
+    /// Returns an error if `reader.options.strict` is
     /// enabled, otherwise only prints a warning log.
+    #[inline]
     #[track_caller]
-    pub fn handle_invalid_const(&self, message: String) -> Result<()> {
-        if self.options.verify_constants {
+    pub fn handle_invalid(&mut self, message: String) -> Result<()> {
+        if self.options.strict {
             Err(Error::new(message))
         } else {
-            log::warn!("{message}");
+            self.warn(message);
             Ok(())
         }
     }
 
-    /// Returns an error if `reader.options.verify_alignment` is
-    /// enabled, otherwise only prints a warning log.
-    #[track_caller]
-    pub fn handle_invalid_align(&self, message: String) -> Result<()> {
-        if self.options.verify_alignment {
-            Err(Error::new(message))
-        } else {
-            log::warn!("{message}");
-            Ok(())
-        }
-    }
-
+    #[inline]
     #[track_caller]
     pub fn assert_int<I: Copy + Eq + Display + UpperHex>(
-        &self,
+        &mut self,
         actual: I,
         expected: I,
         description: &'static str,
     ) -> Result<()> {
-        if cfg!(not(feature = "check-integrity")) {
-            return Ok(());
-        }
+        #[cfg(not(feature = "check-integrity"))]
+        return Ok(());
 
         if expected == actual {
             return Ok(());
         }
 
         let width = size_of::<I>() * 2;
-        self.handle_invalid_const(format!(
+        self.handle_invalid(format!(
             "Expected {description} to be {expected} but it is actually {actual} \
              (0x{actual:0width$X})",
         ))
     }
 
+    #[inline]
     #[track_caller]
     pub fn assert_bool(
-        &self,
+        &mut self,
         actual: bool,
         expected: bool,
         description: &'static str,
     ) -> Result<()> {
-        if cfg!(not(feature = "check-integrity")) {
-            return Ok(());
-        }
+        #[cfg(not(feature = "check-integrity"))]
+        return Ok(());
 
         if expected == actual {
             return Ok(());
         }
 
-        self.handle_invalid_const(format!(
+        self.handle_invalid(format!(
             "Expected {description} to be {expected} but it is actually {actual}",
         ))
     }
 
+    #[inline]
     #[track_caller]
     pub fn assert_data_type(
-        &self,
+        &mut self,
         actual: DataType,
         expected: DataType,
         description: &'static str,
     ) -> Result<()> {
-        if cfg!(not(feature = "check-integrity")) {
-            return Ok(());
-        }
+        #[cfg(not(feature = "check-integrity"))]
+        return Ok(());
 
         if expected == actual {
             return Ok(());
         }
 
-        self.handle_invalid_const(format!(
+        self.handle_invalid(format!(
             "Expected {description} Data Type to be {expected:?} but it is actually {actual:?}"
         ))
     }

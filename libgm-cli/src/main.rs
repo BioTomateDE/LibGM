@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
-#![allow(clippy::unnecessary_debug_formatting)]
 
 mod actions;
 mod cli;
 mod diff;
 mod dir;
 mod dump;
-mod info;
-mod logging;
 mod tests;
 
 use std::path::Path;
@@ -15,6 +12,7 @@ use std::path::PathBuf;
 use std::time::Duration;
 use std::time::Instant;
 
+use libgm::LogLevel;
 use libgm::gml::Code;
 use libgm::prelude::*;
 use libgm::wad::data::GMData;
@@ -24,18 +22,45 @@ use libgm::wad::save::save_file;
 use self::cli::Args;
 use self::diff::print_diffs;
 
+fn logger(error: Error, level: LogLevel) {
+    match level {
+        LogLevel::Info => log_info(error),
+        LogLevel::Warn => log_warn(error),
+    }
+}
+
+fn log_info(message: impl Into<Error>) {
+    println!("\x1B[1m[INFO]\x1B[22m {}", message.into().chain());
+}
+
+fn log_warn(message: impl Into<Error>) {
+    println!("\x1B[33;1m[WARN]\x1B[22m {}\x1B0m", message.into().chain());
+}
+
+fn log_error(message: impl Into<Error>) {
+    println!("\x1B[31;1m[ERROR]\x1B[22m {}\x1B0m", message.into().chain());
+}
+
+#[clippy::format_args]
+macro_rules! info {
+    ($($arg:tt)*) => {
+        $crate::log_info(err!($($arg)*))
+    };
+}
+use info;
+
 fn handle_file(path: &Path, args: &Args) -> Result<Duration> {
-    log::info!("Loading data file {}", path.display());
-    let loader = if args.lenient { LoadingOptions::LENIENT } else { LoadingOptions::STRICT };
+    info!("Loading data file {}", path.display());
+    let mut loader = LoadingOptions { strict: !args.lenient, logger: Box::new(logger) };
     let begin = Instant::now();
     let mut data: GMData = loader.load_file(path)?;
     let time = begin.elapsed();
     if args.bench {
-        log::info!("Loading data took {time:.2?}");
+        info!("Loading data took {time:.2?}");
     }
 
     if args.info {
-        info::print_info(&data);
+        dump::print_info(&data);
     }
 
     for action in &args.actions {
@@ -45,7 +70,7 @@ fn handle_file(path: &Path, args: &Args) -> Result<Duration> {
     tests::perform(&data, &args.tests, path)?;
 
     for data_file2 in &args.diffs {
-        log::info!("Diffing with data file {}", data_file2.display());
+        info!("Diffing with data file {}", data_file2.display());
         let data2: GMData = loader.load_file(data_file2)?;
         print_diffs(&data, &data2);
     }
@@ -80,10 +105,10 @@ fn handle_file(path: &Path, args: &Args) -> Result<Duration> {
     // }
 
     if let Some(out_file) = &args.out {
-        log::info!("Encoding data file {}", out_file.display());
+        info!("Encoding data file {}", out_file.display());
         save_file(&data, out_file)?;
     } else if args.inplace {
-        log::info!("Encoding data file to same location");
+        info!("Encoding data file to same location");
         save_file(&data, path)?;
     }
 
@@ -109,7 +134,6 @@ fn disassemble_codes(code_idents: &[String], data: &GMData) -> Result<()> {
 }
 
 fn main() {
-    logging::init();
     let mut args = cli::parse();
     args.tests = tests::deduplicate(args.tests);
 
@@ -122,7 +146,7 @@ fn main() {
     let files: Vec<PathBuf> = match dir::get_data_files(&args.files) {
         Ok(f) => f,
         Err(e) => {
-            log::error!("{}", e.chain());
+            log_error(e);
             std::process::exit(1);
         }
     };
@@ -133,8 +157,8 @@ fn main() {
     for (idx, data_file_path) in files.into_iter().enumerate() {
         match handle_file(&data_file_path, &args) {
             Ok(time) => benches.push(time),
-            Err(error) => {
-                log::error!("{}", error.chain());
+            Err(e) => {
+                log_error(e);
                 if args.fatal {
                     std::process::exit(2);
                 }
@@ -148,9 +172,9 @@ fn main() {
     if args.bench && benches.len() > 1 {
         let total_time: Duration = benches.iter().sum();
         let count = benches.len(); // only successfully parsed data files
-        log::info!("Loading all {count} data files took {total_time:.4?}");
+        info!("Loading all {count} data files took {total_time:.4?}");
     } else {
-        log::info!("Done");
+        info!("Done");
     }
 }
 

@@ -10,8 +10,13 @@ mod numbers;
 pub(crate) mod reader;
 pub(super) mod resources;
 
+use std::fmt;
+use std::panic::AssertUnwindSafe;
+use std::panic::RefUnwindSafe;
 use std::path::Path;
 
+use crate::LogLevel;
+use crate::log;
 use crate::prelude::*;
 use crate::util::bench::Stopwatch;
 use crate::util::unwind::catch;
@@ -62,67 +67,66 @@ use crate::wad::version_detection::detect_format_version;
 const ERR_MASSIVE: &str = "Data file size exceeds the signed 32-bit integer limit which will lead \
                            to bugs in LibGM and the runner";
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct LoadingOptions {
-    /// See [`LoadingOptions::verify_alignment`].
-    pub verify_alignment: bool,
+    /// Validates that known constant values in the data format
+    /// match their expected values (e.g., reserved fields that should be zero
+    /// or deprecated values that are always the same for compatibility).
+    /// Also verifies that all pointer offsets and data structures
+    /// are properly aligned according to their type requirements.
+    ///
+    /// This provides additional validation against data corruption or version mismatches.
+    ///
+    /// Only disable this option if you want to load a half-broken data file
+    /// (or non-officially generated data file) and keep in mind that it might
+    /// produce a garbage [`GMData`].
+    pub strict: bool,
 
-    /// See [`LoadingOptions::verify_constants`].
-    pub verify_constants: bool,
+    /// A logger function/closure.
+    pub logger: Logger,
 }
 
-#[deprecated(since = "0.8.0", note = "renamed to LoadingOptions")]
-pub type ParsingOptions = LoadingOptions;
+/// A logger function/closure.
+type Logger = Box<dyn FnMut(Error, LogLevel) + RefUnwindSafe>;
 
 impl Default for LoadingOptions {
-    /// Strict by default
     fn default() -> Self {
-        Self::STRICT
+        fn default_logger(error: Error, level: LogLevel) {
+            match level {
+                // TODO: should this print to stderr?
+                LogLevel::Info => println!("\x1B[1m[INFO]\x1B[22m {}", error.chain()),
+                LogLevel::Warn => println!("\x1B[33;1m[WARN]\x1B[22m {}\x1B0m", error.chain()),
+            }
+        }
+        Self { strict: true, logger: Box::new(default_logger) }
+    }
+}
+
+impl fmt::Debug for LoadingOptions {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        f.debug_struct("LoadingOptions").field("strict", &self.strict).finish_non_exhaustive()
     }
 }
 
 impl LoadingOptions {
-    pub const LENIENT: Self = Self { verify_alignment: false, verify_constants: false };
-    pub const STRICT: Self = Self { verify_alignment: true, verify_constants: true };
-
-    /// Creates a new [`LoadingOptions`] with default settings
-    /// (corresponds to [`LoadingOptions::STRICT`].
-    #[inline]
+    /// Creates loading options with `strict = true` and a default logger.
     #[must_use]
-    #[deprecated(since = "0.8.0", note = "use LoadingOptions::default instead")]
-    pub const fn new() -> Self {
-        Self::STRICT
+    pub fn new_strict() -> Self {
+        Self { strict: true, ..Default::default() }
     }
 
-    /// When enabled, verifies that all pointer offsets and data structures
-    /// are properly aligned according to their type requirements.
+    /// Creates loading options with `strict = false` and a default logger.
     ///
-    /// This helps detect corrupted or malformed data files by ensuring
-    /// all memory accesses occur on correct boundaries.
-    ///
-    /// Disable this flag if your data file has uncommon/malformed alignment
-    /// (e.g. a port to a niche platform), but you want to try to load it anyway.
-    ///
-    /// > Default: **true**
-    #[inline]
+    /// You should usually choose the strict option, otherwise you may end up
+    /// with broken [`GMData`].
     #[must_use]
-    pub const fn verify_alignment(mut self, enabled: bool) -> Self {
-        self.verify_alignment = enabled;
-        self
+    pub fn new_lenient() -> Self {
+        Self { strict: false, ..Default::default() }
     }
 
-    /// When enabled, validates that known constant values in the data format
-    /// match their expected values (e.g., reserved fields that should be zero
-    /// or deprecated values that are always the same for compatibility).
-    ///
-    /// This provides additional validation against data corruption or version
-    /// mismatches.
-    ///
-    /// > Default: **true**
-    #[inline]
+    /// Replaces `self.logger` and returns the modified loading options.
     #[must_use]
-    pub const fn verify_constants(mut self, enabled: bool) -> Self {
-        self.verify_constants = enabled;
+    pub fn with_logger(mut self, logger: Logger) -> Self {
+        self.logger = logger;
         self
     }
 
@@ -131,13 +135,13 @@ impl LoadingOptions {
     /// If you want to deserialize a data file stored on disk, check out [`LoadingOptions::load_file`].
     ///
     /// For more information on the data file format, see [`crate::wad`].
-    pub fn load_bytes(&self, bytes: impl AsRef<[u8]>) -> Result<GMData> {
+    pub fn load_bytes(&mut self, bytes: impl AsRef<[u8]>) -> Result<GMData> {
         let bytes = bytes.as_ref();
-        catch(|| deserialize(bytes, self)).ctx("loading GameMaker data from bytes")
+        deserialize(bytes, self).ctx("loading GameMaker data from bytes")
     }
 
     #[deprecated(since = "0.8.0", note = "renamed to load_bytes")]
-    pub fn parse_bytes(&self, bytes: impl AsRef<[u8]>) -> Result<GMData> {
+    pub fn parse_bytes(&mut self, bytes: impl AsRef<[u8]>) -> Result<GMData> {
         self.load_bytes(bytes)
     }
 
@@ -146,7 +150,7 @@ impl LoadingOptions {
     /// If you want to deserialize a data file stored in memory, check out [`LoadingOptions::load_bytes`].
     ///
     /// For more information on the data file format, see [`crate::wad`].
-    pub fn load_file(&self, data_file_path: impl AsRef<Path>) -> Result<GMData> {
+    pub fn load_file(&mut self, data_file_path: impl AsRef<Path>) -> Result<GMData> {
         let path = data_file_path.as_ref();
         let result = cfg_select! {
             feature = "mmap" => deserialize(&mmap(path, "data")?, self),
@@ -159,7 +163,7 @@ impl LoadingOptions {
     }
 
     #[deprecated(since = "0.8.0", note = "renamed to load_file")]
-    pub fn parse_file(&self, data_file_path: impl AsRef<Path>) -> Result<GMData> {
+    pub fn parse_file(&mut self, data_file_path: impl AsRef<Path>) -> Result<GMData> {
         self.load_file(data_file_path)
     }
 
@@ -167,7 +171,7 @@ impl LoadingOptions {
     ///
     /// If the `mmap` crate feature is enabled, then memory-mapping will be used
     /// instead of copying the entire file into memory.
-    pub fn load_audiogroup_file(&self, path: impl AsRef<Path>) -> Result<Audios> {
+    pub fn load_audiogroup_file(&mut self, path: impl AsRef<Path>) -> Result<Audios> {
         let path: &Path = path.as_ref();
         cfg_select! {
             feature = "mmap" => self.load_audiogroup_bytes(&mmap(path, "audio group")?),
@@ -176,8 +180,8 @@ impl LoadingOptions {
     }
 
     /// Deserializes a GameMaker audio group file (stored in memory) with the specified options.
-    pub fn load_audiogroup_bytes(&self, bytes: impl AsRef<[u8]>) -> Result<Audios> {
-        let mut reader: DataReader = read_form(bytes.as_ref(), self.clone())?;
+    pub fn load_audiogroup_bytes(&mut self, bytes: impl AsRef<[u8]>) -> Result<Audios> {
+        let mut reader: DataReader = read_form(bytes.as_ref(), self)?;
         reader.read_chunk()
     }
 }
@@ -215,7 +219,7 @@ pub fn parse_file(data_file_path: impl AsRef<Path>) -> Result<GMData> {
 /// If you want to customize deserialization options, check out [`LoadingOptions::load_audiogroup_file`].
 pub fn load_audiogroup_file(path: impl AsRef<Path>) -> Result<Audios> {
     let path = path.as_ref();
-    let stopwatch = Stopwatch::start();
+    // let stopwatch = Stopwatch::start();
     let bytes: Vec<u8> =
         std::fs::read(path).ctx_any(|| format!("reading audio group file {}", path.display()))?;
     log::trace!("Reading audio group file bytes took {stopwatch}");
@@ -237,7 +241,7 @@ fn read_file(path: &Path, kind: &'static str) -> Result<Vec<u8>> {
     if meta.len() > i32::MAX as u64 {
         bail!("{ERR_MASSIVE}");
     }
-    let stopwatch = Stopwatch::start();
+    // let stopwatch = Stopwatch::start();
     let bytes: Vec<u8> =
         std::fs::read(path).ctx_any(|| format!("reading {kind} file `{}`", path.display()))?;
     log::trace!("Loading {kind} file bytes into memory took {stopwatch}");
@@ -266,7 +270,10 @@ fn mmap(path: &Path, kind: &'static str) -> Result<memmap2::Mmap> {
 }
 
 // ================ Actual logic here =================
-fn read_form(bytes: &'_ [u8], options: LoadingOptions) -> Result<DataReader<'_>> {
+fn read_form<'data, 'opts>(
+    bytes: &'data [u8],
+    options: &'opts mut LoadingOptions,
+) -> Result<DataReader<'data, 'opts>> {
     let root = bytes.get(0..4);
     let endianness = match root {
         Some(b"FORM") => Endianness::Little,
@@ -279,13 +286,12 @@ fn read_form(bytes: &'_ [u8], options: LoadingOptions) -> Result<DataReader<'_>>
         bail!("{ERR_MASSIVE}");
     }
 
-    let mut reader = DataReader::new(bytes);
-    reader.options = options;
+    let mut reader = DataReader::new(bytes, options);
     reader.endianness = endianness;
     reader.cur_pos = 4;
 
     if endianness == Endianness::Big {
-        log::warn!("Big endian format might not work, proceed with caution");
+        reader.warn("Big endian format might not work, proceed with caution");
     }
 
     // Length assertion
@@ -309,9 +315,9 @@ fn read_form(bytes: &'_ [u8], options: LoadingOptions) -> Result<DataReader<'_>>
         }
         let name = match ChunkName::from_bytes(bytes) {
             Ok(c) => c,
-            Err(e) if reader.options.verify_constants => return Err(e),
+            Err(e) if reader.options.strict => return Err(e),
             Err(e) => {
-                log::warn!("{e}");
+                reader.warn(e);
                 known = false;
                 ChunkName::DAFL //stub
             }
@@ -349,15 +355,15 @@ fn read_form(bytes: &'_ [u8], options: LoadingOptions) -> Result<DataReader<'_>>
 fn read_bytecode_chunks(reader: &mut DataReader) -> Result<(Codes, Functions, Variables)> {
     let is_yyc: bool = match check_yyc(reader) {
         Ok(yyc) => yyc,
-        Err(e) if reader.options.verify_constants => return Err(e).ctx("Checking YYC"),
+        Err(e) if reader.options.strict => return Err(e).ctx("Checking YYC"),
         Err(e) => {
-            log::warn!("YYC integrity check failed: {e}");
+            reader.warn(e.ctx("YYC integrity check failed"));
             false
         }
     };
 
     if is_yyc {
-        log::warn!("YYC is untested, issues may occur");
+        reader.warn("YYC is untested, issues may occur");
         Ok((Codes::default(), Functions::default(), Variables::default()))
     } else {
         let variables = reader.read_chunk()?; // Sets `reader.variable_occurrences`
@@ -367,9 +373,19 @@ fn read_bytecode_chunks(reader: &mut DataReader) -> Result<(Codes, Functions, Va
     }
 }
 
-fn deserialize(bytes: &[u8], options: &LoadingOptions) -> Result<GMData> {
-    let stopwatch = Stopwatch::start();
-    let mut reader: DataReader = read_form(bytes, options.clone()).ctx("deserializing FORM")?;
+#[inline]
+fn deserialize(bytes: &[u8], options: &mut LoadingOptions) -> Result<GMData> {
+    let options = AssertUnwindSafe(options);
+    catch(|| deserialize_impl(bytes, options))
+}
+
+fn deserialize_impl(
+    bytes: &[u8],
+    options: AssertUnwindSafe<&mut LoadingOptions>,
+) -> Result<GMData> {
+    let AssertUnwindSafe(options) = options;
+    // let stopwatch = Stopwatch::start();
+    let mut reader: DataReader = read_form(bytes, options).ctx("deserializing FORM")?;
 
     if !reader.chunks.contains(ChunkName::STRG) {
         bail!("Chunk STRG does not exist");
@@ -384,9 +400,9 @@ fn deserialize(bytes: &[u8], options: &LoadingOptions) -> Result<GMData> {
     // Set the STRG chunk so that the reader can force-read strings.
     reader.string_chunk = reader.chunks.get(ChunkName::STRG).ok_or("Chunk STRG does not exist")?;
 
-    let stopwatch2 = Stopwatch::start();
-    reader.version = detect_format_version(reader.clone()).ctx("detecting format version")?;
-    log::debug!("Detecting format version took {:.2?}", stopwatch2.elapsed());
+    let _stopwatch2 = Stopwatch::start();
+    reader.version = detect_format_version(&mut reader).ctx("detecting format version")?;
+    log::debug!("Detecting format version took {:.2?}", _stopwatch2.elapsed());
 
     // The following chunk read order is required:
     // Required: STRG --> most others
@@ -403,7 +419,7 @@ fn deserialize(bytes: &[u8], options: &LoadingOptions) -> Result<GMData> {
     (codes, functions, variables) = read_bytecode_chunks(&mut reader)?;
 
     // Read all other chunks. This is allowed to be executed arbitrary order.
-    let stopwatch2 = Stopwatch::start();
+    // let stopwatch2 = Stopwatch::start();
 
     let texture_pages: TexturePages = reader.read_chunk()?;
     let scripts: Scripts = reader.read_chunk()?;
@@ -436,7 +452,7 @@ fn deserialize(bytes: &[u8], options: &LoadingOptions) -> Result<GMData> {
     let animation_curves: AnimationCurves = reader.read_chunk()?;
     reader.read_chunk::<DataFiles>()?;
 
-    log::trace!("Reading independent chunks took {stopwatch2}");
+    log::trace!("Reading independent chunks took {_stopwatch2}");
 
     let meta = Metadata {
         version: reader.version,

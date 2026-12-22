@@ -121,9 +121,9 @@ impl GMElement for ModernVarData {
         let variable_type: i32 = reader.read_i32()?;
         let variable_type = match VariableType::decode(variable_type) {
             Ok(x) => x,
-            Err(e) if reader.options.verify_constants => return Err(e),
+            Err(e) if reader.options.strict => return Err(e),
             Err(e) => {
-                log::warn!("{e}; falling back to variable type Self");
+                reader.warn(format!("{e}; falling back to variable type Self"));
                 VariableType::Self_
             }
         };

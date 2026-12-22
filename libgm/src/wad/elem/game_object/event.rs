@@ -133,9 +133,9 @@ impl GMElement for EventGroups {
             reader.read_simple_list().ctx("reading outer event pointer list")?;
         let count = pointers.len() as u32;
 
-        let expected_count = type_count_by_ver(reader.version);
-        let ctx =
-            || format!("validating event type count for game with version {}", reader.version);
+        let ver = reader.version;
+        let expected_count = type_count_by_ver(ver);
+        let ctx = || format!("validating event type count for game with version {ver}");
         reader.assert_int(count, expected_count, "event type count").ctx(ctx)?;
         // assert_pos are missing
 

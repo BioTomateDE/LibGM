@@ -23,7 +23,7 @@ where
     if cfg!(feature = "catch-panic") {
         match std::panic::catch_unwind(func) {
             Ok(ret) => ret,
-            Err(err) => Err(Error::new(extract_panic_message(err))),
+            Err(err) => Err(Error::new_cold(extract_panic_message(err))),
         }
     } else {
         func()

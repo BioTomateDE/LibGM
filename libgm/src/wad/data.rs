@@ -3,7 +3,6 @@
 use std::path::PathBuf;
 
 use crate::prelude::*;
-use crate::util::bench::Stopwatch;
 use crate::wad::Blob;
 use crate::wad::GMVersion;
 use crate::wad::chunk::ChunkOrder;
@@ -333,7 +332,6 @@ impl GMData {
     /// Validates all names of all named root elements.
     /// This checks for duplicates as well as name charset.
     pub fn validate_names(&self) -> Result<()> {
-        let stopwatch = Stopwatch::start();
         validate_names(&self.animation_curves, &self.strings)?;
         validate_names(&self.audio_groups, &self.strings)?;
         // validate_names(&self.codes, &self.strings)?;
@@ -352,7 +350,6 @@ impl GMData {
         validate_names(&self.tilesets, &self.strings)?;
         validate_names(&self.timelines, &self.strings)?;
         self.variables.validate_names(&self.strings)?;
-        log::trace!("Validating all names took {stopwatch}");
         Ok(())
     }
 
@@ -365,8 +362,6 @@ impl GMData {
     ///
     /// [`DynamicImage`]: image::DynamicImage
     pub fn deserialize_all_textures(&mut self) -> Result<()> {
-        let stopwatch = Stopwatch::start();
-
         for texture_page in self.texture_pages.elements_mut() {
             let Some(image) = &mut texture_page.image else {
                 continue;
@@ -374,12 +369,6 @@ impl GMData {
             let error: &str = "deserializing all embedded texture pages";
             image.deserialize().ctx(error)?;
         }
-
-        log::trace!(
-            "Deserializing all {} texture pages took {}",
-            self.texture_pages.len(),
-            stopwatch,
-        );
         Ok(())
     }
 

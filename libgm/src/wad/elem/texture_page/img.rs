@@ -181,6 +181,7 @@ impl GMImage {
     /// let mut gm_image = texture_page.image.as_mut().ok_or("No image data in texture page")?;
     /// gm_image.change_format(Format::Dyn)?; // <--- forces deserialization
     /// gm_image.change_format(Format::Bz2Qoi)?; // (or whichever format you want)
+    /// //
     /// # Ok(()) }
     /// ```
     pub fn change_format(&mut self, format: Format) -> Result<bool> {
@@ -294,27 +295,19 @@ impl GMImage {
     }
 }
 
-// TODO(weak): this is still kind of ass
-/// WARNING: I do not recommend using this trait to compare [`GMImage`]s.
-/// This only exists to satisfy the [`GMChunk`] bound of [`PartialEq`] (proc
-/// macro issue lol).
+/// WARNING: This implementation compares serialized forms, so false-negatives are possible.
 ///
-/// Instead, deserialize the images first and properly handle errors.
+/// You should deserialize the images first (also handling errors) and
+/// then properly compare the [`DynamicImage`]s.
+///
+/// This only exists to satisfy the [`GMChunk`] bound of [`PartialEq`].
 impl PartialEq for GMImage {
     fn eq(&self, other: &Self) -> bool {
-        let Ok(img1) = self.to_dynamic_image() else {
-            log::warn!("Deserialization failed while comparing GMImage");
-            return false;
-        };
-        let Ok(img2) = other.to_dynamic_image() else {
-            log::warn!("Deserialization failed while comparing GMImage");
-            return false;
-        };
-        img1 == img2
+        self.0 == other.0
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 enum Img {
     Dyn(DynamicImage),
     Png(Blob<Vec<u8>>),

@@ -4,7 +4,7 @@ use image::DynamicImage;
 use super::qoi;
 use crate::prelude::*;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct BZip2QoiHeader {
     pub width: u16,
     pub height: u16,

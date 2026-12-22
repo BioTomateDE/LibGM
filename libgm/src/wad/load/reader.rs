@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 use std::collections::HashMap;
 
+use crate::LogLevel;
 use crate::gml::instruction::VariableType;
+use crate::log;
 use crate::prelude::*;
 use crate::util::fmt::typename;
 use crate::wad::chunk::ChunkName;
@@ -18,11 +20,15 @@ use crate::wad::load::chunk::ChunkMap;
 use crate::wad::reference::GMRef;
 use crate::wad::version::GMVersion;
 
-#[derive(Debug, Clone)]
-pub struct DataReader<'a> {
+#[derive(Debug)]
+pub struct DataReader<'data, 'opts> {
+    /// Contains deserialization options.
+    /// Properly initialized after deserializing `FORM`.
+    pub options: &'opts mut LoadingOptions,
+
     /// The raw data buffer belonging to the GameMaker data file which is
     /// currently being deserialized.
-    data: &'a [u8],
+    data: &'data [u8],
 
     /// The current read position within the data buffer.
     /// Reading data will be read from this position; incrementing it.
@@ -63,10 +69,6 @@ pub struct DataReader<'a> {
     /// Is properly initialized after deserializing `FORM`.
     pub string_chunk: ChunkBounds,
 
-    /// Contains deserialization options.
-    /// Properly initialized after deserializing `FORM`.
-    pub options: LoadingOptions,
-
     /// Should only be set by [`crate::wad::elem::string`].
     /// This means that `STRG` has to be deserialized before any other chunk
     /// (any chunk with string pointers).
@@ -81,17 +83,17 @@ pub struct DataReader<'a> {
     /// This means that `VARI` has to be deserialized before `CODE`.
     pub variable_occurrences: HashMap<u32, (GMRef<Variable>, VariableType)>,
 
-    /// Should only be set by [`crate::wad::elem::function`].
+    /// Should only be set by [`crate::wad::elem::function`].verify_constants
     /// This means that `FUNC` has to be deserialized before `CODE`.
     pub function_occurrences: HashMap<u32, GMRef<Function>>,
 }
 
-impl<'a> DataReader<'a> {
+impl<'data, 'opts> DataReader<'data, 'opts> {
     /// Creates a new [`DataReader`] for the given raw GameMaker data.
     ///
     /// Most fields will be filled with a sentinel/stub value before
     /// being properly initialized while deserializing FORM.
-    pub fn new(data: &'a [u8]) -> Self {
+    pub fn new(data: &'data [u8], options: &'opts mut LoadingOptions) -> Self {
         // Memory Safety Assertion. This should've been verified before, though.
         let end_pos: u32 = data.len().try_into().expect("Data length out of u32 bounds");
 
@@ -108,12 +110,26 @@ impl<'a> DataReader<'a> {
             chunk_order: ChunkOrder::new_empty(),
             last_chunk: ChunkName::DAFL,          // stub
             string_chunk: ChunkBounds::default(), // stub
-            options: LoadingOptions::default(),   // stub
+            options,
             string_occurrences: HashMap::new(),
             texture_page_item_occurrences: HashMap::new(),
             variable_occurrences: HashMap::new(),
             function_occurrences: HashMap::new(),
         }
+    }
+
+    #[inline]
+    pub fn info(&mut self, message: impl Into<Error>) {
+        let message: Error = message.into();
+        log::info!("{message}");
+        (self.options.logger)(message, LogLevel::Info)
+    }
+
+    #[inline]
+    pub fn warn(&mut self, message: impl Into<Error>) {
+        let message: Error = message.into();
+        log::warn!("{message}");
+        (self.options.logger)(message, LogLevel::Warn)
     }
 
     /// The size / byte length of the data file.
@@ -127,15 +143,14 @@ impl<'a> DataReader<'a> {
     ///
     /// This is the core data reading abstraction. All other methods build up on
     /// this.
-    pub fn read_bytes_dyn(&mut self, count: u32) -> Result<&'a [u8]> {
+    pub fn read_bytes_dyn(&mut self, count: u32) -> Result<&'data [u8]> {
         let start: u32 = self.cur_pos;
         let end: u32 = self.cur_pos.checked_add(count).ok_or("Trying to read out of u32 bounds")?;
 
         // Lower chunk bounds check
         if start < self.chunk.start_pos {
             bail!(
-                "Trying to read {} bytes out of lower chunk bounds at position {} with start \
-                 position {}",
+                "Trying to read {} bytes out of lower chunk bounds at position {} with start position {}",
                 count,
                 self.cur_pos,
                 self.chunk.start_pos,
@@ -145,8 +160,7 @@ impl<'a> DataReader<'a> {
         // Upper chunk bounds check
         if end > self.chunk.end_pos {
             bail!(
-                "Trying to read {} bytes out of upper chunk bounds at position {} with end \
-                 position {}",
+                "Trying to read {} bytes out of upper chunk bounds at position {} with end position {}",
                 count,
                 self.cur_pos,
                 self.chunk.end_pos,
@@ -161,8 +175,7 @@ impl<'a> DataReader<'a> {
     }
 
     /// Reads a constant number of bytes from the data file while advancing the
-    /// data position. Useful for reading slices with specified sizes like
-    /// `[u8; 16]`.
+    /// data position. Useful for reading slices with specified sizes like `[u8; 16]`.
     pub fn read_bytes_const<const N: usize>(&mut self) -> Result<&[u8; N]> {
         const {
             assert!(N < u32::MAX as usize);
@@ -222,13 +235,13 @@ impl<'a> DataReader<'a> {
         }
 
         let error = err!("Found misaligned data at position {start_pos}")
-            .with_context(|| format!("aligning to a multiple of {alignment} bytes"));
-        if self.options.verify_alignment {
+            .ctx(|| format!("aligning to a multiple of {alignment} bytes"));
+        if self.options.strict {
             return Err(error);
         }
 
         // lenient mode: cancel aligning; go back and try to read the data. will probably not work.
-        log::warn!("{error}! Going back to read it.");
+        self.warn(error.ctx("Going back to read the data"));
         self.cur_pos = start_pos;
         Ok(())
     }
@@ -256,8 +269,7 @@ impl<'a> DataReader<'a> {
         Ok(())
     }
 
-    /// Deserializes an element if the GameMaker version meets the requirement
-    /// (`>=`).
+    /// Deserializes an element if the GameMaker version meets the requirement (`>=`).
     ///
     /// This is useful for handling format changes across different GameMaker
     /// versions where certain chunks or fields were added, removed, or
@@ -272,7 +284,11 @@ impl<'a> DataReader<'a> {
         &mut self,
         ver_req: GMVersion,
     ) -> Result<Option<T>> {
-        if self.version >= ver_req { Ok(Some(T::deserialize(self)?)) } else { Ok(None) }
+        if self.version >= ver_req {
+            Ok(Some(T::deserialize(self)?)) //
+        } else {
+            Ok(None)
+        }
     }
 
     #[inline]

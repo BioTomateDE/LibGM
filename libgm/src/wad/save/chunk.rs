@@ -1,6 +1,6 @@
+use crate::log;
 // SPDX-License-Identifier: GPL-3.0-only
 use crate::prelude::*;
-use crate::util::bench::Stopwatch;
 use crate::wad::GMVersion;
 use crate::wad::chunk::ChunkName;
 use crate::wad::data::Endianness;
@@ -29,7 +29,7 @@ impl DataWriter<'_> {
     pub fn build_chunk<T: GMChunk>(&mut self, element: &T) -> Result<()> {
         let name: ChunkName = T::NAME;
 
-        let stopwatch = Stopwatch::start();
+        // let stopwatch = Stopwatch::start();
 
         self.write_chunk_name(name);
         self.write_u32(0xDEAD_C0DE); // Chunk length placeholder

@@ -226,7 +226,7 @@ fn read_raw_texture(
     if let Some(expected_size) = texture_block_size
         && expected_size != actual_size
     {
-        reader.handle_invalid_align(format!(
+        reader.handle_invalid(format!(
             "Texture Page Entry specified texture block size {expected_size}; actually read image \
              with size {actual_size}"
         ))?;

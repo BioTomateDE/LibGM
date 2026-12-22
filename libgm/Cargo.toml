@@ -17,6 +17,7 @@ mmap = ["dep:memmap2"]
 check-integrity = []
 bzip2-image = ["dep:bzip2"]
 png-image = ["image/png"]
+log = ["dep:log"]
 
 [package.metadata.docs.rs]
 all-features = true
@@ -27,5 +28,5 @@ bitflags = "2.13"                                      # Bitflags
 bzip2 = { version = "0.6", optional = true }           # BZip2+QOI encoded images
 dotnet-rng = "1.0"                                     # GMS2 general info checksum
 image = { version = "0.25", default-features = false } # Texture Pages (+ PNG)
-log = "0.4"                                            # Logging, duh (should be replaced soon)
+log = { version = "0.4.35", optional = true }          # Alternate logging facade
 memmap2 = { version = "0.9", optional = true }         # Memory mapped data files

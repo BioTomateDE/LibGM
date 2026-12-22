@@ -5,6 +5,7 @@
 
 use crate::gml::assembly::assemble_instructions;
 use crate::gml::instruction::Instruction;
+use crate::log;
 use crate::prelude::*;
 
 pub fn toggle(data: &mut GMData, enable: bool) -> Result<()> {

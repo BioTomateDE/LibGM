@@ -6,6 +6,7 @@ use crate::gml::instruction::CodeVariable;
 use crate::gml::instruction::InstanceType;
 use crate::gml::instruction::PushValue;
 use crate::gml::instruction::VariableType;
+use crate::log;
 use crate::prelude::*;
 use crate::wad::GMVersion;
 use crate::wad::elem::variable::Variable;
