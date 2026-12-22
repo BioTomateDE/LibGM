@@ -32,6 +32,14 @@ fn main() {
     let wnd = gui::WindowMain::new(gui::WindowMainOpts {
         title: "LibGM",
         size: gui::dpi(500, 500),
+        style: co::WS::CAPTION
+            | co::WS::SYSMENU
+            | co::WS::CLIPCHILDREN
+            | co::WS::BORDER
+            | co::WS::VISIBLE
+            | co::WS::MINIMIZEBOX
+            | co::WS::MAXIMIZEBOX
+            | co::WS::SIZEBOX,
         ex_style: co::WS_EX::ACCEPTFILES,
         class_name: "BioTomateDE.LibGM.WinGUI",
         class_icon: gui::Icon::Id(1),
@@ -39,9 +47,9 @@ fn main() {
     });
 
     let logbox = gui::Edit::new(&wnd, gui::EditOpts {
-        position: gui::dpi(10, 150),
+        position: gui::dpi(10, 100),
         width: gui::dpi_x(480),
-        height: gui::dpi_y(340),
+        height: gui::dpi_y(390),
         control_style: co::ES::MULTILINE | co::ES::READONLY | co::ES::AUTOVSCROLL,
         window_style: co::WS::CHILD
             | co::WS::VISIBLE
@@ -64,39 +72,42 @@ fn main() {
 
     let btn_open = gui::Button::new(&wnd, gui::ButtonOpts {
         text: "&Open",
-        position: gui::dpi(20, 20),
+        position: gui::dpi(10, 10),
         ..Default::default()
     });
     let label_path = gui::Label::new(&wnd, gui::LabelOpts {
         text: "No file loaded",
-        position: gui::dpi(20, 60),
+        position: gui::dpi(10, 50),
         control_style: co::SS::NOPREFIX | co::SS::LEFT,
         size: gui::dpi(270, 30),
         ..Default::default()
     });
     let label_status = gui::Label::new(&wnd, gui::LabelOpts {
         text: "Status: Idle",
-        position: gui::dpi(20, 80),
+        position: gui::dpi(10, 70),
         size: gui::dpi(270, 30),
         ..Default::default()
     });
     let _label_version = gui::Label::new(&wnd, gui::LabelOpts {
         text: GIT_VERSION,
-        position: gui::dpi(400, 10),
-        size: gui::dpi(90, 30),
+        position: gui::dpi(390, 10),
+        size: gui::dpi(100, 30),
         control_style: co::SS::RIGHT,
+        resize_behavior: (gui::Horz::Repos, gui::Vert::None),
         ..Default::default()
     });
     let cb_verbose = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
         text: "&Verbose logging",
         position: gui::dpi(380, 50),
         size: gui::dpi(150, 40),
+        resize_behavior: (gui::Horz::Repos, gui::Vert::None),
         ..Default::default()
     });
     let cb_lenient = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
         text: "&Lenient",
         position: gui::dpi(300, 50),
         size: gui::dpi(60, 40),
+        resize_behavior: (gui::Horz::Repos, gui::Vert::None),
         ..Default::default()
     });
 
