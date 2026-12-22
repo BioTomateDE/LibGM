@@ -11,7 +11,7 @@ license.workspace = true
 [dependencies]
 git-version = "0.3.9"
 jiff = "1.1.1"
-libgm = { path = "../libgm/", features = ["catch-panic"] }
+libgm = { path = "../libgm/", features = ["catch-panic", "log"] }
 log = { version = "0.4.35", features = ["alloc"] }
 winsafe = { version = "=0.0.29", features = ["gui", "ole", "shell"] }
 

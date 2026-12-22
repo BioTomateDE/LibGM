@@ -251,10 +251,13 @@ fn load_data_file(path: impl AsRef<Path>) -> bool {
     let data = match loader.load_file(path) {
         Ok(gmdata) => gmdata,
         Err(error) => {
-            log::error!("{error}\n");
+            log::error!("{}\n", error.chain());
             return false;
         }
     };
+    if let Err(error) = data.validate_names() {
+        log::warn!("{}", error.chain());
+    }
 
     let g = &data.general_info;
     let s = &data.strings;
