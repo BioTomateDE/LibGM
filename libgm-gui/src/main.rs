@@ -210,23 +210,28 @@ struct Logger {
 impl log::Log for Logger {
     fn log(&self, record: &log::Record<'_>) {
         let message: String = record.args().to_string();
-        let (ansi_color, win_color) = match record.level() {
-            log::Level::Error => ("\x1B[31;1m", w::COLORREF::from_rgb(220, 0, 0)),
-            log::Level::Warn => ("\x1B[33;1m", w::COLORREF::from_rgb(187, 187, 0)),
-            log::Level::Info => ("\x1B[36;1m", w::COLORREF::from_rgb(0, 0, 0)),
+        let level = record.level();
+        let (ansi_color, win_color) = match level {
+            log::Level::Error => ("\x1B[31m", w::COLORREF::from_rgb(220, 0, 0)),
+            log::Level::Warn => ("\x1B[33m", w::COLORREF::from_rgb(187, 187, 0)),
+            log::Level::Info => ("\x1B[36m", w::COLORREF::from_rgb(0, 0, 0)),
             log::Level::Debug => ("", w::COLORREF::from_rgb(0, 69, 187)),
-            log::Level::Trace => ("\x1B[2;1m", w::COLORREF::from_rgb(41, 41, 41)),
+            log::Level::Trace => ("\x1B[2m", w::COLORREF::from_rgb(41, 41, 41)),
         };
-        let path = if let Some(path) = record.module_path()
-            && LOG_VERBOSE.load(Ordering::Relaxed)
-        {
-            format!("({path}) ")
+        let verbose = LOG_VERBOSE.load(Ordering::Relaxed);
+        let text = if verbose {
+            let brackets = if let Some(path) = record.module_path() {
+                format!("{level} @ {path}")
+            } else {
+                level.to_string()
+            };
+            println!("{ansi_color}\x1B[1m[{brackets}]\x1B[22m {message}\x1B[0m");
+            format!("[{brackets}] {}\r\n", message.replace('\n', "\r\n"))
         } else {
-            String::new()
+            println!("{ansi_color}{message}\x1B[0m");
+            format!("{}\r\n", message.replace('\n', "\r\n"))
         };
-        println!("{ansi_color}[{}\x1B[22m] {path}{message}\x1B[0m", record.level());
-        let line = format!("[{}] {path}{}\r\n", record.level(), message.replace('\n', "\r\n"));
-        self.logbox.append(&line, win_color);
+        self.logbox.append(&text, win_color);
     }
 
     fn enabled(&self, _metadata: &log::Metadata) -> bool {
