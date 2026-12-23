@@ -108,6 +108,12 @@ fn main() {
         position: gui::dpi(10, 50),
         control_style: co::SS::NOPREFIX | co::SS::LEFT,
         size: gui::dpi(490, 30),
+        window_style: co::WS::CHILD
+            | co::WS::VISIBLE
+            | co::WS::TABSTOP
+            | co::WS::GROUP
+            | co::WS::VSCROLL
+            | co::WS::CLIPSIBLINGS,
         resize_behavior: (gui::Horz::Resize, gui::Vert::None),
         ..Default::default()
     });
@@ -115,8 +121,15 @@ fn main() {
         text: "Status: Idle",
         position: gui::dpi(10, 67),
         size: gui::dpi(270, 30),
+        window_style: co::WS::CHILD
+            | co::WS::VISIBLE
+            | co::WS::TABSTOP
+            | co::WS::GROUP
+            | co::WS::VSCROLL
+            | co::WS::CLIPSIBLINGS,
         ..Default::default()
     });
+    panic!("testing");
 
     // attach our events
     let window = MyWindow { wnd, btn_open, label_status, label_path, cb_verbose };
