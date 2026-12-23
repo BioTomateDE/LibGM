@@ -21,6 +21,8 @@ static LOADING: AtomicBool = AtomicBool::new(false);
 static LOAD_LENIENT: AtomicBool = AtomicBool::new(false);
 static LOG_VERBOSE: AtomicBool = AtomicBool::new(false);
 
+const ACC_OPEN: u16 = 1001;
+
 fn main() {
     std::panic::set_hook(Box::new(move |info| {
         let payload: &str = info.payload_as_str().unwrap_or("<non-string panic payload>");
@@ -32,6 +34,13 @@ fn main() {
         log::error!("{msg}");
         fatal(msg);
     }));
+
+    let accel = w::HACCEL::CreateAcceleratorTable(&[w::ACCEL {
+        fVirt: co::ACCELF::CONTROL | co::ACCELF::VIRTKEY,
+        key: co::VK::CHAR_O,
+        cmd: ACC_OPEN,
+    }])
+    .expect("failed to create accel table");
 
     let wnd = gui::WindowMain::new(gui::WindowMainOpts {
         title: "LibGM",
@@ -47,6 +56,7 @@ fn main() {
         ex_style: co::WS_EX::ACCEPTFILES,
         class_name: "BioTomateDE.LibGM.WinGUI",
         class_icon: gui::Icon::Id(1),
+        accel_table: Some(accel),
         ..Default::default()
     });
 
@@ -153,6 +163,11 @@ fn main() {
         log::debug!("File picker path: `{path}`");
         doohickey(path, window2.clone())
     });
+    let btn_open = window.btn_open.clone();
+    window.wnd.on().wm_command_acc_menu(ACC_OPEN, move || {
+        btn_open.trigger_click();
+        Ok(())
+    });
 
     let cb_verbose = window.cb_verbose.clone();
     window.cb_verbose.on().bn_clicked(move || {
@@ -191,8 +206,8 @@ impl log::Log for Logger {
         let message: String = record.args().to_string();
         let (ansi_color, win_color) = match record.level() {
             log::Level::Error => ("\x1B[31;1m", w::COLORREF::from_rgb(220, 0, 0)),
-            log::Level::Warn => ("\x1B[33;1m", w::COLORREF::from_rgb(187, 187, 0)),
-            log::Level::Info => ("\x1B[36;1m", w::COLORREF::from_rgb(0, 69, 187)),
+            log::Level::Warn => ("\x1B[33;1m", w::COLORREF::from_rgb(0, 69, 187)),
+            log::Level::Info => ("\x1B[36;1m", w::COLORREF::from_rgb(187, 187, 0)),
             log::Level::Debug => ("", w::COLORREF::from_rgb(0, 0, 0)),
             log::Level::Trace => ("\x1B[2;1m", w::COLORREF::from_rgb(41, 41, 41)),
         };
