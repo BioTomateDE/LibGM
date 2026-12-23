@@ -27,9 +27,9 @@ fn main() {
     std::panic::set_hook(Box::new(move |info| {
         let payload: &str = info.payload_as_str().unwrap_or("<non-string panic payload>");
         let msg = if let Some(loc) = info.location() {
-            format!("Panic at {loc}\n{payload}")
+            format!("Panic at {loc} (commit {GIT_VERSION}):\n{payload}")
         } else {
-            format!("Panic!\n{payload}")
+            format!("Panic (commit {GIT_VERSION}):\n{payload}")
         };
         log::error!("{msg}");
         fatal(msg);
@@ -77,14 +77,14 @@ fn main() {
 
     let cb_verbose = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
         text: "&Verbose logging",
-        position: gui::dpi(380, 50),
+        position: gui::dpi(380, 70),
         size: gui::dpi(150, 40),
         resize_behavior: (gui::Horz::Repos, gui::Vert::None),
         ..Default::default()
     });
     let cb_lenient = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
         text: "&Lenient",
-        position: gui::dpi(310, 50),
+        position: gui::dpi(310, 70),
         size: gui::dpi(60, 40),
         resize_behavior: (gui::Horz::Repos, gui::Vert::None),
         ..Default::default()
@@ -129,7 +129,6 @@ fn main() {
             | co::WS::CLIPSIBLINGS,
         ..Default::default()
     });
-    panic!("testing");
 
     // attach our events
     let window = MyWindow { wnd, btn_open, label_status, label_path, cb_verbose };
