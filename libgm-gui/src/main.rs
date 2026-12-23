@@ -2,13 +2,18 @@
 //! For now, this can literally do nothing except report errors.
 #![windows_subsystem = "windows"]
 
+mod colored_log;
+
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
 
+use winsafe as w;
 use winsafe::co;
 use winsafe::gui;
 use winsafe::prelude::*;
+
+use crate::colored_log::ColoredLog;
 
 const GIT_VERSION: &str = git_version::git_version!();
 
@@ -28,7 +33,6 @@ fn main() {
         fatal(msg);
     }));
 
-    // TODO: class name? resizable window.
     let wnd = gui::WindowMain::new(gui::WindowMainOpts {
         title: "LibGM",
         size: gui::dpi(500, 500),
@@ -46,27 +50,18 @@ fn main() {
         ..Default::default()
     });
 
-    let logbox = gui::Edit::new(&wnd, gui::EditOpts {
-        position: gui::dpi(10, 100),
-        width: gui::dpi_x(480),
-        height: gui::dpi_y(390),
-        control_style: co::ES::MULTILINE | co::ES::READONLY | co::ES::AUTOVSCROLL,
-        window_style: co::WS::CHILD
-            | co::WS::VISIBLE
-            | co::WS::TABSTOP
-            | co::WS::GROUP
-            | co::WS::VSCROLL,
-        resize_behavior: (gui::Horz::Resize, gui::Vert::Resize),
-        ..Default::default()
-    });
+    let logbox = ColoredLog::new(
+        &wnd,
+        gui::dpi(10, 100),
+        gui::dpi(480, 390),
+        (gui::Horz::Resize, gui::Vert::Resize),
+    );
 
-    _ = log::set_boxed_logger(Box::new(Logger {
-        inner: std::sync::Mutex::new(LoggerInner { wnd: wnd.clone(), edit: logbox.clone() }),
-    }));
+    _ = log::set_boxed_logger(Box::new(Logger { logbox }));
     log::set_max_level(log::LevelFilter::Debug);
 
     // TODO: is this needed? it seems to work without it, at least on wine
-    let _com = winsafe::CoInitializeEx(co::COINIT::APARTMENTTHREADED | co::COINIT::DISABLE_OLE1DDE)
+    let _com = w::CoInitializeEx(co::COINIT::APARTMENTTHREADED | co::COINIT::DISABLE_OLE1DDE)
         .inspect_err(|_| log::error!("Failed to initialize COM library; file picker won't work"))
         .ok();
 
@@ -116,7 +111,7 @@ fn main() {
     // attach our events
     let window = MyWindow { wnd, btn_open, label_status, label_path, cb_verbose };
     let window2 = window.clone();
-    window.wnd.on().wm_drop_files(move |p: winsafe::msg::WmDropFiles| {
+    window.wnd.on().wm_drop_files(move |p: w::msg::WmDropFiles| {
         for dropped_file in p.hdrop.DragQueryFile()? {
             let path: String = dropped_file?;
             let meta = match std::fs::metadata(&path) {
@@ -140,9 +135,9 @@ fn main() {
     let window2 = window.clone();
     window.btn_open.on().bn_clicked(move || {
         log::debug!("Opening file picker");
-        let dialog = winsafe::CoCreateInstance::<winsafe::IFileOpenDialog>(
+        let dialog = w::CoCreateInstance::<w::IFileOpenDialog>(
             &co::CLSID::FileOpenDialog,
-            None::<&winsafe::IUnknown>,
+            None::<&w::IUnknown>,
             co::CLSCTX::INPROC_SERVER,
         )?;
         dialog.SetFileTypes(&[
@@ -188,35 +183,18 @@ pub struct MyWindow {
 }
 
 struct Logger {
-    inner: std::sync::Mutex<LoggerInner>,
-}
-
-#[derive(Clone)]
-struct LoggerInner {
-    wnd: gui::WindowMain,
-    edit: gui::Edit,
-}
-
-impl Logger {
-    fn append_to_box(&self, text: String) {
-        let LoggerInner { wnd, edit } = self.inner.lock().unwrap().clone();
-        wnd.run_ui_thread(move || {
-            edit.set_selection(i32::MAX, i32::MAX); // caret to the end
-            edit.replace_selection(&text);
-            Ok(())
-        });
-    }
+    logbox: ColoredLog,
 }
 
 impl log::Log for Logger {
     fn log(&self, record: &log::Record<'_>) {
         let message: String = record.args().to_string();
-        let color = match record.level() {
-            log::Level::Error => "\x1B[31;1m",
-            log::Level::Warn => "\x1B[33;1m",
-            log::Level::Info => "\x1B[36;1m",
-            log::Level::Debug => "",
-            log::Level::Trace => "\x1B[2;1m",
+        let (ansi_color, win_color) = match record.level() {
+            log::Level::Error => ("\x1B[31;1m", w::COLORREF::from_rgb(220, 0, 0)),
+            log::Level::Warn => ("\x1B[33;1m", w::COLORREF::from_rgb(187, 187, 0)),
+            log::Level::Info => ("\x1B[36;1m", w::COLORREF::from_rgb(0, 69, 187)),
+            log::Level::Debug => ("", w::COLORREF::from_rgb(0, 0, 0)),
+            log::Level::Trace => ("\x1B[2;1m", w::COLORREF::from_rgb(41, 41, 41)),
         };
         let path = if let Some(path) = record.module_path()
             && LOG_VERBOSE.load(Ordering::Relaxed)
@@ -225,9 +203,9 @@ impl log::Log for Logger {
         } else {
             String::new()
         };
-        println!("{color}[{}\x1B[22m] {path}{message}\x1B[0m", record.level());
+        println!("{ansi_color}[{}\x1B[22m] {path}{message}\x1B[0m", record.level());
         let line = format!("[{}] {path}{}\r\n", record.level(), message.replace('\n', "\r\n"));
-        self.append_to_box(line);
+        self.logbox.append(&line, win_color);
     }
 
     fn enabled(&self, _metadata: &log::Metadata) -> bool {
@@ -239,7 +217,7 @@ impl log::Log for Logger {
 
 fn fatal(message: impl core::fmt::Display) {
     let message = &format!("{message}\n\n(Press Ctrl+C to copy)");
-    _ = winsafe::HWND::NULL.MessageBox(message, "Fatal LibGM Error", co::MB::ICONERROR);
+    _ = w::HWND::NULL.MessageBox(message, "Fatal LibGM Error", co::MB::ICONERROR);
 }
 
 fn load_data_file(path: impl AsRef<Path>) -> bool {
@@ -291,7 +269,7 @@ fn load_data_file(path: impl AsRef<Path>) -> bool {
     true
 }
 
-fn doohickey(path: String, window: MyWindow) -> winsafe::AnyResult<()> {
+fn doohickey(path: String, window: MyWindow) -> w::AnyResult<()> {
     if LOADING.swap(true, Ordering::AcqRel) {
         log::debug!("Ignoring file `{path}` because a data file is currently loading");
         return Ok(());
