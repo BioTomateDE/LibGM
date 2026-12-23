@@ -53,7 +53,7 @@ pub fn save_file(gm_data: &GMData, path: impl AsRef<Path>) -> Result<()> {
 
     let _stopwatch = Stopwatch::start();
     std::fs::write(path, bytes).ctx_any("writing data file")?;
-    log::trace!("Writing data file took {stopwatch}");
+    log::trace!("Writing data file took {_stopwatch}");
     Ok(())
 }
 
@@ -63,7 +63,7 @@ pub fn build_file(gm_data: &GMData, path: impl AsRef<Path>) -> Result<()> {
 }
 
 fn serialize(data: &GMData) -> Result<Vec<u8>> {
-    // let stopwatch = Stopwatch::start();
+    let _stopwatch = Stopwatch::start();
     let mut writer = DataWriter::new(data);
 
     let root_chunk = match data.meta.endianness {
@@ -126,8 +126,8 @@ fn serialize(data: &GMData) -> Result<Vec<u8>> {
     writer.connect_pointer_placeholders()?;
 
     // Overwrite data length placeholder
-    let data_length = writer.pos() - 8; // FORM is excluded
-    writer.patch_u32(data_length, 4)?; // Pos 4 the length spec in FORM
+    let data_length = writer.pos() - 8; // FORM header is excluded from the length
+    writer.patch_u32(data_length, 4)?;
 
     log::trace!("Building data file took {_stopwatch}");
 

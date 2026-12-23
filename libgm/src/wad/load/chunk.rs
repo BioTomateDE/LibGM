@@ -73,7 +73,7 @@ impl DataReader<'_, '_> {
         };
 
         let ctx = || format!("deserializing chunk {}", T::NAME);
-        // let stopwatch = Stopwatch::start();
+        let _stopwatch = crate::util::bench::Stopwatch::start();
         self.cur_pos = chunk.start_pos;
         self.chunk = chunk;
 
@@ -88,7 +88,7 @@ impl DataReader<'_, '_> {
             self.handle_misaligned_chunk(T::NAME)?;
         }
 
-        log::trace!("Deserializing chunk {} took {stopwatch}", T::NAME);
+        log::trace!("Deserializing chunk {} took {_stopwatch}", T::NAME);
         Ok(element)
     }
 

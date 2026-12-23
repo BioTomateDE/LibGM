@@ -285,7 +285,7 @@ pub trait EventSubtype: std::fmt::Debug + Copy + PartialEq {
 
 impl EventSubtype for () {
     fn decode(subtype: i32) -> Result<Self> {
-        // can't use `reader.options.verify_constants` here :c
+        // can't use `reader.options.strict` here :c
         assert::int(subtype, 0, "Event Subtype for event with no data")?;
         Ok(())
     }

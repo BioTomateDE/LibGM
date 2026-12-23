@@ -29,7 +29,7 @@ impl DataWriter<'_> {
     pub fn build_chunk<T: GMChunk>(&mut self, element: &T) -> Result<()> {
         let name: ChunkName = T::NAME;
 
-        // let stopwatch = Stopwatch::start();
+        let _stopwatch = crate::util::bench::Stopwatch::start();
 
         self.write_chunk_name(name);
         self.write_u32(0xDEAD_C0DE); // Chunk length placeholder
@@ -53,7 +53,7 @@ impl DataWriter<'_> {
         self.patch_u32(chunk_length, length_pos)
             .expect("Chunk length overwrite position out of bounds");
 
-        log::trace!("Building chunk {name} took {stopwatch}");
+        log::trace!("Building chunk {name} took {_stopwatch}");
         Ok(())
     }
 

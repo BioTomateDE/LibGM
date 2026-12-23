@@ -9,7 +9,7 @@ use crate::wad::load::reader::DataReader;
 
 impl DataReader<'_, '_> {
     /// Ensures the reader is at the specified position.
-    /// This only happens if `options.verify_alignment` is true.
+    /// This only happens if `options.strict` is true.
     #[track_caller]
     pub fn assert_pos(&mut self, position: u32, pointer_name: &'static str) -> Result<()> {
         if cfg!(not(feature = "check-integrity")) {

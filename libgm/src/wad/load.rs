@@ -219,10 +219,10 @@ pub fn parse_file(data_file_path: impl AsRef<Path>) -> Result<GMData> {
 /// If you want to customize deserialization options, check out [`LoadingOptions::load_audiogroup_file`].
 pub fn load_audiogroup_file(path: impl AsRef<Path>) -> Result<Audios> {
     let path = path.as_ref();
-    // let stopwatch = Stopwatch::start();
+    let _stopwatch = Stopwatch::start();
     let bytes: Vec<u8> =
         std::fs::read(path).ctx_any(|| format!("reading audio group file {}", path.display()))?;
-    log::trace!("Reading audio group file bytes took {stopwatch}");
+    log::trace!("Reading audio group file bytes took {_stopwatch}");
     LoadingOptions::default().load_audiogroup_bytes(bytes)
 }
 
@@ -241,10 +241,10 @@ fn read_file(path: &Path, kind: &'static str) -> Result<Vec<u8>> {
     if meta.len() > i32::MAX as u64 {
         bail!("{ERR_MASSIVE}");
     }
-    // let stopwatch = Stopwatch::start();
+    let _stopwatch = Stopwatch::start();
     let bytes: Vec<u8> =
         std::fs::read(path).ctx_any(|| format!("reading {kind} file `{}`", path.display()))?;
-    log::trace!("Loading {kind} file bytes into memory took {stopwatch}");
+    log::trace!("Loading {kind} file bytes into memory took {_stopwatch}");
     Ok(bytes)
 }
 
@@ -384,7 +384,7 @@ fn deserialize_impl(
     options: AssertUnwindSafe<&mut LoadingOptions>,
 ) -> Result<GMData> {
     let AssertUnwindSafe(options) = options;
-    // let stopwatch = Stopwatch::start();
+    let _stopwatch = Stopwatch::start();
     let mut reader: DataReader = read_form(bytes, options).ctx("deserializing FORM")?;
 
     if !reader.chunks.contains(ChunkName::STRG) {
@@ -419,7 +419,7 @@ fn deserialize_impl(
     (codes, functions, variables) = read_bytecode_chunks(&mut reader)?;
 
     // Read all other chunks. This is allowed to be executed arbitrary order.
-    // let stopwatch2 = Stopwatch::start();
+    let _stopwatch2 = Stopwatch::start();
 
     let texture_pages: TexturePages = reader.read_chunk()?;
     let scripts: Scripts = reader.read_chunk()?;
@@ -501,6 +501,6 @@ fn deserialize_impl(
         variables,
     };
 
-    log::trace!("Loading data took {stopwatch}");
+    log::trace!("Loading data took {_stopwatch}");
     Ok(data)
 }

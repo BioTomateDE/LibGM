@@ -32,9 +32,10 @@
 //! let data: GMData = libgm::wad::load_file(path)?;
 //!
 //! let name: &str = data.strings.by_ref(data.general_info.display_name)?;
-//! let time: chrono::DateTime<chrono::Utc> = data.general_info.creation_timestamp;
+//! let width = data.general_info.window_width;
+//! let height = data.general_info.window_height;
 //! println!("Opened {name}!");
-//! println!("Game was created at {time:?}.");
+//! println!("Game window size is {width}x{height} pixels.");
 //! println!("This data file has {} sprites.", data.sprites.len());
 //! # Ok(()) }
 //! ```
@@ -66,15 +67,16 @@
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! use libgm::prelude::*;
 //! use libgm::wad::elem::audio::Audio;
-//! use libgm::wad::elem::sound::Flags;
+//! use libgm::wad::elem::sound::SoundFlags;
 //! use libgm::wad::load::LoadingOptions;
+//!
 //! let bytes: &[u8] = some_sophisticated_source();
-//! let loader = LoadingOptions::default().verify_constants(false).verify_alignment(true);
+//! let mut loader = LoadingOptions::new_lenient();
 //! let data: GMData = loader.load_bytes(bytes)?;
 //! std::fs::create_dir_all("exported_sounds")?;
 //!
 //! for sound in data.sounds.elements() {
-//!     if !sound.flags.contains(Flags::EMBEDDED) {
+//!     if !sound.flags.contains(SoundFlags::EMBEDDED) {
 //!         continue;
 //!     }
 //!     sound.validate_name(&data.strings)?;

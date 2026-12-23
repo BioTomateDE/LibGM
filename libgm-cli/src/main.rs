@@ -107,7 +107,7 @@ fn handle_file(path: &Path, args: &Args) -> Result<Duration> {
     if let Some(out_file) = &args.out {
         info!("Encoding data file {}", out_file.display());
         save_file(&data, out_file)?;
-    } else if args.inplace {
+    } else if args.in_place {
         info!("Encoding data file to same location");
         save_file(&data, path)?;
     }

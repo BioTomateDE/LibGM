@@ -83,7 +83,7 @@ pub struct DataReader<'data, 'opts> {
     /// This means that `VARI` has to be deserialized before `CODE`.
     pub variable_occurrences: HashMap<u32, (GMRef<Variable>, VariableType)>,
 
-    /// Should only be set by [`crate::wad::elem::function`].verify_constants
+    /// Should only be set by [`crate::wad::elem::function`].
     /// This means that `FUNC` has to be deserialized before `CODE`.
     pub function_occurrences: HashMap<u32, GMRef<Function>>,
 }

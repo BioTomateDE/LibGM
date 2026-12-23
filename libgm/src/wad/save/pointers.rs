@@ -175,14 +175,14 @@ impl DataWriter<'_> {
     /// Resolve pointer placeholders to their actual data positon they point to.
     /// This function should be called once after writing all chunks.
     pub(super) fn connect_pointer_placeholders(&mut self) -> Result<()> {
-        // let stopwatch = Stopwatch::start();
+        let _stopwatch = crate::util::bench::Stopwatch::start();
 
         let placeholders: Vec<(u32, Pointer)> =
             std::mem::take(&mut self.pointer_placeholder_positions);
         let resources: HashMap<Pointer, u32> = std::mem::take(&mut self.pointer_resource_positions);
 
-        // let placeholder_count = placeholders.len();
-        // let resource_count = resources.len();
+        let _placeholder_count = placeholders.len();
+        let _resource_count = resources.len();
 
         for (placeholder_data_pos, element_mem_addr) in placeholders {
             let Some(&resource_data_pos) = resources.get(&element_mem_addr) else {
@@ -197,7 +197,7 @@ impl DataWriter<'_> {
         }
 
         log::trace!(
-            "Resolving {placeholder_count} pointer placeholders to {resource_count} resources took {stopwatch}"
+            "Resolving {_placeholder_count} pointer placeholders to {_resource_count} resources took {_stopwatch}"
         );
         Ok(())
     }

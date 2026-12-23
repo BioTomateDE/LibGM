@@ -14,7 +14,7 @@ pub struct Args {
     /// Default: `./data.win`
     pub files: Vec<PathBuf>,
 
-    /// The path of the output data file to build.
+    /// The path of the output data file to serialize.
     ///
     /// Leaving this empty will skip rebuilding.
     #[arg(short, long)]
@@ -22,7 +22,7 @@ pub struct Args {
 
     /// If true, will serialize to the same file again.
     #[arg(long)]
-    pub inplace: bool,
+    pub in_place: bool,
 
     /// Whether to abort if there are errors while handling a data file.
     #[arg(long)]
@@ -71,5 +71,13 @@ pub struct Args {
 
 #[must_use]
 pub fn parse() -> Args {
-    Args::parse()
+    let args = Args::parse();
+    if args.out.is_some() && args.files.len() > 1 {
+        bail("cannot use --out with multiple input files");
+    }
+    args
+}
+
+fn bail(msg: impl std::fmt::Display) -> ! {
+    clap::Error::raw(clap::error::ErrorKind::ValueValidation, msg).exit()
 }
