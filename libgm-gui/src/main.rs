@@ -70,21 +70,21 @@ fn main() {
     _ = log::set_boxed_logger(Box::new(Logger { logbox }));
     log::set_max_level(log::LevelFilter::Debug);
 
-    // TODO: is this needed? it seems to work without it, at least on wine
-    let _com = w::CoInitializeEx(co::COINIT::APARTMENTTHREADED | co::COINIT::DISABLE_OLE1DDE)
-        .inspect_err(|_| log::error!("Failed to initialize COM library; file picker won't work"))
-        .ok();
+    // // TODO: is this needed? it seems to work without it, at least on wine
+    // let _com = w::CoInitializeEx(co::COINIT::APARTMENTTHREADED | co::COINIT::DISABLE_OLE1DDE)
+    //     .inspect_err(|_| log::error!("Failed to initialize COM library; file picker won't work"))
+    //     .ok();
 
     let cb_verbose = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
         text: "&Verbose logging",
-        position: gui::dpi(380, 70),
+        position: gui::dpi(380, 60),
         size: gui::dpi(150, 40),
         resize_behavior: (gui::Horz::Repos, gui::Vert::None),
         ..Default::default()
     });
     let cb_lenient = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
         text: "&Lenient",
-        position: gui::dpi(310, 70),
+        position: gui::dpi(310, 60),
         size: gui::dpi(60, 40),
         resize_behavior: (gui::Horz::Repos, gui::Vert::None),
         ..Default::default()
@@ -120,13 +120,7 @@ fn main() {
     let label_status = gui::Label::new(&wnd, gui::LabelOpts {
         text: "Status: Idle",
         position: gui::dpi(10, 67),
-        size: gui::dpi(270, 30),
-        window_style: co::WS::CHILD
-            | co::WS::VISIBLE
-            | co::WS::TABSTOP
-            | co::WS::GROUP
-            | co::WS::VSCROLL
-            | co::WS::CLIPSIBLINGS,
+        size: gui::dpi(100, 30),
         ..Default::default()
     });
 
@@ -218,9 +212,9 @@ impl log::Log for Logger {
         let message: String = record.args().to_string();
         let (ansi_color, win_color) = match record.level() {
             log::Level::Error => ("\x1B[31;1m", w::COLORREF::from_rgb(220, 0, 0)),
-            log::Level::Warn => ("\x1B[33;1m", w::COLORREF::from_rgb(0, 69, 187)),
-            log::Level::Info => ("\x1B[36;1m", w::COLORREF::from_rgb(187, 187, 0)),
-            log::Level::Debug => ("", w::COLORREF::from_rgb(0, 0, 0)),
+            log::Level::Warn => ("\x1B[33;1m", w::COLORREF::from_rgb(187, 187, 0)),
+            log::Level::Info => ("\x1B[36;1m", w::COLORREF::from_rgb(0, 0, 0)),
+            log::Level::Debug => ("", w::COLORREF::from_rgb(0, 69, 187)),
             log::Level::Trace => ("\x1B[2;1m", w::COLORREF::from_rgb(41, 41, 41)),
         };
         let path = if let Some(path) = record.module_path()
