@@ -13,6 +13,9 @@ git-version = "0.3.9"
 jiff = "1.1.1"
 libgm = { path = "../libgm/", features = ["catch-panic", "log"] }
 log = { version = "0.4.35", features = ["alloc"] }
+self-replace = "1.5.1"
+serde_json = "1.0.157"
+ureq = { version = "3.6.0", features = ["json"] }
 winsafe = { version = "=0.0.29", features = ["gui", "ole", "shell"] }
 
 [build-dependencies]

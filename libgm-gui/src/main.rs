@@ -3,6 +3,7 @@
 #![windows_subsystem = "windows"]
 
 mod colored_log;
+mod updater;
 
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
@@ -14,6 +15,8 @@ use winsafe::gui;
 use winsafe::prelude::*;
 
 use crate::colored_log::ColoredLog;
+use crate::updater::IS_GITHUB_BUILD;
+use crate::updater::update;
 
 const GIT_VERSION: &str = git_version::git_version!();
 
@@ -91,18 +94,39 @@ fn main() {
     });
     let _label_version = gui::Label::new(&wnd, gui::LabelOpts {
         text: GIT_VERSION,
-        position: gui::dpi(390, 10),
-        size: gui::dpi(100, 30),
+        position: gui::dpi(340, 10),
+        size: gui::dpi(150, 30),
         control_style: co::SS::RIGHT,
         resize_behavior: (gui::Horz::Repos, gui::Vert::None),
         ..Default::default()
     });
-
     let btn_open = gui::Button::new(&wnd, gui::ButtonOpts {
         text: "&Open",
         position: gui::dpi(10, 10),
         ..Default::default()
     });
+    if IS_GITHUB_BUILD {
+        let btn_update = gui::Button::new(&wnd, gui::ButtonOpts {
+            text: "&Update",
+            position: gui::dpi(100, 10),
+            ..Default::default()
+        });
+        let btn_update2 = btn_update.clone();
+        btn_update.on().bn_clicked(move || {
+            _ = btn_update2.hwnd().EnableWindow(false);
+            log::info!("Checking for updates...");
+            let btn_update3 = btn_update2.clone();
+            std::thread::spawn(move || {
+                match update() {
+                    Ok(false) => log::info!("Already up to date."),
+                    Ok(true) => log::info!("Updated successfully! Restart to use the new version."),
+                    Err(e) => log::error!("Failed to update: {e}"),
+                }
+                btn_update3.hwnd().EnableWindow(true);
+            });
+            Ok(())
+        });
+    }
     let label_path = gui::Label::new(&wnd, gui::LabelOpts {
         text: "No file loaded",
         position: gui::dpi(10, 50),
@@ -169,6 +193,7 @@ fn main() {
         log::debug!("File picker path: `{path}`");
         doohickey(path, window2.clone())
     });
+
     let btn_open = window.btn_open.clone();
     window.wnd.on().wm_command_acc_menu(ACC_OPEN, move || {
         btn_open.trigger_click();
