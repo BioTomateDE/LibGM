@@ -70,22 +70,18 @@ fn main() {
         .inspect_err(|_| log::error!("Failed to initialize COM library; file picker won't work"))
         .ok();
 
-    let btn_open = gui::Button::new(&wnd, gui::ButtonOpts {
-        text: "&Open",
-        position: gui::dpi(10, 10),
+    let cb_verbose = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
+        text: "&Verbose logging",
+        position: gui::dpi(380, 50),
+        size: gui::dpi(150, 40),
+        resize_behavior: (gui::Horz::Repos, gui::Vert::None),
         ..Default::default()
     });
-    let label_path = gui::Label::new(&wnd, gui::LabelOpts {
-        text: "No file loaded",
-        position: gui::dpi(10, 50),
-        control_style: co::SS::NOPREFIX | co::SS::LEFT,
-        size: gui::dpi(270, 30),
-        ..Default::default()
-    });
-    let label_status = gui::Label::new(&wnd, gui::LabelOpts {
-        text: "Status: Idle",
-        position: gui::dpi(10, 70),
-        size: gui::dpi(270, 30),
+    let cb_lenient = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
+        text: "&Lenient",
+        position: gui::dpi(310, 50),
+        size: gui::dpi(60, 40),
+        resize_behavior: (gui::Horz::Repos, gui::Vert::None),
         ..Default::default()
     });
     let _label_version = gui::Label::new(&wnd, gui::LabelOpts {
@@ -96,18 +92,24 @@ fn main() {
         resize_behavior: (gui::Horz::Repos, gui::Vert::None),
         ..Default::default()
     });
-    let cb_verbose = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
-        text: "&Verbose logging",
-        position: gui::dpi(380, 50),
-        size: gui::dpi(150, 40),
-        resize_behavior: (gui::Horz::Repos, gui::Vert::None),
+
+    let btn_open = gui::Button::new(&wnd, gui::ButtonOpts {
+        text: "&Open",
+        position: gui::dpi(10, 10),
         ..Default::default()
     });
-    let cb_lenient = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
-        text: "&Lenient",
-        position: gui::dpi(300, 50),
-        size: gui::dpi(60, 40),
-        resize_behavior: (gui::Horz::Repos, gui::Vert::None),
+    let label_path = gui::Label::new(&wnd, gui::LabelOpts {
+        text: "No file loaded",
+        position: gui::dpi(10, 50),
+        control_style: co::SS::NOPREFIX | co::SS::LEFT,
+        size: gui::dpi(490, 30),
+        resize_behavior: (gui::Horz::Resize, gui::Vert::None),
+        ..Default::default()
+    });
+    let label_status = gui::Label::new(&wnd, gui::LabelOpts {
+        text: "Status: Idle",
+        position: gui::dpi(10, 67),
+        size: gui::dpi(270, 30),
         ..Default::default()
     });
 
