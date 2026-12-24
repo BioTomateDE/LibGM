@@ -76,7 +76,7 @@ fn main() {
     );
 
     _ = log::set_boxed_logger(Box::new(Logger { logbox }));
-    log::set_max_level(log::LevelFilter::Debug);
+    log::set_max_level(log::LevelFilter::Trace);
 
     let cb_verbose = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
         text: "&Verbose logging",
@@ -202,7 +202,9 @@ fn main() {
 
     let cb_verbose = window.cb_verbose.clone();
     window.cb_verbose.on().bn_clicked(move || {
-        LOG_VERBOSE.store(cb_verbose.is_checked(), Ordering::Relaxed);
+        let verbose: bool = cb_verbose.is_checked();
+        LOG_VERBOSE.store(verbose, Ordering::Relaxed);
+        log::set_max_level(if verbose { log::LevelFilter::Trace } else { log::LevelFilter::Debug });
         Ok(())
     });
 
@@ -249,7 +251,7 @@ impl log::Log for Logger {
             log::Level::Warn => ("\x1B[33m", w::COLORREF::from_rgb(187, 187, 0)),
             log::Level::Info => ("\x1B[36m", w::COLORREF::from_rgb(0, 0, 0)),
             log::Level::Debug => ("", w::COLORREF::from_rgb(0, 69, 187)),
-            log::Level::Trace => ("\x1B[2m", w::COLORREF::from_rgb(41, 41, 41)),
+            log::Level::Trace => ("\x1B[2m", w::COLORREF::from_rgb(100, 100, 100)),
         };
         let text = if verbose {
             let brackets = if let Some(path) = record.module_path() {
