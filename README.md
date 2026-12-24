@@ -10,9 +10,9 @@ A tool for unpacking and modding GameMaker games such as Undertale or Deltarune.
 LibGM is meant to be used a library (or maybe as a CLI), but there is also a
 simple GUI for Windows that can report basic information and loading errors:
 
-- [Windows x64](https://nightly.link/BioTomateDE/LibGM/workflows/build-gui/main/libgm-gui-windows-x64.zip)
-- [Windows x86](https://nightly.link/BioTomateDE/LibGM/workflows/build-gui/main/libgm-gui-windows-x86.zip)
-- [Windows ARM64](https://nightly.link/BioTomateDE/LibGM/workflows/build-gui/main/libgm-gui-windows-arm64.zip)
+- [Windows x64](https://github.com/BioTomateDE/LibGM/releases/download/nightly/libgm-gui-windows-x86_64.exe)
+- [Windows x86](https://github.com/BioTomateDE/LibGM/releases/download/nightly/libgm-gui-windows-x86.exe)
+- [Windows ARM64](https://github.com/BioTomateDE/LibGM/releases/download/nightly/libgm-gui-windows-aarch64.exe)
 
 ## Benefits of this Rust port
 
