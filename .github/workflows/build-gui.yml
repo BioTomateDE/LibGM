@@ -14,25 +14,28 @@ env:
     CARGO_REGISTRY_GLOBAL_MIN_PUBLISH_AGE: 6 days
 
 jobs:
-    build:
+    build-gui:
         name: ${{ matrix.name }}
         runs-on: ${{ matrix.os }}
         strategy:
             fail-fast: true
             matrix:
                 include:
-                    - { name: x64, target: x86_64-pc-windows-gnu, os: ubuntu-latest }
-                    - { name: x86, target: i686-pc-windows-gnu, os: ubuntu-latest }
-                    - { name: arm64, target: aarch64-pc-windows-msvc, os: windows-11-arm }
+                    - { name: x86_64, target: x86_64-pc-windows-msvc, os: windows-latest }
+                    - { name: x86, target: i686-pc-windows-msvc, os: windows-latest }
+                    - { name: aarch64, target: aarch64-pc-windows-msvc, os: windows-11-arm }
         steps:
             - uses: actions/checkout@v6
+              with:
+                  fetch-depth: 0 # full history and tags, for git_version!()
+            - uses: ilammy/setup-nasm@v1
+              if: runner.os == 'Windows'
             - name: Add Rust target
               run: rustup target add ${{ matrix.target }}
-            - name: Install MinGW
-              if: runner.os == 'Linux'
-              run: sudo apt-get install -y --no-install-recommends gcc-mingw-w64-i686 gcc-mingw-w64-x86-64
             - uses: Swatinem/rust-cache@v2
-            - run: cargo build -r --target ${{ matrix.target }}
+            - run: cargo build -r -plibgm-gui --target ${{ matrix.target }}
+              env:
+                  ASSET_NAME: libgm-gui-windows-${{ matrix.name }}.exe
             - uses: actions/upload-artifact@v7
               with:
                   name: libgm-gui-windows-${{ matrix.name }}
@@ -40,3 +43,28 @@ jobs:
                       target/${{ matrix.target }}/release/libgm-gui.exe
                   if-no-files-found: error
                   retention-days: 7
+    release-gui:
+        needs: build-gui
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        concurrency: nightly-release
+        steps:
+            - uses: actions/checkout@v6
+              with:
+                  fetch-depth: 0
+            - uses: actions/download-artifact@v8
+              with:
+                  pattern: libgm-gui-windows-*
+                  path: dist
+            - name: Publish nightly
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  for dir in dist/*/; do
+                      mv "$dir/libgm-gui.exe" "dist/$(basename "$dir").exe"
+                  done
+                  gh release view nightly || gh release create nightly --prerelease --title Nightly --notes "Latest build"
+                  gh release upload nightly dist/*.exe --clobber
+                  gh release edit nightly --draft=false --title "$(git describe --always --dirty=-modified)"

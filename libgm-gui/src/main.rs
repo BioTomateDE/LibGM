@@ -2,13 +2,21 @@
 //! For now, this can literally do nothing except report errors.
 #![windows_subsystem = "windows"]
 
+mod colored_log;
+mod updater;
+
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
 
+use winsafe as w;
 use winsafe::co;
 use winsafe::gui;
 use winsafe::prelude::*;
+
+use crate::colored_log::ColoredLog;
+use crate::updater::IS_GITHUB_BUILD;
+use crate::updater::update;
 
 const GIT_VERSION: &str = git_version::git_version!();
 
@@ -16,19 +24,27 @@ static LOADING: AtomicBool = AtomicBool::new(false);
 static LOAD_LENIENT: AtomicBool = AtomicBool::new(false);
 static LOG_VERBOSE: AtomicBool = AtomicBool::new(false);
 
+const ACC_OPEN: u16 = 1001;
+
 fn main() {
     std::panic::set_hook(Box::new(move |info| {
         let payload: &str = info.payload_as_str().unwrap_or("<non-string panic payload>");
         let msg = if let Some(loc) = info.location() {
-            format!("Panic at {loc}\n{payload}")
+            format!("Panic at {loc} (commit {GIT_VERSION}):\n{payload}")
         } else {
-            format!("Panic!\n{payload}")
+            format!("Panic (commit {GIT_VERSION}):\n{payload}")
         };
         log::error!("{msg}");
         fatal(msg);
     }));
 
-    // TODO: class name? resizable window.
+    let accel = w::HACCEL::CreateAcceleratorTable(&[w::ACCEL {
+        fVirt: co::ACCELF::CONTROL | co::ACCELF::VIRTKEY,
+        key: co::VK::CHAR_O,
+        cmd: ACC_OPEN,
+    }])
+    .expect("failed to create accel table");
+
     let wnd = gui::WindowMain::new(gui::WindowMainOpts {
         title: "LibGM",
         size: gui::dpi(500, 500),
@@ -43,78 +59,99 @@ fn main() {
         ex_style: co::WS_EX::ACCEPTFILES,
         class_name: "BioTomateDE.LibGM.WinGUI",
         class_icon: gui::Icon::Id(1),
+        accel_table: Some(accel),
         ..Default::default()
     });
-
-    let logbox = gui::Edit::new(&wnd, gui::EditOpts {
-        position: gui::dpi(10, 100),
-        width: gui::dpi_x(480),
-        height: gui::dpi_y(390),
-        control_style: co::ES::MULTILINE | co::ES::READONLY | co::ES::AUTOVSCROLL,
-        window_style: co::WS::CHILD
-            | co::WS::VISIBLE
-            | co::WS::TABSTOP
-            | co::WS::GROUP
-            | co::WS::VSCROLL,
-        resize_behavior: (gui::Horz::Resize, gui::Vert::Resize),
-        ..Default::default()
+    wnd.on().wm_get_min_max_info(|p| {
+        let (cx, cy) = gui::dpi(400, 200);
+        p.info.ptMinTrackSize = w::POINT::with(cx, cy);
+        Ok(())
     });
 
-    _ = log::set_boxed_logger(Box::new(Logger {
-        inner: std::sync::Mutex::new(LoggerInner { wnd: wnd.clone(), edit: logbox.clone() }),
-    }));
+    let logbox = ColoredLog::new(
+        &wnd,
+        gui::dpi(10, 100),
+        gui::dpi(480, 390),
+        (gui::Horz::Resize, gui::Vert::Resize),
+    );
+
+    _ = log::set_boxed_logger(Box::new(Logger { logbox }));
     log::set_max_level(log::LevelFilter::Debug);
 
-    // TODO: is this needed? it seems to work without it, at least on wine
-    let _com = winsafe::CoInitializeEx(co::COINIT::APARTMENTTHREADED | co::COINIT::DISABLE_OLE1DDE)
-        .inspect_err(|_| log::error!("Failed to initialize COM library; file picker won't work"))
-        .ok();
-
-    let btn_open = gui::Button::new(&wnd, gui::ButtonOpts {
-        text: "&Open",
-        position: gui::dpi(10, 10),
-        ..Default::default()
-    });
-    let label_path = gui::Label::new(&wnd, gui::LabelOpts {
-        text: "No file loaded",
-        position: gui::dpi(10, 50),
-        control_style: co::SS::NOPREFIX | co::SS::LEFT,
-        size: gui::dpi(270, 30),
-        ..Default::default()
-    });
-    let label_status = gui::Label::new(&wnd, gui::LabelOpts {
-        text: "Status: Idle",
-        position: gui::dpi(10, 70),
-        size: gui::dpi(270, 30),
-        ..Default::default()
-    });
-    let _label_version = gui::Label::new(&wnd, gui::LabelOpts {
-        text: GIT_VERSION,
-        position: gui::dpi(390, 10),
-        size: gui::dpi(100, 30),
-        control_style: co::SS::RIGHT,
-        resize_behavior: (gui::Horz::Repos, gui::Vert::None),
-        ..Default::default()
-    });
     let cb_verbose = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
         text: "&Verbose logging",
-        position: gui::dpi(380, 50),
+        position: gui::dpi(380, 60),
         size: gui::dpi(150, 40),
         resize_behavior: (gui::Horz::Repos, gui::Vert::None),
         ..Default::default()
     });
     let cb_lenient = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
         text: "&Lenient",
-        position: gui::dpi(300, 50),
+        position: gui::dpi(310, 60),
         size: gui::dpi(60, 40),
         resize_behavior: (gui::Horz::Repos, gui::Vert::None),
+        ..Default::default()
+    });
+    let _label_version = gui::Label::new(&wnd, gui::LabelOpts {
+        text: GIT_VERSION,
+        position: gui::dpi(380, 10),
+        size: gui::dpi(110, 30),
+        control_style: co::SS::RIGHT,
+        resize_behavior: (gui::Horz::Repos, gui::Vert::None),
+        ..Default::default()
+    });
+    let btn_open = gui::Button::new(&wnd, gui::ButtonOpts {
+        text: "&Open",
+        position: gui::dpi(10, 10),
+        ..Default::default()
+    });
+    if IS_GITHUB_BUILD {
+        let btn_update = gui::Button::new(&wnd, gui::ButtonOpts {
+            text: "&Update",
+            position: gui::dpi(100, 10),
+            ..Default::default()
+        });
+        let btn_update2 = btn_update.clone();
+        btn_update.on().bn_clicked(move || {
+            _ = btn_update2.hwnd().EnableWindow(false);
+            log::info!("Checking for updates...");
+            let btn_update3 = btn_update2.clone();
+            std::thread::spawn(move || {
+                match update() {
+                    Ok(false) => log::info!("Already up to date."),
+                    Ok(true) => log::info!("Updated successfully! Restart to use the new version."),
+                    Err(e) => log::error!("{}", report_anyhow(&e.context("failed to update"))),
+                }
+                btn_update3.hwnd().EnableWindow(true);
+            });
+            Ok(())
+        });
+    }
+    let label_path = gui::Label::new(&wnd, gui::LabelOpts {
+        text: "No file loaded",
+        position: gui::dpi(10, 50),
+        control_style: co::SS::NOPREFIX | co::SS::LEFT,
+        size: gui::dpi(490, 30),
+        window_style: co::WS::CHILD
+            | co::WS::VISIBLE
+            | co::WS::TABSTOP
+            | co::WS::GROUP
+            | co::WS::VSCROLL
+            | co::WS::CLIPSIBLINGS,
+        resize_behavior: (gui::Horz::Resize, gui::Vert::None),
+        ..Default::default()
+    });
+    let label_status = gui::Label::new(&wnd, gui::LabelOpts {
+        text: "Status: Idle",
+        position: gui::dpi(10, 67),
+        size: gui::dpi(100, 30),
         ..Default::default()
     });
 
     // attach our events
     let window = MyWindow { wnd, btn_open, label_status, label_path, cb_verbose };
     let window2 = window.clone();
-    window.wnd.on().wm_drop_files(move |p: winsafe::msg::WmDropFiles| {
+    window.wnd.on().wm_drop_files(move |p: w::msg::WmDropFiles| {
         for dropped_file in p.hdrop.DragQueryFile()? {
             let path: String = dropped_file?;
             let meta = match std::fs::metadata(&path) {
@@ -138,9 +175,9 @@ fn main() {
     let window2 = window.clone();
     window.btn_open.on().bn_clicked(move || {
         log::debug!("Opening file picker");
-        let dialog = winsafe::CoCreateInstance::<winsafe::IFileOpenDialog>(
+        let dialog = w::CoCreateInstance::<w::IFileOpenDialog>(
             &co::CLSID::FileOpenDialog,
-            None::<&winsafe::IUnknown>,
+            None::<&w::IUnknown>,
             co::CLSCTX::INPROC_SERVER,
         )?;
         dialog.SetFileTypes(&[
@@ -155,6 +192,12 @@ fn main() {
         let path = dialog.GetResult()?.GetDisplayName(co::SIGDN::FILESYSPATH)?;
         log::debug!("File picker path: `{path}`");
         doohickey(path, window2.clone())
+    });
+
+    let btn_open = window.btn_open.clone();
+    window.wnd.on().wm_command_acc_menu(ACC_OPEN, move || {
+        btn_open.trigger_click();
+        Ok(())
     });
 
     let cb_verbose = window.cb_verbose.clone();
@@ -186,46 +229,41 @@ pub struct MyWindow {
 }
 
 struct Logger {
-    inner: std::sync::Mutex<LoggerInner>,
-}
-
-#[derive(Clone)]
-struct LoggerInner {
-    wnd: gui::WindowMain,
-    edit: gui::Edit,
-}
-
-impl Logger {
-    fn append_to_box(&self, text: String) {
-        let LoggerInner { wnd, edit } = self.inner.lock().unwrap().clone();
-        wnd.run_ui_thread(move || {
-            edit.set_selection(i32::MAX, i32::MAX); // caret to the end
-            edit.replace_selection(&text);
-            Ok(())
-        });
-    }
+    logbox: ColoredLog,
 }
 
 impl log::Log for Logger {
     fn log(&self, record: &log::Record<'_>) {
-        let message: String = record.args().to_string();
-        let color = match record.level() {
-            log::Level::Error => "\x1B[31;1m",
-            log::Level::Warn => "\x1B[33;1m",
-            log::Level::Info => "\x1B[36;1m",
-            log::Level::Debug => "",
-            log::Level::Trace => "\x1B[2;1m",
-        };
-        let path = if let Some(path) = record.module_path()
-            && LOG_VERBOSE.load(Ordering::Relaxed)
+        let verbose = LOG_VERBOSE.load(Ordering::Relaxed);
+        if let Some(path) = record.module_path()
+            && !verbose
+            && (path.starts_with("rustls") || path.starts_with("ureq"))
         {
-            format!("({path}) ")
-        } else {
-            String::new()
+            return;
+        }
+
+        let message: String = record.args().to_string();
+        let level = record.level();
+        let (ansi_color, win_color) = match level {
+            log::Level::Error => ("\x1B[31m", w::COLORREF::from_rgb(220, 0, 0)),
+            log::Level::Warn => ("\x1B[33m", w::COLORREF::from_rgb(187, 187, 0)),
+            log::Level::Info => ("\x1B[36m", w::COLORREF::from_rgb(0, 0, 0)),
+            log::Level::Debug => ("", w::COLORREF::from_rgb(0, 69, 187)),
+            log::Level::Trace => ("\x1B[2m", w::COLORREF::from_rgb(41, 41, 41)),
         };
-        println!("{color}[{}\x1B[22m] {path}{message}\x1B[0m", record.level());
-        let line = format!("[{}] {path}{}\r\n", record.level(), message.replace('\n', "\r\n"));
-        self.append_to_box(line);
+        let text = if verbose {
+            let brackets = if let Some(path) = record.module_path() {
+                format!("{level} @ {path}")
+            } else {
+                level.to_string()
+            };
+            println!("{ansi_color}\x1B[1m[{brackets}]\x1B[22m {message}\x1B[0m");
+            format!("[{brackets}] {}\r\n", message.replace('\n', "\r\n"))
+        } else {
+            println!("{ansi_color}{message}\x1B[0m");
+            format!("{}\r\n", message.replace('\n', "\r\n"))
+        };
+        self.logbox.append(&text, win_color);
     }
 
     fn enabled(&self, _metadata: &log::Metadata) -> bool {
@@ -237,7 +275,7 @@ impl log::Log for Logger {
 
 fn fatal(message: impl core::fmt::Display) {
     let message = &format!("{message}\n\n(Press Ctrl+C to copy)");
-    _ = winsafe::HWND::NULL.MessageBox(message, "Fatal LibGM Error", co::MB::ICONERROR);
+    _ = w::HWND::NULL.MessageBox(message, "Fatal LibGM Error", co::MB::ICONERROR);
 }
 
 fn load_data_file(path: impl AsRef<Path>) -> bool {
@@ -289,7 +327,7 @@ fn load_data_file(path: impl AsRef<Path>) -> bool {
     true
 }
 
-fn doohickey(path: String, window: MyWindow) -> winsafe::AnyResult<()> {
+fn doohickey(path: String, window: MyWindow) -> w::AnyResult<()> {
     if LOADING.swap(true, Ordering::AcqRel) {
         log::debug!("Ignoring file `{path}` because a data file is currently loading");
         return Ok(());
@@ -312,4 +350,13 @@ fn doohickey(path: String, window: MyWindow) -> winsafe::AnyResult<()> {
         Ok(())
     });
     Ok(())
+}
+
+fn report_anyhow(error: &anyhow::Error) -> String {
+    use std::fmt::Write;
+    let mut string = error.to_string();
+    for source in error.chain().skip(1) {
+        _ = write!(string, "\n> {source}");
+    }
+    string
 }

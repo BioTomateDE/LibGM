@@ -16,7 +16,6 @@ use crate::gml::instruction::PushValue;
 use crate::gml::instruction::ReferenceType;
 use crate::gml::instruction::VariableType;
 use crate::gml::opcode;
-use crate::log;
 use crate::prelude::*;
 use crate::util::fmt::hexdump;
 use crate::util::init::vec_with_capacity;
@@ -274,15 +273,6 @@ impl GMElement for Instruction {
             }
             opcode = opcode::old_to_new(opcode);
         }
-
-        log::debug!(
-            "{} // {:02X} {:02X} {:02X} {:02X}",
-            reader.cur_pos - 4,
-            b[0],
-            b[1],
-            b[2],
-            opcode
-        );
 
         Ok(match opcode {
             opcode::CONV => {
