@@ -59,7 +59,9 @@ fn init_by_chunk_existence(reader: &mut DataReader) -> Option<GMVersion> {
 
     for (chunk_name, version) in UPGRADES {
         if reader.chunks.contains(chunk_name) {
-            reader.info("Existence of chunk {chunk_name} implies a Version of at least {version}");
+            reader.info(format!(
+                "Existence of chunk {chunk_name} implies a version of at least {version}"
+            ));
             return Some(version);
         }
     }

@@ -198,6 +198,9 @@
     // Applying this lint often makes the code less readable.
     clippy::useless_let_if_seq,
 
+    // Useful for cfg-dependant stuff (stopwatches for log traces).
+    clippy::used_underscore_binding,
+
     // Only used in small local scope.
     clippy::enum_glob_use,
 

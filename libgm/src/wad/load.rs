@@ -90,6 +90,7 @@ type Logger = Box<dyn FnMut(Error, LogLevel) + RefUnwindSafe>;
 
 impl Default for LoadingOptions {
     fn default() -> Self {
+        #[expect(clippy::needless_pass_by_value)]
         fn default_logger(error: Error, level: LogLevel) {
             match level {
                 // TODO: should this print to stderr?
@@ -375,10 +376,11 @@ fn read_bytecode_chunks(reader: &mut DataReader) -> Result<(Codes, Functions, Va
 
 #[inline]
 fn deserialize(bytes: &[u8], options: &mut LoadingOptions) -> Result<GMData> {
-    let options = AssertUnwindSafe(options);
+    let options = AssertUnwindSafe(options); // never inspected after catching a panic
     catch(|| deserialize_impl(bytes, options))
 }
 
+#[allow(clippy::too_many_lines)]
 fn deserialize_impl(
     bytes: &[u8],
     options: AssertUnwindSafe<&mut LoadingOptions>,
