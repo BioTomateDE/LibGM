@@ -52,6 +52,12 @@ pub fn update() -> anyhow::Result<bool> {
     Ok(true)
 }
 
+pub fn restart() -> anyhow::Result<!> {
+    let exe: std::path::PathBuf = std::env::current_exe().context("failed to get current exe")?;
+    std::process::Command::new(exe).spawn().context("failed to spawn self exe")?;
+    std::process::exit(0);
+}
+
 fn send_request(url: &str, agent: &ureq::Agent) -> anyhow::Result<Response<ureq::Body>> {
     log::debug!("Sending GET request to {url}");
     let mut resp =

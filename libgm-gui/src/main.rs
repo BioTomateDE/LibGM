@@ -16,11 +16,13 @@ use winsafe::prelude::*;
 
 use crate::colored_log::ColoredLog;
 use crate::updater::IS_GITHUB_BUILD;
+use crate::updater::restart;
 use crate::updater::update;
 
 const GIT_VERSION: &str = git_version::git_version!();
 
 static LOADING: AtomicBool = AtomicBool::new(false);
+static UPDATED: AtomicBool = AtomicBool::new(false);
 static LOAD_LENIENT: AtomicBool = AtomicBool::new(false);
 static LOG_VERBOSE: AtomicBool = AtomicBool::new(false);
 
@@ -113,13 +115,23 @@ fn main() {
         });
         let btn_update2 = btn_update.clone();
         btn_update.on().bn_clicked(move || {
+            if UPDATED.load(Ordering::Relaxed) {
+                // Restart now
+                let Err(error) = restart();
+                log::error!("{}", report_anyhow(&error));
+                return Ok(());
+            }
             _ = btn_update2.hwnd().EnableWindow(false);
             log::info!("Checking for updates...");
             let btn_update3 = btn_update2.clone();
             std::thread::spawn(move || {
                 match update() {
                     Ok(false) => log::info!("Already up to date."),
-                    Ok(true) => log::info!("Updated successfully! Restart to use the new version."),
+                    Ok(true) => {
+                        UPDATED.store(true, Ordering::Relaxed);
+                        log::info!("Updated successfully! Restart to use the new version.");
+                        _ = btn_update3.hwnd().SetWindowText("&Restart now");
+                    }
                     Err(e) => log::error!("{}", report_anyhow(&e.context("failed to update"))),
                 }
                 btn_update3.hwnd().EnableWindow(true);
@@ -162,10 +174,9 @@ fn main() {
                 }
             };
             if !meta.is_file() {
-                log::warn!("Ignoring dropped non-file `{path}`");
+                log::warn!("Ignoring dropped non-file {path}");
                 continue;
             }
-            log::debug!("Dropped `{}`", path);
             // TODO: allow loading multiple files in a queue?
             return doohickey(path, window2.clone());
         }
@@ -190,7 +201,7 @@ fn main() {
             return Ok(());
         }
         let path = dialog.GetResult()?.GetDisplayName(co::SIGDN::FILESYSPATH)?;
-        log::debug!("File picker path: `{path}`");
+        log::debug!("File picker path: {path}");
         doohickey(path, window2.clone())
     });
 
