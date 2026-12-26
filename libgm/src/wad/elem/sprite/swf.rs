@@ -20,15 +20,15 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Data {
+pub struct SwfData {
     pub swf_version: i32,
     pub yyswf_version: i32,
     pub jpeg_table: Blob<Vec<u8>>,
-    pub timeline: Timeline,
+    pub timeline: SwfTimeline,
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Timeline {
+pub struct SwfTimeline {
     pub framerate: i32,
     pub min_x: f32,
     pub max_x: f32,
@@ -41,7 +41,7 @@ pub struct Timeline {
     pub collision_masks: Vec<CollisionMask>,
 }
 
-impl GMElement for Timeline {
+impl GMElement for SwfTimeline {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let used_items: Vec<Item> = reader.read_simple_list()?;
         let framerate = reader.read_i32()?;

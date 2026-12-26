@@ -6,7 +6,7 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Data {
+pub struct SubshapeData {
     pub fill_style1: i32,
     pub fill_style2: i32,
     pub line_style: i32,
@@ -21,7 +21,7 @@ pub struct Data {
     pub line_aa_vectors: Vec<(f32, f32)>,
 }
 
-impl GMElement for Data {
+impl GMElement for SubshapeData {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let fill_style1 = reader.read_i32()?;
         let fill_style2 = reader.read_i32()?;

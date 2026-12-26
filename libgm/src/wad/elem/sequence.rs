@@ -57,10 +57,10 @@ pub struct Sequence {
     pub volume: f32,
     pub width: Option<f32>,
     pub height: Option<f32>,
-    pub broadcast_messages: Vec<keyframe::Data<BroadcastMessage>>,
+    pub broadcast_messages: Vec<keyframe::KData<BroadcastMessage>>,
     pub tracks: Vec<Track>,
     pub function_ids: HashMap<i32, GMRef<String>>,
-    pub moments: Vec<keyframe::Data<Moment>>,
+    pub moments: Vec<keyframe::KData<Moment>>,
 }
 
 impl GMElement for Sequence {
@@ -81,7 +81,7 @@ impl GMElement for Sequence {
             height = Some(reader.read_f32()?);
         }
 
-        let broadcast_messages: Vec<keyframe::Data<BroadcastMessage>> =
+        let broadcast_messages: Vec<keyframe::KData<BroadcastMessage>> =
             reader.read_simple_list()?;
         let tracks: Vec<Track> = reader.read_simple_list()?;
 
@@ -94,7 +94,7 @@ impl GMElement for Sequence {
             function_ids.insert(key, function_id);
         }
 
-        let moments: Vec<keyframe::Data<Moment>> = reader.read_simple_list()?;
+        let moments: Vec<keyframe::KData<Moment>> = reader.read_simple_list()?;
 
         Ok(Self {
             name,

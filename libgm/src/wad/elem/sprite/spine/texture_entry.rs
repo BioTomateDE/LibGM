@@ -8,23 +8,23 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TextureEntry {
+pub struct SpineTexture {
     pub page_width: u32,
     pub page_height: u32,
-    pub data: Data,
+    pub data: SpineTextureData,
 }
 
-impl GMElement for TextureEntry {
+impl GMElement for SpineTexture {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let page_width = reader.read_u32()?;
         let page_height = reader.read_u32()?;
         let data = if reader.version >= GMVersion::GM2023_1 {
             let texture_entry_length = reader.read_u32()?;
-            Data::Post2023_1(texture_entry_length)
+            SpineTextureData::Post2023_1(texture_entry_length)
         } else {
             let size = reader.read_u32()?;
             let texture_blob: Vec<u8> = reader.read_bytes_dyn(size)?.to_vec();
-            Data::Pre2023_1(Blob(texture_blob))
+            SpineTextureData::Pre2023_1(Blob(texture_blob))
         };
         Ok(Self { page_width, page_height, data })
     }
@@ -33,7 +33,7 @@ impl GMElement for TextureEntry {
         writer.write_u32(self.page_width);
         writer.write_u32(self.page_height);
         if writer.version() >= GMVersion::GM2023_1 {
-            if let Data::Post2023_1(texture_entry_length) = self.data {
+            if let SpineTextureData::Post2023_1(texture_entry_length) = self.data {
                 writer.write_u32(texture_entry_length);
             } else {
                 bail!(
@@ -41,7 +41,7 @@ impl GMElement for TextureEntry {
                      reason"
                 );
             }
-        } else if let Data::Pre2023_1(ref texture_blob) = self.data {
+        } else if let SpineTextureData::Pre2023_1(ref texture_blob) = self.data {
             writer.write_usize(texture_blob.len())?;
             writer.write_bytes(texture_blob);
         } else {
@@ -52,7 +52,7 @@ impl GMElement for TextureEntry {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Data {
+pub enum SpineTextureData {
     /// Texture blob raw data.
     Pre2023_1(Blob<Vec<u8>>),
 

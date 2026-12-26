@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-//! LibGM's custom error type is contained here,
-//! as well as a convenience type alias for `Result`.
+//! LibGM's custom error type, context trait and a convenience type alias for `Result`.
 //!
 //! Usually in Rust, you will see the most outer error cause first.
 //! For example, in `anyhow`, you might see "Failed to read configuration"
@@ -245,16 +244,17 @@ fn ascii_capitalize(mut string: String) -> String {
     string
 }
 
-/// Creates a new [LibGM Error](Error) using the specified format string.
+/// Creates a new [LibGM Error](Error) using the specified format string (assumes cold path).
 ///
 /// This is a simple alias for `Error::new(format!(...)`.
 ///
 /// This macro is currently exported at crate root but this may change in the
 /// future when [Macros 2.0](https://github.com/rust-lang/rust/issues/39412) are stabilized.
 #[macro_export]
+#[clippy::format_args]
 macro_rules! err {
     ($($arg:tt)*) => {
-        $crate::error::Error::new(format!($($arg)*))
+        $crate::error::Error::new_cold(format!($($arg)*))
     };
 }
 
@@ -265,6 +265,7 @@ macro_rules! err {
 /// This macro is currently exported at crate root but this may change in the
 /// future when [Macros 2.0](https://github.com/rust-lang/rust/issues/39412) are stabilized.
 #[macro_export]
+#[clippy::format_args]
 macro_rules! bail {
     ($($arg:tt)*) => {
         return Err($crate::error::Error::new_cold(format!($($arg)*)))

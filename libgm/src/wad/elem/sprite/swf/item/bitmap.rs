@@ -8,14 +8,14 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Data {
-    pub bitmap_type: Type,
+pub struct BitmapData {
+    pub bitmap_type: BitmapType,
     pub width: i32,
     pub height: i32,
-    pub ver_data: VersionData,
+    pub ver_data: BitmapVersionData,
 }
 
-gm_enum!(Type {
+gm_enum!(BitmapType {
     JpegNoHeader = 0,
     Jpeg = 1,
     JpegWithAlpha = 2,
@@ -28,15 +28,15 @@ gm_enum!(Type {
     Lossless32Bit = 9,
 });
 
-impl GMElement for Data {
+impl GMElement for BitmapData {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
-        let bitmap_type: Type = reader.read_enum()?;
+        let bitmap_type: BitmapType = reader.read_enum()?;
         let width = reader.read_i32()?;
         let height = reader.read_i32()?;
 
         let ver_data = if reader.version >= GMVersion::GM2022_1 {
             let tpe_index = reader.read_i32()?;
-            VersionData::Post2022_1(VersionDataPost2022_1 { tpe_index })
+            BitmapVersionData::Post2022_1(VersionDataPost2022_1 { tpe_index })
         } else {
             let image_data_length = reader.read_count("YYSWF Bitmap Image Data")?;
             let alpha_data_length = reader.read_count("YYSWF Bitmap Alpha Data")?;
@@ -56,7 +56,7 @@ impl GMElement for Data {
                 .to_vec();
 
             reader.align(4)?;
-            VersionData::Pre2022_1(VersionDataPre2022_1 {
+            BitmapVersionData::Pre2022_1(VersionDataPre2022_1 {
                 image_data: Blob(image_data),
                 alpha_data: Blob(alpha_data),
                 color_palette_data: Blob(color_palette_data),
@@ -71,12 +71,12 @@ impl GMElement for Data {
         writer.write_i32(self.width);
         writer.write_i32(self.height);
         if writer.version() >= GMVersion::GM2022_1 {
-            if let VersionData::Post2022_1(ref data) = self.ver_data {
+            if let BitmapVersionData::Post2022_1(ref data) = self.ver_data {
                 writer.write_i32(data.tpe_index);
             } else {
                 bail!("Sprite YYSWF Bitmap Data: TPE Index not set in Post 2022.1+");
             }
-        } else if let VersionData::Pre2022_1(ref data) = self.ver_data {
+        } else if let BitmapVersionData::Pre2022_1(ref data) = self.ver_data {
             writer.write_usize(data.image_data.len())?;
             writer.write_usize(data.alpha_data.len())?;
             writer.write_usize(data.color_palette_data.len())?;
@@ -92,7 +92,7 @@ impl GMElement for Data {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum VersionData {
+pub enum BitmapVersionData {
     Pre2022_1(VersionDataPre2022_1),
     Post2022_1(VersionDataPost2022_1),
 }

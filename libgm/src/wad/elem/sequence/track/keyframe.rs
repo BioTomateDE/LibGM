@@ -32,29 +32,29 @@ use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Keyframes {
-    Audio(Data<Audio>),
-    Instance(Data<Instance>),
-    Graphic(Data<Graphic>),
-    Sequence(Data<KSequence>),
-    SpriteFrames(Data<SpriteFrames>),
-    Bool(Data<Bool>),
+    Audio(KData<Audio>),
+    Instance(KData<Instance>),
+    Graphic(KData<Graphic>),
+    Sequence(KData<KSequence>),
+    SpriteFrames(KData<SpriteFrames>),
+    Bool(KData<Bool>),
     // Asset(Data<Asset>),
-    String(Data<KString>),
+    String(KData<KString>),
     // Int(Data<Int>),
     Color(color::KeyframesData),
     Real(color::KeyframesData),
-    Text(Data<Text>),
-    Particle(Data<Particle>),
-    BroadcastMessage(Data<BroadcastMessage>),
+    Text(KData<Text>),
+    Particle(KData<Particle>),
+    BroadcastMessage(KData<BroadcastMessage>),
 }
 
 #[derive(Debug, Clone, PartialEq)]
 #[expect(private_bounds)]
-pub struct Data<T: GMElement> {
+pub struct KData<T: GMElement> {
     pub keyframes: Vec<Keyframe<T>>,
 }
 
-impl<T: GMElement> GMElement for Data<T> {
+impl<T: GMElement> GMElement for KData<T> {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         reader.align(4)?;
         let keyframes: Vec<Keyframe<T>> = reader.read_simple_list()?;
@@ -77,6 +77,7 @@ pub struct Keyframe<T: GMElement> {
     pub disabled: bool,
     pub channels: Vec<Channel<T>>,
 }
+
 impl<T: GMElement> GMElement for Keyframe<T> {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let key = reader.read_f32()?;

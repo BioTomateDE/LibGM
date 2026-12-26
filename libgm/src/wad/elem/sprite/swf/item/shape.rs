@@ -8,14 +8,14 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Data<T> {
+pub struct ShapeData<T> {
     pub min_x: f32,
     pub max_x: f32,
     pub min_y: f32,
     pub max_y: f32,
     pub style_groups: Vec<StyleGroup<T>>,
 }
-impl<T: GMElement> GMElement for Data<T> {
+impl<T: GMElement> GMElement for ShapeData<T> {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let min_x = reader.read_f32()?;
         let max_x = reader.read_f32()?;

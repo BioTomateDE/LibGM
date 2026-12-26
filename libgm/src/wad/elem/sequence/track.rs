@@ -79,10 +79,8 @@ impl GMElement for Track {
             animcurve_string = reader.read_gm_string()?;
             if string != "GMAnimCurve" {
                 bail!(
-                    "Expected owned resource thingy of Track to be \"GMAnimCurve\"; but found \
-                     {:?} for Track {:?}",
-                    animcurve_string,
-                    name,
+                    "Expected owned resource thingy of Track to be \"GMAnimCurve\"; \
+                    but found {animcurve_string:?} for Track {name:?}"
                 );
             }
             owned_resources.push(AnimationCurve::deserialize(reader)?);
@@ -94,21 +92,21 @@ impl GMElement for Track {
         }
 
         let keyframes = match model_name_str {
-            "GMAudioTrack" => Keyframes::Audio(keyframe::Data::deserialize(reader)?),
-            "GMInstanceTrack" => Keyframes::Instance(keyframe::Data::deserialize(reader)?),
-            "GMGraphicTrack" => Keyframes::Graphic(keyframe::Data::deserialize(reader)?),
-            "GMSequenceTrack" => Keyframes::Sequence(keyframe::Data::deserialize(reader)?),
-            "GMSpriteFramesTrack" => Keyframes::SpriteFrames(keyframe::Data::deserialize(reader)?),
+            "GMAudioTrack" => Keyframes::Audio(keyframe::KData::deserialize(reader)?),
+            "GMInstanceTrack" => Keyframes::Instance(keyframe::KData::deserialize(reader)?),
+            "GMGraphicTrack" => Keyframes::Graphic(keyframe::KData::deserialize(reader)?),
+            "GMSequenceTrack" => Keyframes::Sequence(keyframe::KData::deserialize(reader)?),
+            "GMSpriteFramesTrack" => Keyframes::SpriteFrames(keyframe::KData::deserialize(reader)?),
             "GMAssetTrack" => bail!("Asset Track not yet supported"),
-            "GMBoolTrack" => Keyframes::Bool(keyframe::Data::deserialize(reader)?),
-            "GMStringTrack" => Keyframes::String(keyframe::Data::deserialize(reader)?),
+            "GMBoolTrack" => Keyframes::Bool(keyframe::KData::deserialize(reader)?),
+            "GMStringTrack" => Keyframes::String(keyframe::KData::deserialize(reader)?),
             "GMIntTrack" => bail!("Int Track not yet supported"),
             "GMColourTrack" => {
                 Keyframes::Color(keyframe::color::KeyframesData::deserialize(reader)?)
             }
             "GMRealTrack" => Keyframes::Real(keyframe::color::KeyframesData::deserialize(reader)?),
-            "GMTextTrack" => Keyframes::Text(keyframe::Data::deserialize(reader)?),
-            "GMParticleTrack" => Keyframes::Particle(keyframe::Data::deserialize(reader)?),
+            "GMTextTrack" => Keyframes::Text(keyframe::KData::deserialize(reader)?),
+            "GMParticleTrack" => Keyframes::Particle(keyframe::KData::deserialize(reader)?),
             _ => bail!("Invalid Track Model Name {model_name:?}"),
         };
 

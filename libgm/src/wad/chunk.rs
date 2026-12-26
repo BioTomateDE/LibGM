@@ -266,7 +266,7 @@ impl ChunkOrder {
     /// The count/length of chunks in this chunk order.
     ///
     /// This can never be greater than the amount of chunks
-    /// (variant count of [`Chunk`]).
+    /// (variant count of [`GMChunk`]).
     ///
     /// Usually, it will also be non-zero, as data files with no chunks are invalid.
     /// However, it is possible to artificially create an empty

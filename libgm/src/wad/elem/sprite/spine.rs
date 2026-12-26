@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-only
 pub mod texture_entry;
 
-pub use texture_entry::TextureEntry;
+pub use texture_entry::SpineTexture;
 
 use crate::prelude::*;
 use crate::wad::load::reader::DataReader;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Data {
+pub struct SpineData {
     pub version: i32,
-    pub textures: Vec<TextureEntry>,
+    pub textures: Vec<SpineTexture>,
     pub json: String,
     pub atlas: String,
 }
 
-impl Data {
+impl SpineData {
     // For reference: <https://github.com/UnderminersTeam/UndertaleModTool/commit/0dab19b91ed673520a2708aa9ea2bc7539dafb0c>
     fn decode_spine_blob(blob: &mut Vec<u8>) {
         // don't ask me, ask Nikita Krapivin (or don't)

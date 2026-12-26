@@ -19,8 +19,8 @@ impl GMElement for Item {
         let item_type = reader.read_i32()?;
         let id = reader.read_i32()?;
         let item_data: ItemData = match item_type {
-            1 => ItemData::ItemShape(shape::Data::deserialize(reader)?),
-            2 => ItemData::ItemBitmap(bitmap::Data::deserialize(reader)?),
+            1 => ItemData::ItemShape(shape::ShapeData::deserialize(reader)?),
+            2 => ItemData::ItemBitmap(bitmap::BitmapData::deserialize(reader)?),
             3 => ItemData::ItemFont,
             4 => ItemData::ItemTextField,
             5 => ItemData::ItemSprite,
@@ -53,8 +53,8 @@ impl GMElement for Item {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ItemData {
-    ItemShape(shape::Data<subshape::Data>),
-    ItemBitmap(bitmap::Data),
+    ItemShape(shape::ShapeData<subshape::SubshapeData>),
+    ItemBitmap(bitmap::BitmapData),
     ItemFont,
     ItemTextField,
     ItemSprite,

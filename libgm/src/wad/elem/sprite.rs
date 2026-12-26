@@ -7,7 +7,7 @@ pub use nine_slice::NineSlice;
 
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
-use crate::util::assert;
+use crate::util::assert::assert_int;
 use crate::util::init::vec_with_capacity;
 use crate::wad::Blob;
 use crate::wad::GMVersion;
@@ -101,7 +101,7 @@ impl GMComplexElement for Sprite {
 
             let mut sequence: Option<Sequence> = None;
             let mut nine_slice: Option<NineSlice> = None;
-            let swf: Option<swf::Data> = None;
+            let swf: Option<swf::SwfData> = None;
 
             let playback_speed = reader.read_f32()?;
             let playback_speed_type: SpeedType = reader.read_enum()?;
@@ -148,8 +148,8 @@ impl GMComplexElement for Sprite {
                     let jpeg_table: Vec<u8> =
                         reader.read_bytes_dyn(jpeg_len).ctx("reading YYSWF JPEG Table")?.to_vec();
                     reader.align(4)?;
-                    let timeline = swf::Timeline::deserialize(reader)?;
-                    SpecialData::Swf(swf::Data {
+                    let timeline = swf::SwfTimeline::deserialize(reader)?;
+                    SpecialData::Swf(swf::SwfData {
                         swf_version,
                         yyswf_version,
                         jpeg_table: Blob(jpeg_table),
@@ -171,7 +171,7 @@ impl GMComplexElement for Sprite {
 
                     let json_length = reader.read_u32()?;
                     let atlas_length = reader.read_u32()?;
-                    let mut spine_textures: Vec<spine::TextureEntry> = Vec::new();
+                    let mut spine_textures: Vec<spine::SpineTexture> = Vec::new();
                     let spine_json: String;
                     let spine_atlas: String;
 
@@ -184,28 +184,32 @@ impl GMComplexElement for Sprite {
                             let page_width = reader.read_u32()?;
                             let page_height = reader.read_u32()?;
 
-                            spine_json = spine::Data::read_weird_string(reader, json_length)?;
-                            spine_atlas = spine::Data::read_weird_string(reader, atlas_length)?;
+                            spine_json = spine::SpineData::read_weird_string(reader, json_length)?;
+                            spine_atlas =
+                                spine::SpineData::read_weird_string(reader, atlas_length)?;
                             let texture_blob: Vec<u8> = reader
                                 .read_bytes_dyn(blob_size)
                                 .ctx("reading Spine v1 texture blob")?
                                 .to_vec();
 
-                            spine_textures.push(spine::TextureEntry {
+                            spine_textures.push(spine::SpineTexture {
                                 page_width,
                                 page_height,
-                                data: spine::texture_entry::Data::Pre2023_1(Blob(texture_blob)),
+                                data: spine::texture_entry::SpineTextureData::Pre2023_1(Blob(
+                                    texture_blob,
+                                )),
                             });
                         }
                         2 | 3 => {
                             let texture_count = reader.read_u32()?;
-                            spine_json = spine::Data::read_weird_string(reader, json_length)?;
-                            spine_atlas = spine::Data::read_weird_string(reader, atlas_length)?;
+                            spine_json = spine::SpineData::read_weird_string(reader, json_length)?;
+                            spine_atlas =
+                                spine::SpineData::read_weird_string(reader, atlas_length)?;
 
                             spine_textures = vec_with_capacity(texture_count)?;
                             for _ in 0..texture_count {
                                 spine_textures.push(
-                                    spine::TextureEntry::deserialize(reader)
+                                    spine::SpineTexture::deserialize(reader)
                                         .ctx("deserializing Texture Entry for Spine v2/3 data")?,
                                 );
                             }
@@ -216,7 +220,7 @@ impl GMComplexElement for Sprite {
                         ),
                     }
 
-                    SpecialData::Spine(spine::Data {
+                    SpecialData::Spine(spine::SpineData {
                         version: spine_version,
                         textures: spine_textures,
                         json: spine_json,
@@ -363,8 +367,8 @@ impl GMComplexElement for Sprite {
             }
             SpecialData::Spine(spine) => {
                 writer.align(4);
-                let json_blob: Vec<u8> = spine::Data::build_weird_string(&spine.json);
-                let atlas_blob: Vec<u8> = spine::Data::build_weird_string(&spine.atlas);
+                let json_blob: Vec<u8> = spine::SpineData::build_weird_string(&spine.json);
+                let atlas_blob: Vec<u8> = spine::SpineData::build_weird_string(&spine.atlas);
                 if writer.version() >= GMVersion::GM2023_1 {
                     writer.write_simple_list(&spine.textures)?;
                 }
@@ -377,11 +381,12 @@ impl GMComplexElement for Sprite {
 
                 match spine.version {
                     1 => {
-                        let atlas: &spine::TextureEntry = spine
+                        let atlas: &spine::SpineTexture = spine
                             .textures
                             .first()
                             .ok_or("Spine Sprite's texture list empty in Spine Version 1")?;
-                        let spine::texture_entry::Data::Pre2023_1(ref texture_blob) = atlas.data
+                        let spine::texture_entry::SpineTextureData::Pre2023_1(ref texture_blob) =
+                            atlas.data
                         else {
                             bail!(
                                 "Expected Pre2023_1 texture data in Sprite Spine Version 1 but \
@@ -403,7 +408,7 @@ impl GMComplexElement for Sprite {
                             writer.write_u32(texture_entry.page_width);
                             writer.write_u32(texture_entry.page_height);
                             if writer.version() >= GMVersion::GM2023_1 {
-                                if let spine::texture_entry::Data::Post2023_1(length) =
+                                if let spine::texture_entry::SpineTextureData::Post2023_1(length) =
                                     texture_entry.data
                                 {
                                     writer.write_u32(length);
@@ -412,8 +417,9 @@ impl GMComplexElement for Sprite {
                                         "Expected Post2023_1 Sprite Spine texture data in 2023.1+"
                                     );
                                 }
-                            } else if let spine::texture_entry::Data::Pre2023_1(texture_blob) =
-                                &texture_entry.data
+                            } else if let spine::texture_entry::SpineTextureData::Pre2023_1(
+                                texture_blob,
+                            ) = &texture_entry.data
                             {
                                 writer.write_usize(texture_blob.len())?;
                                 writer.write_bytes(texture_blob);
@@ -495,7 +501,7 @@ impl Sprite {
         let data_bits = rounded_width * height * count;
         let data_bits = data_bits.next_multiple_of(32); // Align to 32 bits
         let data_bytes = data_bits / 8;
-        assert::int(written_bytes, data_bytes, "Sprite Mask Data Size")?;
+        assert_int(written_bytes, data_bytes, "Sprite Mask Data Size")?;
 
         Ok(())
     }
@@ -515,14 +521,14 @@ pub struct Special {
     /// Special Version 3
     pub nine_slice: Option<NineSlice>,
     /// YYSWF
-    pub swf: Option<swf::Data>,
+    pub swf: Option<swf::SwfData>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum SpecialData {
     Normal,
-    Swf(swf::Data),
-    Spine(spine::Data),
+    Swf(swf::SwfData),
+    Spine(spine::SpineData),
 }
 
 gm_enum!(SepMaskType {

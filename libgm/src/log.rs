@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Utility for both logging facades (`LoadingOptions.logger` and crate feature `log`).
 #![allow(unused_macros, unused_imports)]
 
@@ -8,10 +9,11 @@ pub enum LogLevel {
     Warn,
 }
 
-/// A logger function/closure.
+/// A boxed logger function/closure.
 pub type Logger = Box<dyn FnMut(crate::Error, LogLevel) + core::panic::RefUnwindSafe>;
 
 /// The logger used by `LoadingOptions::default`.
+///
 /// Prints colored output like `[INFO] Example log`.
 #[expect(clippy::needless_pass_by_value)]
 pub fn default_logger(error: crate::Error, level: LogLevel) {

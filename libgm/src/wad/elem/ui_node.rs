@@ -16,7 +16,7 @@ pub use sprite::SpriteInstance;
 pub use text_item::TextItemInstance;
 
 use crate::prelude::*;
-use crate::util::assert;
+use crate::util::assert::assert_int;
 use crate::wad::chunk::gm_list_chunk;
 use crate::wad::elem::GMElement;
 use crate::wad::load::reader::DataReader;
@@ -58,7 +58,7 @@ impl GMElement for UINode {
             reader.read_pointer_list()?
         } else {
             let child_count = reader.read_u32()?;
-            assert::int(child_count, 0, "Non-container UI Node's child count")?;
+            assert_int(child_count, 0, "Non-container UI Node's child count")?;
             Vec::new()
         };
 

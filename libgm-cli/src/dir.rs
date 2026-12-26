@@ -28,7 +28,9 @@ fn list_dir(dir: &Path) -> Result<Vec<PathBuf>> {
             continue;
         };
 
-        let Some(ext) = ext.to_str() else { bail!("Invalid File extension UTF-8 String {ext:?}") };
+        let Some(ext) = ext.to_str() else {
+            bail!("Invalid UTF-8 file extension {}", ext.display())
+        };
 
         if matches!(ext, "win" | "unx" | "ios" | "droid") {
             data_file_paths.push(path);

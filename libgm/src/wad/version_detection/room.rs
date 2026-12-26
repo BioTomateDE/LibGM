@@ -2,7 +2,7 @@
 use super::target_version;
 use crate::gm_enum::GMEnum;
 use crate::prelude::*;
-use crate::wad::elem::room::layer::Type;
+use crate::wad::elem::room::layer::LayerType;
 use crate::wad::load::reader::DataReader;
 use crate::wad::version::GMVersion;
 
@@ -41,32 +41,32 @@ pub fn check_2022_1(reader: &mut DataReader) -> Result<Option<GMVersion>> {
         // Actually perform the length checks, depending on layer data
         reader.cur_pos = jump_pointer;
         let layer_type = reader.read_i32()?;
-        let Some(layer_type) = Type::try_from_i32(layer_type) else {
+        let Some(layer_type) = LayerType::try_from_i32(layer_type) else {
             continue;
         };
 
         match layer_type {
-            Type::Path | Type::Path2 => continue,
-            Type::Background => {
+            LayerType::Path | LayerType::Path2 => continue,
+            LayerType::Background => {
                 if next_pointer - reader.cur_pos > 16 * 4 {
                     return target_ver;
                 }
             }
-            Type::Instances => {
+            LayerType::Instances => {
                 reader.cur_pos += 6 * 4;
                 let instance_count = reader.read_u32()?;
                 if next_pointer - reader.cur_pos != instance_count * 4 {
                     return target_ver;
                 }
             }
-            Type::Assets => {
+            LayerType::Assets => {
                 reader.cur_pos += 6 * 4;
                 let tile_pointer = reader.read_u32()?;
                 if tile_pointer != reader.cur_pos + 8 && tile_pointer != reader.cur_pos + 12 {
                     return target_ver;
                 }
             }
-            Type::Tiles => {
+            LayerType::Tiles => {
                 reader.cur_pos += 6 * 4;
                 let tile_map_width = reader.read_u32()?;
                 let tile_map_height = reader.read_u32()?;
@@ -74,7 +74,7 @@ pub fn check_2022_1(reader: &mut DataReader) -> Result<Option<GMVersion>> {
                     return target_ver;
                 }
             }
-            Type::Effect => {
+            LayerType::Effect => {
                 reader.cur_pos += 7 * 4;
                 let property_count = reader.read_u32()?;
                 if next_pointer - reader.cur_pos != (property_count * 3 * 4) {
@@ -162,8 +162,8 @@ pub fn check_2024_2_and_2024_4(reader: &mut DataReader) -> Result<Option<GMVersi
 
             // Actually perform the length checks
             reader.cur_pos = layer_data_ptr + 8;
-            let layer_type: Type = reader.read_enum()?;
-            if layer_type != Type::Tiles {
+            let layer_type: LayerType = reader.read_enum()?;
+            if layer_type != LayerType::Tiles {
                 check_next_layer_offset = false;
                 continue;
             }

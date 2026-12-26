@@ -5,7 +5,7 @@ use crate::prelude::*;
 ///
 /// Note that this neither contains asset types (see [`AssetReference`])
 /// nor structs/enums nor functions.
-/// All of those are represented as [`DataType::Int32`].
+/// All of those are represented as [`DataType::Int`].
 ///
 /// The `variable` type is a bit weird, since it does not have
 /// to actually be tied to a variable and is also not usable as a
@@ -14,10 +14,10 @@ use crate::prelude::*;
 /// instruction, even if that value is not even tied to an actual variable.
 /// DOCME: Please conduct more research on this and improve these docs.
 ///
-/// Another notable thing is that [`DataType::Int16`] is only valid for
+/// Another notable thing is that [`DataType::Short`] (16 bits) is only valid for
 /// pushing immediate values using [`PushImmediate`] (or [`Push`]).
-/// Those instructions immediately convert the integer to an `Int32`.
-/// Therefore, an `Int16` never actually exists on the stack and all
+/// Those instructions immediately convert the integer to an `Int` (32 bits).
+/// Therefore, a `Short` never actually exists on the stack and all
 /// other instructions using this data type would be malformed.
 ///
 /// Yet another notable thing is that there theoretically exists (or used to

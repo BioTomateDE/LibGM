@@ -4,11 +4,13 @@ use std::fmt;
 use crate::gml::instruction::InstanceType;
 use crate::prelude::*;
 
-/// The kind a [`GMVariable`] can be.
+/// The kind a [`Variable`] can be.
 ///
 /// This is kinda the scope of the variable.
 ///
 /// Only used in WAD 15+.
+///
+/// [`Variable`]: crate::wad::elem::variable::Variable
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub enum VariableType {
     /// This can represent one of the following:

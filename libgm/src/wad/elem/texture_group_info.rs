@@ -61,13 +61,14 @@ pub struct TextureGroupInfo {
     pub spine_sprites: Vec<GMRef<Sprite>>,
     pub fonts: Vec<GMRef<Font>>,
     pub tilesets: Vec<GMRef<Tileset>>,
-    pub data_2022_9: Option<Data2022_9>,
+    pub data_2022_9: Option<TexGroupData2022_9>,
 }
 
 impl GMElement for TextureGroupInfo {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let name: GMRef<String> = reader.read_gm_string()?;
-        let data_2022_9: Option<Data2022_9> = reader.deserialize_if_version(GMVersion::GM2022_9)?;
+        let data_2022_9: Option<TexGroupData2022_9> =
+            reader.deserialize_if_version(GMVersion::GM2022_9)?;
         let texture_pages_ptr = reader.read_u32()?;
         let sprites_ptr = reader.read_u32()?;
         let spine_sprites_ptr =
@@ -134,13 +135,13 @@ impl GMElement for TextureGroupInfo {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Data2022_9 {
+pub struct TexGroupData2022_9 {
     pub directory: GMRef<String>,
     pub extension: GMRef<String>,
     pub load_type: LoadType,
 }
 
-impl GMElement for Data2022_9 {
+impl GMElement for TexGroupData2022_9 {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let directory: GMRef<String> = reader.read_gm_string()?;
         let extension: GMRef<String> = reader.read_gm_string()?;

@@ -44,7 +44,7 @@ impl GMElement for Shaders {
             let entry_end = locations[i + 1];
             reader.cur_pos = pointer;
             let name: GMRef<String> = reader.read_gm_string()?;
-            let shader_type: Type = Type::from_i32(reader.read_i32()? & 0x7FFF_FFFF)?;
+            let shader_type: ShaderType = ShaderType::from_i32(reader.read_i32()? & 0x7FFF_FFFF)?;
 
             let glsl_es_vertex: GMRef<String> = reader.read_gm_string()?;
             let glsl_es_fragment: GMRef<String> = reader.read_gm_string()?;
@@ -172,7 +172,7 @@ impl GMElement for Shaders {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Shader {
     pub name: GMRef<String>,
-    pub shader_type: Type,
+    pub shader_type: ShaderType,
     pub glsl_es_vertex: GMRef<String>,
     pub glsl_es_fragment: GMRef<String>,
     pub glsl_vertex: GMRef<String>,
@@ -247,7 +247,7 @@ gm_enum!(
 /// All console shaders (and HLSL11?) are compiled using confidential SDK tools
 /// when `GMAssetCompiler` builds the game (for PSVita it's `psp2cgc` shader
 /// compiler).
-Type {
+ShaderType {
     GlslEs = 1,
     Glsl = 2,
     Hlsl9 = 3,

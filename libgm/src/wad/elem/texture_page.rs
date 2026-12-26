@@ -41,7 +41,7 @@ impl GMElement for TexturePages {
             let generated_mips: Option<u32> = reader.deserialize_if_version(GMVersion::GMS2_0_6)?;
             let texture_block_size: Option<u32> =
                 reader.deserialize_if_version(GMVersion::GM2022_3)?;
-            let data_2022_9: Option<Data2022_9> =
+            let data_2022_9: Option<TexturePageData2022_9> =
                 reader.deserialize_if_version(GMVersion::GM2022_9)?;
 
             let texture_data_start_pos = reader.read_u32()?;
@@ -157,7 +157,7 @@ pub struct TexturePage {
     /// Present in 2022.3+, as long as the texture is not external.
     pub texture_block_size: Option<u32>,
 
-    pub data_2022_9: Option<Data2022_9>,
+    pub data_2022_9: Option<TexturePageData2022_9>,
 
     /// The texture data in the embedded image.
     pub image: Option<GMImage>,
@@ -174,7 +174,7 @@ impl GMElement for TexturePage {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Data2022_9 {
+pub struct TexturePageData2022_9 {
     /// Width of the texture.
     pub texture_width: u32,
 
@@ -185,7 +185,7 @@ pub struct Data2022_9 {
     pub index_in_group: u32,
 }
 
-impl GMElement for Data2022_9 {
+impl GMElement for TexturePageData2022_9 {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let texture_width = reader.read_u32()?;
         let texture_height = reader.read_u32()?;

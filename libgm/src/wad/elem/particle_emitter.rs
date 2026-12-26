@@ -38,7 +38,7 @@ pub struct ParticleEmitter {
     pub enabled: bool,
     pub mode: EmitMode,
     pub emit_count: u32,
-    pub size_data_etc: SizeDataEtc,
+    pub size_data_etc: ParticleEmitterVerData,
     pub distribution: EmitterDistribution,
     pub shape: EmitterShape,
     pub region_x: f32,
@@ -49,7 +49,7 @@ pub struct ParticleEmitter {
     pub sprite: GMRef<Sprite>,
     pub texture: EmitterTexture,
     pub frame_index: f32,
-    pub data_2023_4: Option<Data2023_4>,
+    pub data_2023_4: Option<ParticleEmitterData2023_4>,
     pub start_color: u32,
     pub mid_color: u32,
     pub end_color: u32,
@@ -99,7 +99,9 @@ impl GMElement for ParticleEmitter {
         let mode: EmitMode = reader.read_enum()?;
 
         let emit_count: u32;
-        let data_2023_8: Option<Data2023_8> = if reader.version >= GMVersion::GM2023_8 {
+        let data_2023_8: Option<ParticleEmitterData2023_8> = if reader.version
+            >= GMVersion::GM2023_8
+        {
             let count = reader.read_f32()?;
             emit_count = count as u32;
             #[expect(clippy::float_cmp, clippy::cast_precision_loss)]
@@ -116,7 +118,7 @@ impl GMElement for ParticleEmitter {
             let interval_max = reader.read_f32()?;
             let interval_unit: TimeUnit = reader.read_enum()?;
 
-            Some(Data2023_8 {
+            Some(ParticleEmitterData2023_8 {
                 emit_relative,
                 delay_min,
                 delay_max,
@@ -141,7 +143,8 @@ impl GMElement for ParticleEmitter {
         let sprite: GMRef<Sprite> = reader.read_resource_by_id()?;
         let texture: EmitterTexture = reader.read_enum()?;
         let frame_index = reader.read_f32()?;
-        let data_2023_4: Option<Data2023_4> = reader.deserialize_if_version(GMVersion::GM2023_4)?;
+        let data_2023_4: Option<ParticleEmitterData2023_4> =
+            reader.deserialize_if_version(GMVersion::GM2023_4)?;
         let start_color = reader.read_u32()?;
         let mid_color = reader.read_u32()?;
         let end_color = reader.read_u32()?;
@@ -151,7 +154,7 @@ impl GMElement for ParticleEmitter {
         let scale_x = reader.read_f32()?;
         let scale_y = reader.read_f32()?;
 
-        let size_data_etc: SizeDataEtc = if reader.version >= GMVersion::GM2023_8 {
+        let size_data_etc: ParticleEmitterVerData = if reader.version >= GMVersion::GM2023_8 {
             let mut data = data_2023_8.unwrap();
             data.size_min_x = reader.read_f32()?;
             data.size_max_x = reader.read_f32()?;
@@ -161,14 +164,15 @@ impl GMElement for ParticleEmitter {
             data.size_increase_y = reader.read_f32()?;
             data.size_wiggle_x = reader.read_f32()?;
             data.size_wiggle_y = reader.read_f32()?;
-            SizeDataEtc::Post2023_8(data)
+            ParticleEmitterVerData::Post2023_8(data)
         } else {
             let size_min = reader.read_f32()?;
             let size_max = reader.read_f32()?;
             let size_increase = reader.read_f32()?;
             let size_wiggle = reader.read_f32()?;
-            let data = DataPre2023_8 { size_min, size_max, size_increase, size_wiggle };
-            SizeDataEtc::Pre2023_8(data)
+            let data =
+                ParticleEmitterDataPre2023_8 { size_min, size_max, size_increase, size_wiggle };
+            ParticleEmitterVerData::Pre2023_8(data)
         };
 
         let speed_min = reader.read_f32()?;
@@ -251,7 +255,7 @@ impl GMElement for ParticleEmitter {
         writer.write_enum(self.mode);
 
         if writer.version() >= GMVersion::GM2023_8 {
-            let SizeDataEtc::Post2023_8(data) = &self.size_data_etc else {
+            let ParticleEmitterVerData::Post2023_8(data) = &self.size_data_etc else {
                 bail!("Expected >= 2023.8 data, got < 2023.8 data");
             };
 
@@ -291,7 +295,7 @@ impl GMElement for ParticleEmitter {
         writer.write_f32(self.scale_x);
         writer.write_f32(self.scale_y);
         if writer.version() >= GMVersion::GM2023_8 {
-            let SizeDataEtc::Post2023_8(data) = &self.size_data_etc else {
+            let ParticleEmitterVerData::Post2023_8(data) = &self.size_data_etc else {
                 bail!("Expected >= 2023.8 data, got < 2023.8 data");
             };
             writer.write_f32(data.size_min_x);
@@ -303,7 +307,7 @@ impl GMElement for ParticleEmitter {
             writer.write_f32(data.size_wiggle_x);
             writer.write_f32(data.size_wiggle_y);
         } else {
-            let SizeDataEtc::Pre2023_8(data) = &self.size_data_etc else {
+            let ParticleEmitterVerData::Pre2023_8(data) = &self.size_data_etc else {
                 bail!("Expected < 2023.8 data, got >= 2023.8 data");
             };
             writer.write_f32(data.size_min);
@@ -335,13 +339,13 @@ impl GMElement for ParticleEmitter {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Data2023_4 {
+pub struct ParticleEmitterData2023_4 {
     pub animate: bool,
     pub stretch: bool,
     pub is_random: bool,
 }
 
-impl GMElement for Data2023_4 {
+impl GMElement for ParticleEmitterData2023_4 {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let animate = reader.read_bool32()?;
         let stretch = reader.read_bool32()?;
@@ -358,13 +362,13 @@ impl GMElement for Data2023_4 {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub enum SizeDataEtc {
-    Pre2023_8(DataPre2023_8),
-    Post2023_8(Data2023_8),
+pub enum ParticleEmitterVerData {
+    Pre2023_8(ParticleEmitterDataPre2023_8),
+    Post2023_8(ParticleEmitterData2023_8),
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Data2023_8 {
+pub struct ParticleEmitterData2023_8 {
     pub emit_relative: bool,
     pub delay_min: f32,
     pub delay_max: f32,
@@ -382,8 +386,8 @@ pub struct Data2023_8 {
     pub size_wiggle_y: f32,
 }
 
-const fn garbage() -> Data2023_8 {
-    Data2023_8 {
+const fn garbage() -> ParticleEmitterData2023_8 {
+    ParticleEmitterData2023_8 {
         emit_relative: false,
         delay_min: 0.0,
         delay_max: 0.0,
@@ -403,7 +407,7 @@ const fn garbage() -> Data2023_8 {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct DataPre2023_8 {
+pub struct ParticleEmitterDataPre2023_8 {
     pub size_min: f32,
     pub size_max: f32,
     pub size_increase: f32,

@@ -11,6 +11,9 @@ use crate::prelude::*;
 use crate::wad::GMVersion;
 use crate::wad::elem::variable::Variable;
 
+/// Upgrades the data file from WAD 14 to WAD 15.
+///
+/// This also fixes a critical issue for Undertale (if applicable).
 pub fn wad14_to_wad15(data: &mut GMData) -> Result<()> {
     if data.meta.version >= GMVersion::Wad15 {
         bail!("Data with version {} is already WAD15+", data.meta.version);
@@ -61,7 +64,6 @@ fn get_arg_count(code: &Code, data: &GMData) -> Result<u8> {
         let Some(num) = name.strip_prefix("argument") else {
             continue;
         };
-        // hopefully LLVM can transform this into something that doesn't suck
         let Ok(num) = num.parse::<u8>() else { continue };
         if num > 15 {
             continue;
@@ -105,10 +107,9 @@ fn fix_undertale(data: &mut GMData) {
         return;
     };
 
-    let Some(PushValue::Short(0)) = code.instructions.get(1).and_then(Instruction::push_value)
-    else {
+    if code.instructions.get(1).and_then(Instruction::push_value) != Some(PushValue::Short(0)) {
         return;
-    };
+    }
 
     let undefined: GMRef<Variable> =
         data.variables.make("undefined", VariableType::Self_, data.meta.version, &mut data.strings);

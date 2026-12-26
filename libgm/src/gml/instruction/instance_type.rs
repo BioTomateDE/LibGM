@@ -15,18 +15,17 @@ use crate::wad::elem::room::InstanceID;
 /// * `self`: represents the current game object instance
 /// * `global`: globally shared across entire game
 /// * `local`: local to this code entry execution, destroyed afterward
-/// * `builtin`: special GameMaker variables such as `x` or `image_speed` (self
-///   scope)
+/// * `builtin`: special GameMaker variables such as `x` or `image_speed` (self scope)
 ///
 /// These instance types are used in two ways:
 /// The first is in a variable reference (such as in a push or pop instruction).
 /// The second is in the declaration of all variables in the variable chunk
-/// `VARI` (WAD 15+). In here, not all instance types are available, and they
+/// `VARI` (WAD 15+). This uses a different enum: [`VariableType`].
+/// Not all "instance types" are available for a [`VariableType`], and they
 /// may also be represented slightly differently: There are no references to
-/// specific game objects or room instances. Also, certain things like  `other`,
+/// specific game objects or room instances. Also, certain things like `other`,
 /// `builtin` or `stacktop` are instead listed as `self`. You can convert a
-/// variable reference instance type to a `VARI` one using
-/// [`InstanceType::as_vari`].
+/// variable reference instance type to a `VARI` one using [`InstanceType::as_variable_type`].
 ///
 /// In code, you can change your instance context by using a `with` loop.
 /// For more information, see [`PushWithContext`].

@@ -247,7 +247,7 @@ impl Variables {
     /// This method is still buggy, use with caution.
     ///
     /// # Panics
-    /// This functions panics when used with [`InstanceType::Local`].
+    /// This functions panics when used with [`VariableType::Local`].
     pub fn make_new(
         &mut self,
         name: GMRef<String>,

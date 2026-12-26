@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 use crate::prelude::*;
-use crate::util::assert;
+use crate::util::assert::assert_int;
 use crate::wad::GMVersion;
 use crate::wad::chunk::gm_list_chunk;
 use crate::wad::elem::GMElement;
@@ -33,7 +33,7 @@ impl GMElement for Strings {
             let string_length = reader.read_u32()?;
             let string: String = reader.read_literal_string(string_length)?;
             let byte = reader.read_u8().ctx("reading null-terminator byte")?;
-            assert::int(byte, 0, "Null terminator byte after string")?;
+            assert_int(byte, 0, "Null terminator byte after string")?;
             elems.push(string);
         }
 

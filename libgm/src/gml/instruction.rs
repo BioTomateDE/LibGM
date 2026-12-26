@@ -65,7 +65,7 @@ pub enum Instruction {
     /// and `type1` will be [`DataType::Variable`].
     /// However, there are exceptions to this. For example, when the variable
     /// reference mode is not [`ReferenceType::Normal`], then `type1` may be
-    /// [`DataType::Int32`] instead.
+    /// [`DataType::Int`] instead.
     ///
     /// There is an alternate instruction/mode with the same opcode that swaps
     /// values around on the stack. This operation is known as
@@ -105,7 +105,7 @@ pub enum Instruction {
     /// **Duplicates** `count + 1` values on the stack.
     ///
     /// Example:
-    /// Say this is your stack, top to bottom, all [`DataType::Int32`]:
+    /// Say this is your stack, top to bottom, all [`DataType::Int`]:
     /// * 1
     /// * 2
     /// * 3
@@ -143,7 +143,7 @@ pub enum Instruction {
     /// This implicit return value of zero also occurs when the code entry naturally exits
     /// by reaching the end of the instructions.
     ///
-    /// This instruction always has the data type [`DataType::Int32`] for
+    /// This instruction always has the data type [`DataType::Int`] for
     /// whatever reason. Since this data type carries no meaningful
     /// information, it is not stored in this enum variant.
     Exit,
@@ -265,13 +265,13 @@ pub enum Instruction {
     /// Pushes an immediate signed 32-bit integer value onto the stack, encoded
     /// as a signed 16-bit integer.
     ///
-    /// The data type of this instruction is always [`DataType::Int16`],
+    /// The data type of this instruction is always [`DataType::Short`],
     /// which is not stored here to avoid redundancy.
     ///
-    /// Please note that [`DataType::Int16`] is only a valid data type in
+    /// Please note that [`DataType::Short`] is only a valid data type in
     /// instructions when pushing. Using it anywhere else is wrong, because
-    /// `Int16`s immediately get converted to `Int32`s when pushed on the
-    /// stack. The data type `Int16` *does not exist* on the stack.
+    /// `Short`s (16 bits) immediately get converted to `Int`s (32 bits) when pushed on the
+    /// stack. The data type `Short` *does not exist* on the stack.
     PushImmediate { integer: i16 },
 
     /// Calls a GML script or builtin function.
@@ -404,7 +404,7 @@ pub enum Instruction {
     /// Includes asset type and index.
     ///
     /// This instruction is preferred over normal [`Instruction::Push`] with
-    /// [`DataType::Int32`], since the intent is clearer that this is an
+    /// [`DataType::Int`], since the intent is clearer that this is an
     /// encoded asset reference, not an actual integer.
     ///
     /// This instruction is used in more modern versions of GameMaker.
