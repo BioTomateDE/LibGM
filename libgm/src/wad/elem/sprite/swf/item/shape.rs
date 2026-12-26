@@ -6,6 +6,7 @@ use crate::prelude::*;
 use crate::wad::elem::GMElement;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Data<T> {
     pub min_x: f32,

@@ -7,7 +7,7 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct GlobalInitScripts {
     pub elems: Vec<GMRef<Code>>,
 }

@@ -46,7 +46,7 @@ impl EventGroup {
 }
 
 /// Reference: <https://manual.gamemaker.io/lts/en/The_Asset_Editors/Object_Properties/Object_Events.htm>
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EventGroups {
     /// Triggered when the game object instance is created.
     pub create: Vec<Event<()>>,
@@ -251,7 +251,7 @@ impl GMElement for EventGroups {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Event<T: EventSubtype> {
     pub subtype: T,
     pub actions: Vec<Action>,

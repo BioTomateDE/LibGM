@@ -18,7 +18,7 @@ const ALIGNMENT: u32 = 8;
 /// For GameMaker Studio 2, these will only ever be a tileset.
 /// For GameMaker Studio 1, these are usually a background,
 /// but are sometimes repurposed as use for a tileset as well.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Tilesets {
     pub elems: Vec<Option<Tileset>>,
     /// Semi-internal flag that tracks whether to

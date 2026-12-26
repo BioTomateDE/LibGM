@@ -9,7 +9,7 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ParticleSystems {
     pub elems: Vec<Option<ParticleSystem>>,
 }
@@ -32,7 +32,7 @@ impl GMElement for ParticleSystems {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParticleSystem {
     pub name: GMRef<String>,
     pub origin_x: i32,

@@ -7,7 +7,7 @@ use crate::wad::elem::GMElement;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Data {
     pub bitmap_type: Type,
     pub width: i32,
@@ -91,20 +91,20 @@ impl GMElement for Data {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum VersionData {
     Pre2022_1(VersionDataPre2022_1),
     Post2022_1(VersionDataPost2022_1),
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VersionDataPre2022_1 {
     pub image_data: Blob<Vec<u8>>,
     pub alpha_data: Blob<Vec<u8>>,
     pub color_palette_data: Blob<Vec<u8>>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VersionDataPost2022_1 {
     pub tpe_index: i32,
 }

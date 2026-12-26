@@ -125,7 +125,7 @@ impl GMElement for Matrix33 {
 
 pub const COLOR_MATRIX_SIZE: usize = 4;
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ColorMatrix {
     pub additive: [i32; COLOR_MATRIX_SIZE],
     pub multiply: [i32; COLOR_MATRIX_SIZE],

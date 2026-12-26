@@ -14,7 +14,7 @@ use crate::wad::load::chunk::ChunkBounds;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Functions {
     pub elems: Vec<Function>,
     pub code_locals: Vec<CodeLocal>,

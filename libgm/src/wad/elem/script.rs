@@ -9,7 +9,7 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Scripts {
     pub elems: Vec<Option<Script>>,
 }
@@ -28,7 +28,7 @@ impl GMElement for Scripts {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Script {
     pub name: GMRef<String>,
     pub is_constructor: bool,

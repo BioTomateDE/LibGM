@@ -13,7 +13,7 @@ use crate::wad::save::writer::DataWriter;
 /// The embedded images of the data file.
 /// This is used to store built-in particle sprites,
 /// every time you use `part_sprite` functions.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct EmbeddedImages {
     pub elems: Vec<EmbeddedImage>,
 }

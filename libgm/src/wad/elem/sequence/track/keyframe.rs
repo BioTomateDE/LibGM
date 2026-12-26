@@ -97,7 +97,7 @@ impl<T: GMElement> GMElement for Keyframe<T> {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 #[expect(private_bounds)]
 pub struct Channel<T: GMElement> {
     pub id: i32,

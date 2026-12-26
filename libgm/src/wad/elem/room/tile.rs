@@ -96,7 +96,7 @@ impl GMElement for RoomTile {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Texture {
     Sprite(GMRef<Sprite>),
     Tileset(GMRef<Tileset>),

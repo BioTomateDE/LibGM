@@ -15,7 +15,7 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 use crate::wad::version::GMVersion;
 
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Extensions {
     pub elems: Vec<Option<Extension>>,
 
@@ -65,7 +65,7 @@ impl GMElement for Extensions {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Extension {
     pub folder_name: GMRef<String>,
 

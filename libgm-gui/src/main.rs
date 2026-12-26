@@ -1,6 +1,7 @@
 //! A very simple GUI to operate LibGM.
 //! For now, this can literally do nothing except report errors.
 #![windows_subsystem = "windows"]
+#![allow(clippy::needless_pass_by_value, clippy::unnecessary_wraps)] // callbacks need that signature
 
 mod colored_log;
 mod updater;
@@ -28,57 +29,20 @@ static LOG_VERBOSE: AtomicBool = AtomicBool::new(false);
 
 const ACC_OPEN: u16 = 1001;
 
+// replace this with a constant when const traits are supported
+fn label_window_style() -> co::WS {
+    co::WS::CHILD
+        | co::WS::VISIBLE
+        | co::WS::TABSTOP
+        | co::WS::GROUP
+        | co::WS::VSCROLL
+        | co::WS::CLIPSIBLINGS
+}
+
 fn main() {
-    std::panic::set_hook(Box::new(move |info| {
-        let payload: &str = info.payload_as_str().unwrap_or("<non-string panic payload>");
-        let msg = if let Some(loc) = info.location() {
-            format!("Panic at {loc} (commit {GIT_VERSION}):\n{payload}")
-        } else {
-            format!("Panic (commit {GIT_VERSION}):\n{payload}")
-        };
-        log::error!("{msg}");
-        fatal(msg);
-    }));
-
-    let accel = w::HACCEL::CreateAcceleratorTable(&[w::ACCEL {
-        fVirt: co::ACCELF::CONTROL | co::ACCELF::VIRTKEY,
-        key: co::VK::CHAR_O,
-        cmd: ACC_OPEN,
-    }])
-    .expect("failed to create accel table");
-
-    let wnd = gui::WindowMain::new(gui::WindowMainOpts {
-        title: "LibGM",
-        size: gui::dpi(500, 500),
-        style: co::WS::CAPTION
-            | co::WS::SYSMENU
-            | co::WS::CLIPCHILDREN
-            | co::WS::BORDER
-            | co::WS::VISIBLE
-            | co::WS::MINIMIZEBOX
-            | co::WS::MAXIMIZEBOX
-            | co::WS::SIZEBOX,
-        ex_style: co::WS_EX::ACCEPTFILES,
-        class_name: "BioTomateDE.LibGM.WinGUI",
-        class_icon: gui::Icon::Id(1),
-        accel_table: Some(accel),
-        ..Default::default()
-    });
-    wnd.on().wm_get_min_max_info(|p| {
-        let (cx, cy) = gui::dpi(400, 200);
-        p.info.ptMinTrackSize = w::POINT::with(cx, cy);
-        Ok(())
-    });
-
-    let logbox = ColoredLog::new(
-        &wnd,
-        gui::dpi(10, 100),
-        gui::dpi(480, 390),
-        (gui::Horz::Resize, gui::Vert::Resize),
-    );
-
-    _ = log::set_boxed_logger(Box::new(Logger { logbox }));
-    log::set_max_level(log::LevelFilter::Trace);
+    set_panic_hook();
+    let wnd: gui::WindowMain = init_wnd();
+    init_logger(&wnd);
 
     let cb_verbose = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
         text: "&Verbose logging",
@@ -114,42 +78,14 @@ fn main() {
             ..Default::default()
         });
         let btn_update2 = btn_update.clone();
-        btn_update.on().bn_clicked(move || {
-            if UPDATED.load(Ordering::Relaxed) {
-                // Restart now
-                let Err(error) = restart();
-                log::error!("{}", report_anyhow(&error));
-                return Ok(());
-            }
-            _ = btn_update2.hwnd().EnableWindow(false);
-            log::info!("Checking for updates...");
-            let btn_update3 = btn_update2.clone();
-            std::thread::spawn(move || {
-                match update() {
-                    Ok(false) => log::info!("Already up to date."),
-                    Ok(true) => {
-                        UPDATED.store(true, Ordering::Relaxed);
-                        log::info!("Updated successfully! Restart to use the new version.");
-                        _ = btn_update3.hwnd().SetWindowText("&Restart now");
-                    }
-                    Err(e) => log::error!("{}", report_anyhow(&e.context("failed to update"))),
-                }
-                btn_update3.hwnd().EnableWindow(true);
-            });
-            Ok(())
-        });
+        btn_update.on().bn_clicked(move || update_button_clicked(&btn_update2));
     }
     let label_path = gui::Label::new(&wnd, gui::LabelOpts {
         text: "No file loaded",
         position: gui::dpi(10, 50),
         control_style: co::SS::NOPREFIX | co::SS::LEFT,
         size: gui::dpi(490, 30),
-        window_style: co::WS::CHILD
-            | co::WS::VISIBLE
-            | co::WS::TABSTOP
-            | co::WS::GROUP
-            | co::WS::VSCROLL
-            | co::WS::CLIPSIBLINGS,
+        window_style: label_window_style(),
         resize_behavior: (gui::Horz::Resize, gui::Vert::None),
         ..Default::default()
     });
@@ -162,48 +98,12 @@ fn main() {
 
     // attach our events
     let window = MyWindow { wnd, btn_open, label_status, label_path, cb_verbose };
-    let window2 = window.clone();
-    window.wnd.on().wm_drop_files(move |p: w::msg::WmDropFiles| {
-        for dropped_file in p.hdrop.DragQueryFile()? {
-            let path: String = dropped_file?;
-            let meta = match std::fs::metadata(&path) {
-                Ok(meta) => meta,
-                Err(error) => {
-                    log::error!("Could not fetch metadata of dropped file `{path}`: {error}");
-                    continue;
-                }
-            };
-            if !meta.is_file() {
-                log::warn!("Ignoring dropped non-file {path}");
-                continue;
-            }
-            // TODO: allow loading multiple files in a queue?
-            return doohickey(path, window2.clone());
-        }
-        Ok(())
-    });
 
     let window2 = window.clone();
-    window.btn_open.on().bn_clicked(move || {
-        log::debug!("Opening file picker");
-        let dialog = w::CoCreateInstance::<w::IFileOpenDialog>(
-            &co::CLSID::FileOpenDialog,
-            None::<&w::IUnknown>,
-            co::CLSCTX::INPROC_SERVER,
-        )?;
-        dialog.SetFileTypes(&[
-            ("GameMaker data files", "*.win;*.unx;*.droid;*.ios;audiogroup*.dat"),
-            ("All files", "*.*"),
-        ])?;
-        dialog.SetOptions(dialog.GetOptions()? | co::FOS::FORCEFILESYSTEM)?;
-        if !dialog.Show(window2.wnd.hwnd())? {
-            // User closed the file picker
-            return Ok(());
-        }
-        let path = dialog.GetResult()?.GetDisplayName(co::SIGDN::FILESYSPATH)?;
-        log::debug!("File picker path: {path}");
-        doohickey(path, window2.clone())
-    });
+    window.wnd.on().wm_drop_files(move |p| file_dropped(p, &window2));
+
+    let window2 = window.clone();
+    window.btn_open.on().bn_clicked(move || open_button_clicked(&window2));
 
     let btn_open = window.btn_open.clone();
     window.wnd.on().wm_command_acc_menu(ACC_OPEN, move || {
@@ -230,6 +130,130 @@ fn main() {
         log::error!("{error}");
         fatal(error);
     }
+}
+
+fn set_panic_hook() {
+    std::panic::set_hook(Box::new(move |info| {
+        let payload: &str = info.payload_as_str().unwrap_or("<non-string panic payload>");
+        let msg = if let Some(loc) = info.location() {
+            format!("Panic at {loc} (commit {GIT_VERSION}):\n{payload}")
+        } else {
+            format!("Panic (commit {GIT_VERSION}):\n{payload}")
+        };
+        log::error!("{msg}");
+        fatal(msg);
+    }));
+}
+
+fn init_wnd() -> gui::WindowMain {
+    let accel = w::HACCEL::CreateAcceleratorTable(&[w::ACCEL {
+        fVirt: co::ACCELF::CONTROL | co::ACCELF::VIRTKEY,
+        key: co::VK::CHAR_O,
+        cmd: ACC_OPEN,
+    }])
+    .expect("failed to create accel table");
+
+    let wnd = gui::WindowMain::new(gui::WindowMainOpts {
+        title: "LibGM",
+        size: gui::dpi(500, 500),
+        style: co::WS::CAPTION
+            | co::WS::SYSMENU
+            | co::WS::CLIPCHILDREN
+            | co::WS::BORDER
+            | co::WS::VISIBLE
+            | co::WS::MINIMIZEBOX
+            | co::WS::MAXIMIZEBOX
+            | co::WS::SIZEBOX,
+        ex_style: co::WS_EX::ACCEPTFILES,
+        class_name: "BioTomateDE.LibGM.WinGUI",
+        class_icon: gui::Icon::Id(1),
+        accel_table: Some(accel),
+        ..Default::default()
+    });
+    wnd.on().wm_get_min_max_info(|p| {
+        let (cx, cy) = gui::dpi(400, 200);
+        p.info.ptMinTrackSize = w::POINT::with(cx, cy);
+        Ok(())
+    });
+    wnd
+}
+
+fn init_logger(wnd: &gui::WindowMain) {
+    let logbox = ColoredLog::new(
+        wnd,
+        gui::dpi(10, 100),
+        gui::dpi(480, 390),
+        (gui::Horz::Resize, gui::Vert::Resize),
+    );
+
+    _ = log::set_boxed_logger(Box::new(Logger { logbox }));
+    log::set_max_level(log::LevelFilter::Trace);
+}
+
+fn update_button_clicked(btn_update: &gui::Button) -> w::AnyResult<()> {
+    if UPDATED.load(Ordering::Relaxed) {
+        // Restart now
+        let Err(error) = restart();
+        log::error!("{}", report_anyhow(&error));
+        return Ok(());
+    }
+    _ = btn_update.hwnd().EnableWindow(false);
+    log::info!("Checking for updates...");
+    let btn_update3 = btn_update.clone();
+    std::thread::spawn(move || {
+        match update() {
+            Ok(false) => log::info!("Already up to date."),
+            Ok(true) => {
+                UPDATED.store(true, Ordering::Relaxed);
+                log::info!("Updated successfully! Restart to use the new version.");
+                _ = btn_update3.hwnd().SetWindowText("&Restart now");
+            }
+            Err(e) => log::error!("{}", report_anyhow(&e.context("failed to update"))),
+        }
+        btn_update3.hwnd().EnableWindow(true);
+    });
+    Ok(())
+}
+
+fn file_dropped(p: w::msg::WmDropFiles, window: &MyWindow) -> w::AnyResult<()> {
+    for dropped_file in p.hdrop.DragQueryFile()? {
+        let path: String = dropped_file?;
+        let meta = match std::fs::metadata(&path) {
+            Ok(meta) => meta,
+            Err(error) => {
+                log::error!("Could not fetch metadata of dropped file `{path}`: {error}");
+                continue;
+            }
+        };
+        if !meta.is_file() {
+            log::warn!("Ignoring dropped non-file {path}");
+            continue;
+        }
+        // TODO: allow loading multiple files in a queue?
+        return doohickey(path, window.clone());
+    }
+    Ok(())
+}
+
+fn open_button_clicked(window: &MyWindow) -> w::AnyResult<()> {
+    log::debug!("Opening file picker");
+    let dialog = w::CoCreateInstance::<w::IFileOpenDialog>(
+        &co::CLSID::FileOpenDialog,
+        None::<&w::IUnknown>,
+        co::CLSCTX::INPROC_SERVER,
+    )?;
+    dialog.SetFileTypes(&[
+        ("GameMaker data files", "*.win;*.unx;*.droid;*.ios;audiogroup*.dat"),
+        ("All files", "*.*"),
+    ])?;
+    dialog.SetOptions(dialog.GetOptions()? | co::FOS::FORCEFILESYSTEM)?;
+    if !dialog.Show(window.wnd.hwnd())? {
+        // User closed the file picker
+        return Ok(());
+    }
+    let path = dialog.GetResult()?.GetDisplayName(co::SIGDN::FILESYSPATH)?;
+    log::debug!("File picker path: {path}");
+    doohickey(path, window.clone())
 }
 
 #[derive(Clone)]

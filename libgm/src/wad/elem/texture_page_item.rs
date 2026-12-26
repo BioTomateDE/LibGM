@@ -8,7 +8,7 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TexturePageItems {
     pub elems: Vec<TexturePageItem>,
 }
@@ -37,7 +37,7 @@ impl GMElement for TexturePageItems {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TexturePageItem {
     pub source_x: u16,
     pub source_y: u16,

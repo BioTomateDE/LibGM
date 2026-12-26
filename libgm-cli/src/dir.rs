@@ -28,7 +28,7 @@ fn list_dir(dir: &Path) -> Result<Vec<PathBuf>> {
             continue;
         };
 
-        let ext = ext.to_str().ok_or("Invalid File extension UTF-8 String {ext:?}")?;
+        let Some(ext) = ext.to_str() else { bail!("Invalid File extension UTF-8 String {ext:?}") };
 
         if matches!(ext, "win" | "unx" | "ios" | "droid") {
             data_file_paths.push(path);
@@ -42,11 +42,12 @@ pub fn get_data_files(input_files: &[PathBuf]) -> Result<Vec<PathBuf>> {
     let mut files: Vec<PathBuf> = Vec::new();
 
     for path in input_files {
-        let metadata = fs::metadata(path).ctx_any(|| format!("reading metadata of {path:?}"))?;
+        let metadata =
+            fs::metadata(path).ctx_any(|| format!("reading metadata of {}", path.display()))?;
 
         if metadata.is_dir() {
-            let dir_files: Vec<PathBuf> =
-                list_dir(path).ctx(|| format!("reading entries of directory {path:?}"))?;
+            let dir_files: Vec<PathBuf> = list_dir(path)
+                .ctx(|| format!("reading entries of directory {:?}", path.display()))?;
             files.extend(dir_files);
         } else {
             files.push(path.clone());

@@ -15,7 +15,7 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Variables {
     /// List of all variables; mixing global, local and self.
     pub elems: Vec<Variable>,
@@ -55,7 +55,7 @@ impl GMElement for Variables {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Variable {
     pub name: GMRef<String>,
     pub modern_data: Option<ModernVarData>,

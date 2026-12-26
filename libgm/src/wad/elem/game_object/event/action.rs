@@ -17,7 +17,7 @@ use crate::wad::elem::GMElement;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct Action {
     lib_id: u32,         // usually 1
     id: u32,             // usually 603, sometimes 601, sometimes other

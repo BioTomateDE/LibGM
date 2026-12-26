@@ -7,7 +7,7 @@ use crate::wad::elem::extension::Kind;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Function {
     pub name: GMRef<String>,
     pub id: u32,
@@ -39,7 +39,7 @@ impl GMElement for Function {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Argument {
     pub return_type: ReturnType,
 }

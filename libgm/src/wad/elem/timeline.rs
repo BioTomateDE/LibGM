@@ -8,7 +8,7 @@ use crate::wad::elem::game_object;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Timelines {
     pub elems: Vec<Option<Timeline>>,
 }
@@ -28,7 +28,7 @@ impl GMElement for Timelines {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Timeline {
     pub name: GMRef<String>,
     pub moments: Vec<Moment>,
@@ -72,7 +72,7 @@ impl GMElement for Timeline {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Moment {
     /// After how many steps this moment gets executed.
     pub time_point: u32,

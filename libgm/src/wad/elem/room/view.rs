@@ -7,7 +7,7 @@ use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 
 /// "Viewports and Cameras"
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RoomView {
     /// "Enable Viewports"
     pub enabled: bool,

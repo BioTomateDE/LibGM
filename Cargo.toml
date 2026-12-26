@@ -7,8 +7,34 @@ resolver = "3"
 authors = ["BioTomateDE <rust@biotomate.dev>"]
 edition = "2024"
 readme = "README.md"
-repository = "https://github.com/BioTomateDE/LibGM"  # also on https://codeberg.org/BioTomateDE/LibGM
+repository = "https://github.com/BioTomateDE/LibGM" # also on https://codeberg.org/BioTomateDE/LibGM
 license = "GPL-3.0-only"
+
+[workspace.lints.rust]
+unused_must_use = "deny"      # Usually critical; indicates a logical flaw
+unreachable_patterns = "deny" # Usually critical; indicates a logical flaw
+unexpected_cfgs = "deny"      # Happens when renaming crate features
+
+[workspace.lints.clippy]
+cargo = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+
+literal_string_with_formatting_args = "deny" # Forgot a `format!`; fix it immediately
+
+missing_errors_doc = "allow"       # Reads can always be out of bounds; no need for the same doc everywhere
+struct_excessive_bools = "allow"   # Really dumb lint; I know what an enum is, thanks
+cast_sign_loss = "allow"           # Intended behavior; can be replaced with methods when they're stable
+cast_possible_wrap = "allow"       # Intended behavior; can be replaced with methods when they're stable
+cast_possible_truncation = "allow" # Allow truncating usize to u32; the data length is early validated to be < 2^31
+missing_panics_doc = "allow"       # Panics are only used in an unreachable manner
+used_underscore_binding = "allow"  # Useful for cfg-dependant stuff (stopwatches for log traces)
+enum_glob_use = "allow"            # Only used in small local scope.
+useless_let_if_seq = "allow"       # Style choice
+match_same_arms = "allow"          # Style choice
+cast_lossless = "allow"            # Style choice
+option_if_let_else = "allow"       # Style choice
+manual_range_contains = "allow"    # Style choice
 
 [profile.release]
 overflow-checks = true

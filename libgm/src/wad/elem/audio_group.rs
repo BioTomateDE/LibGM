@@ -10,7 +10,7 @@ use crate::wad::save::writer::DataWriter;
 /// You can use these for memory management, volume control and more.
 /// ___
 /// Audio Groups are only available to use in the regular audio system.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct AudioGroups {
     pub elems: Vec<Option<AudioGroup>>,
 }

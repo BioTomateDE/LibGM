@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 use std::collections::HashMap;
 
-use crate::LogLevel;
 use crate::gml::instruction::VariableType;
 use crate::log;
 use crate::prelude::*;
@@ -122,14 +121,14 @@ impl<'data, 'opts> DataReader<'data, 'opts> {
     pub fn info(&mut self, message: impl Into<Error>) {
         let message: Error = message.into();
         log::info!("{message}");
-        (self.options.logger)(message, LogLevel::Info);
+        (self.options.logger)(message, log::LogLevel::Info);
     }
 
     #[inline]
     pub fn warn(&mut self, message: impl Into<Error>) {
         let message: Error = message.into();
         log::warn!("{message}");
-        (self.options.logger)(message, LogLevel::Warn);
+        (self.options.logger)(message, log::LogLevel::Warn);
     }
 
     /// The size / byte length of the data file.

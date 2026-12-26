@@ -10,6 +10,9 @@ readme.workspace = true
 repository.workspace = true
 license.workspace = true
 
+[lints]
+workspace = true
+
 [features]
 default = ["catch-panic", "check-integrity", "bzip2-image", "png-image"]
 catch-panic = []

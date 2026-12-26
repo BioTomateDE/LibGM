@@ -15,7 +15,6 @@ use std::panic::AssertUnwindSafe;
 use std::panic::RefUnwindSafe;
 use std::path::Path;
 
-use crate::LogLevel;
 use crate::log;
 use crate::prelude::*;
 use crate::util::bench::Stopwatch;
@@ -82,23 +81,12 @@ pub struct LoadingOptions {
     pub strict: bool,
 
     /// A logger function/closure.
-    pub logger: Logger,
+    pub logger: log::Logger,
 }
-
-/// A logger function/closure.
-type Logger = Box<dyn FnMut(Error, LogLevel) + RefUnwindSafe>;
 
 impl Default for LoadingOptions {
     fn default() -> Self {
-        #[expect(clippy::needless_pass_by_value)]
-        fn default_logger(error: Error, level: LogLevel) {
-            match level {
-                // TODO: should this print to stderr?
-                LogLevel::Info => println!("\x1B[1m[INFO]\x1B[22m {}", error.chain()),
-                LogLevel::Warn => println!("\x1B[33;1m[WARN]\x1B[22m {}\x1B0m", error.chain()),
-            }
-        }
-        Self { strict: true, logger: Box::new(default_logger) }
+        Self { strict: true, logger: Box::new(log::default_logger) }
     }
 }
 
@@ -128,7 +116,7 @@ impl LoadingOptions {
     #[must_use]
     pub fn with_logger(
         mut self,
-        logger: impl FnMut(Error, LogLevel) + RefUnwindSafe + 'static,
+        logger: impl FnMut(Error, log::LogLevel) + RefUnwindSafe + 'static,
     ) -> Self {
         self.logger = Box::new(logger);
         self
@@ -136,7 +124,7 @@ impl LoadingOptions {
 
     /// Replaces `self.logger` and returns the modified loading options.
     #[must_use]
-    pub fn with_boxed_logger(mut self, logger: Logger) -> Self {
+    pub fn with_boxed_logger(mut self, logger: log::Logger) -> Self {
         self.logger = logger;
         self
     }

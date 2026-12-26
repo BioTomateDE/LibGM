@@ -20,17 +20,16 @@ pub fn dump_sprites(data: &GMData) -> Result<()> {
             let texture = data.texture_page_items.by_ref(texture_ref)?;
             let page_idx = texture.texture_page.index().unwrap();
 
-            let page_image = match &cached_texture_pages[page_idx] {
-                Some(cached) => cached,
-                None => {
-                    let texture_page = data.texture_pages.by_ref(texture.texture_page)?;
-                    let gm_image = texture_page.image.as_ref().ok_or(
-                        "Sprite's texture is stored in an external texture page which is not yet supported",
-                    )?;
-                    let image = gm_image.to_dynamic_image()?;
-                    cached_texture_pages[page_idx] = Some((*image).to_owned());
-                    cached_texture_pages[page_idx].as_ref().unwrap()
-                }
+            let page_image = if let Some(cached) = &cached_texture_pages[page_idx] {
+                cached
+            } else {
+                let texture_page = data.texture_pages.by_ref(texture.texture_page)?;
+                let gm_image = texture_page.image.as_ref().ok_or(
+                    "Sprite's texture is stored in an external texture page which is not yet supported",
+                )?;
+                let image = gm_image.to_dynamic_image()?;
+                cached_texture_pages[page_idx] = Some(image.into_owned());
+                cached_texture_pages[page_idx].as_ref().unwrap()
             };
 
             let cropped_image = page_image.crop_imm(

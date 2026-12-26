@@ -5,6 +5,7 @@ use crate::wad::elem::room;
 use crate::wad::elem::ui_node::flex;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct SpriteInstance {
     pub flex_instance_properties: flex::instance::Properties,

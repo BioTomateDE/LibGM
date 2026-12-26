@@ -5,7 +5,7 @@ use crate::wad::elem::GMElement;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Tags {
     pub elems: Vec<GMRef<String>>,
     pub asset_tags: Vec<AssetTags>,
@@ -34,7 +34,7 @@ impl GMElement for Tags {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AssetTags {
     pub id: i32,
     pub tags: Vec<GMRef<String>>,

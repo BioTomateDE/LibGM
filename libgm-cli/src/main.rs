@@ -12,8 +12,8 @@ use std::path::PathBuf;
 use std::time::Duration;
 use std::time::Instant;
 
-use libgm::LogLevel;
 use libgm::gml::Code;
+use libgm::log::LogLevel;
 use libgm::prelude::*;
 use libgm::wad::data::GMData;
 use libgm::wad::load::LoadingOptions;
@@ -34,11 +34,11 @@ fn log_info(message: impl Into<Error>) {
 }
 
 fn log_warn(message: impl Into<Error>) {
-    println!("\x1B[33;1m[WARN]\x1B[22m {}\x1B0m", message.into().chain());
+    println!("\x1B[33;1m[WARN]\x1B[22m {}\x1B[0m", message.into().chain());
 }
 
 fn log_error(message: impl Into<Error>) {
-    println!("\x1B[31;1m[ERROR]\x1B[22m {}\x1B0m", message.into().chain());
+    println!("\x1B[31;1m[ERROR]\x1B[22m {}\x1B[0m", message.into().chain());
 }
 
 #[clippy::format_args]

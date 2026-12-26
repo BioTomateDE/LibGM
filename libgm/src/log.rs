@@ -1,4 +1,29 @@
+//! Utility for both logging facades (`LoadingOptions.logger` and crate feature `log`).
 #![allow(unused_macros, unused_imports)]
+
+/// The severity of a log message.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum LogLevel {
+    Info,
+    Warn,
+}
+
+/// A logger function/closure.
+pub type Logger = Box<dyn FnMut(crate::Error, LogLevel) + core::panic::RefUnwindSafe>;
+
+/// The logger used by `LoadingOptions::default`.
+/// Prints colored output like `[INFO] Example log`.
+#[expect(clippy::needless_pass_by_value)]
+pub fn default_logger(error: crate::Error, level: LogLevel) {
+    match level {
+        // TODO: should this print to stderr?
+        LogLevel::Info => println!("\x1B[1m[INFO]\x1B[22m {}", error.chain()),
+        LogLevel::Warn => println!("\x1B[33;1m[WARN]\x1B[22m {}\x1B0m", error.chain()),
+    }
+}
+
+/// A logger that does nothing.
+pub fn noop_logger(_: crate::Error, _: LogLevel) {}
 
 macro_rules! trace {
     ($($arg:tt)*) => {

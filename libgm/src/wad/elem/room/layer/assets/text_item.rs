@@ -5,6 +5,7 @@ use crate::wad::elem::font::Font;
 use crate::wad::load::reader::DataReader;
 use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct TextItemInstance {
     pub name: GMRef<String>,

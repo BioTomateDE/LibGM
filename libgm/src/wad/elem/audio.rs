@@ -7,7 +7,7 @@ use crate::wad::elem::GMElement;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Audios {
     pub elems: Vec<Audio>,
 }
@@ -55,7 +55,7 @@ impl GMElement for Audios {
 }
 
 /// An embedded audio entry in a data file.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Audio {
     /// The raw audio data of the embedded audio entry.
     /// This can be either WAV or OGG.

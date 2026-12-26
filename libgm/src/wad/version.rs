@@ -26,7 +26,7 @@ use crate::wad::save::writer::DataWriter;
 /// After that, they released GameMaker Studio 2.
 /// They bumped this version one last time to `2.0.0.0`, where it's now stuck forever.
 /// You can only retrieve an approximate version using version detection tricks, see [`GMVersion`] for that.
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub struct IdeVersion {
     /// The most significant version part.
     ///

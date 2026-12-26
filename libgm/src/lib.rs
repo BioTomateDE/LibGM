@@ -146,70 +146,6 @@
 //! Version detection code, some element docstrings and other parts are taken from there.
 //! Huge shoutout to the Underminers Team!
 
-// Activate all lint groups.
-// Pedantic is really strong, so many lints will be whitelisted (with a reason).
-#![warn(clippy::cargo, clippy::nursery, clippy::pedantic)]
-//
-#![deny(
-    // These `must_use`s and unreachable patterns are usually
-    // critical and indicate a serious logical flaw.
-    //
-    // If you know that these are unused and are just using them
-    // for debugging purposes, you can temporarily comment this out.
-    unused_must_use,
-    unreachable_patterns,
-
-    // This usually happens when renaming crate features.
-    // This should be fixed immediately.
-    unexpected_cfgs,
-)]
-//
-#![allow(
-    // Reading data can always fail (e.g. trying to read out of bounds).
-    // Almost all deserialization related functions have to read
-    // data at some point down the call hierarchy.
-    // Putting the same `# Errors` header everywhere is meaningless.
-    clippy::missing_errors_doc,
-
-    // I sometimes need more than 3 bools in a struct???
-    // This lint is only relevant for people
-    // who have never heard of an enum.
-    clippy::struct_excessive_bools,
-
-    // Reinterpreting the bits when using `as`-casts is the intended behavior.
-    // When trying to "safely convert" between signed and
-    // unsigned integers, use `try_from` instead.
-    clippy::cast_sign_loss,
-    clippy::cast_possible_wrap,
-
-    // "Cast from usize to u32 can truncate".
-    // This is irrelevant because all `usize`s are related to element count or data length.
-    // If either of those is out of `u32` bounds, then deserialization will fail anyway
-    // since data files are only allowed to be smaller than 2 GB (`i32` limit).
-    clippy::cast_possible_truncation,
-
-    // Unwraps are only used in a controlled manner where no panics can ever actually occur.
-    clippy::missing_panics_doc,
-
-    // YoYo Games may add a float field to some element in the future.
-    // This would break existing `Eq` structs.
-    clippy::derive_partial_eq_without_eq,
-
-    // Applying this lint often makes the code less readable.
-    clippy::useless_let_if_seq,
-
-    // Useful for cfg-dependant stuff (stopwatches for log traces).
-    clippy::used_underscore_binding,
-
-    // Only used in small local scope.
-    clippy::enum_glob_use,
-
-    // These are style choices.
-    clippy::match_same_arms,
-    clippy::cast_lossless,
-    clippy::manual_range_contains,
-)]
-
 // Const assertion for soundness
 const _: () = assert!(
     size_of::<usize>() >= size_of::<u32>(),
@@ -226,7 +162,6 @@ use wad::{
 
 // Private modules
 mod actions;
-mod log;
 mod util;
 
 // Public modules
@@ -235,6 +170,7 @@ pub mod _spec;
 pub mod error;
 pub mod gm_enum;
 pub mod gml;
+pub mod log;
 pub mod prelude;
 pub mod upgrade;
 pub mod wad;
@@ -242,12 +178,6 @@ pub mod wad;
 // Convenience re-exports
 pub use self::error::Error;
 pub use self::error::Result;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum LogLevel {
-    Info,
-    Warn,
-}
 
 // === Some TODOs for the entire library ===
 //

@@ -6,7 +6,7 @@ use crate::wad::elem::extension::function::Function;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct File {
     pub filename: GMRef<String>,
     pub cleanup_script: GMRef<String>,

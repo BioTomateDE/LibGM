@@ -61,7 +61,7 @@ unsafe fn write(hwnd: &w::HWND, text: &str, color: w::COLORREF) {
 
     unsafe {
         send(hwnd, EM_SETSEL, i32::MAX as usize, i32::MAX as isize); // caret to the end
-        send(hwnd, EM_SETCHARFORMAT, SCF_SELECTION, &format as *const _ as isize);
+        send(hwnd, EM_SETCHARFORMAT, SCF_SELECTION, &raw const format as isize);
         send(hwnd, EM_REPLACESEL, 0, wide.as_ptr() as isize);
         send(hwnd, co::WM::VSCROLL.raw(), 7, 0); // SB_BOTTOM
     }
@@ -140,7 +140,7 @@ impl ColoredLog {
         });
 
         // Runs on the UI thread, so appends from different threads can't interleave.
-        let edit2 = edit.clone();
+        let edit2 = edit;
         host.on().wm(unsafe { co::WM::from_raw(WM_APPEND) }, move |p| {
             // Sound because append() blocks in SendMessage while we read this.
             let req = unsafe { &*(p.lparam as *const Append) };
@@ -169,6 +169,6 @@ impl ColoredLog {
 
         let host = unsafe { w::HWND::from_ptr(ptr as _) };
         let req = Append { text, color };
-        unsafe { send(&host, WM_APPEND, 0, &req as *const _ as isize) };
+        unsafe { send(&host, WM_APPEND, 0, &raw const req as isize) };
     }
 }
