@@ -6,9 +6,9 @@ mod value;
 pub use properties::Properties;
 pub use value::FlexValue;
 
+use crate::elem::GMElement;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
-use crate::wad::elem::GMElement;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 

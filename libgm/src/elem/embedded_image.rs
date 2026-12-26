@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 use super::string::Strings;
+use crate::elem::GMElement;
+use crate::elem::GMNamedElement;
+use crate::elem::texture_page_item::TexturePageItem;
 use crate::prelude::*;
+use crate::wad::GMRef;
 use crate::wad::chunk::gm_list_chunk;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::GMNamedElement;
-use crate::wad::elem::texture_page_item::TexturePageItem;
 use crate::wad::load::reader::DataReader;
-use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 
 /// The embedded images of the data file.

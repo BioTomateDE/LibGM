@@ -5,20 +5,20 @@ pub mod swf;
 
 pub use nine_slice::NineSlice;
 
+use crate::elem::GMComplexElement;
+use crate::elem::GMElement;
+use crate::elem::sequence::Sequence;
+use crate::elem::sequence::SpeedType;
+use crate::elem::texture_page_item::TexturePageItem;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
 use crate::util::assert::assert_int;
 use crate::util::init::vec_with_capacity;
 use crate::wad::Blob;
+use crate::wad::GMRef;
 use crate::wad::GMVersion;
 use crate::wad::chunk::gm_asset_list_chunk;
-use crate::wad::elem::GMComplexElement;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::sequence::Sequence;
-use crate::wad::elem::sequence::SpeedType;
-use crate::wad::elem::texture_page_item::TexturePageItem;
 use crate::wad::load::reader::DataReader;
-use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, Default, PartialEq)]

@@ -7,7 +7,6 @@ mod version_detection;
 
 pub mod chunk;
 pub mod data;
-pub mod elem;
 pub mod load;
 pub mod save;
 pub mod version;

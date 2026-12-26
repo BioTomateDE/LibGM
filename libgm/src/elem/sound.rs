@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
+use crate::elem::GMElement;
+use crate::elem::audio::Audio;
+use crate::elem::audio_group::AudioGroup;
 use crate::prelude::*;
+use crate::wad::GMRef;
 use crate::wad::chunk::gm_asset_list_chunk;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::audio::Audio;
-use crate::wad::elem::audio_group::AudioGroup;
 use crate::wad::load::reader::DataReader;
-use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 use crate::wad::version::GMVersion;
 

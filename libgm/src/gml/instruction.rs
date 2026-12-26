@@ -21,8 +21,8 @@ pub use self::instance_type::InstanceType;
 pub use self::push_value::PushValue;
 pub use self::ref_type::ReferenceType;
 pub use self::variable_type::VariableType;
+use crate::elem::function::Function;
 use crate::wad::GMRef;
-use crate::wad::elem::function::Function;
 
 /// A GameMaker VM Instruction.
 ///

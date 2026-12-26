@@ -43,9 +43,9 @@
 //! Modifiying parts of the game:
 //! ```no_run
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
+//! use libgm::elem::game_object::GameObject;
+//! use libgm::elem::sprite::Sprite;
 //! use libgm::prelude::*;
-//! use libgm::wad::elem::game_object::GameObject;
-//! use libgm::wad::elem::sprite::Sprite;
 //!
 //! let mut data: GMData = libgm::wad::load_file("game.unx")?;
 //! let object: &mut GameObject = data.game_objects.by_name_mut("obj_mysteryman", &data.strings)?;
@@ -65,9 +65,9 @@
 //! ```no_run
 //! # fn some_sophisticated_source() -> &'static [u8] { &[] }
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
+//! use libgm::elem::audio::Audio;
+//! use libgm::elem::sound::SoundFlags;
 //! use libgm::prelude::*;
-//! use libgm::wad::elem::audio::Audio;
-//! use libgm::wad::elem::sound::SoundFlags;
 //! use libgm::wad::load::LoadingOptions;
 //!
 //! let bytes: &[u8] = some_sophisticated_source();
@@ -167,6 +167,7 @@ mod util;
 // Public modules
 #[cfg(doc)]
 pub mod _spec;
+pub mod elem;
 pub mod error;
 pub mod gm_enum;
 pub mod gml;

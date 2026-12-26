@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 use std::cmp::min;
 
+use crate::elem::GMElement;
+use crate::elem::tileset::Tileset;
 use crate::prelude::*;
 use crate::util::init::vec_with_capacity;
+use crate::wad::GMRef;
 use crate::wad::GMVersion;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::tileset::Tileset;
 use crate::wad::load::reader::DataReader;
-use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]

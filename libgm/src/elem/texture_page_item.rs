@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
+use crate::elem::GMElement;
+use crate::elem::texture_page::TexturePage;
 use crate::prelude::*;
+use crate::wad::GMRef;
 use crate::wad::chunk::gm_list_chunk;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::texture_page::TexturePage;
 use crate::wad::load::reader::DataReader;
-use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

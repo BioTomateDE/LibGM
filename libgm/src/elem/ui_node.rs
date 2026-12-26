@@ -15,10 +15,10 @@ pub use sequence::SequenceInstance;
 pub use sprite::SpriteInstance;
 pub use text_item::TextItemInstance;
 
+use crate::elem::GMElement;
 use crate::prelude::*;
 use crate::util::assert::assert_int;
 use crate::wad::chunk::gm_list_chunk;
-use crate::wad::elem::GMElement;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 

@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
+use crate::elem::GMComplexElement;
+use crate::elem::GMElement;
+use crate::elem::GMNamedElement;
+use crate::elem::string::Strings;
+use crate::elem::validate_identifier;
 use crate::gml::instruction::VariableType;
 use crate::prelude::*;
+use crate::wad::GMRef;
 use crate::wad::GMVersion;
 use crate::wad::chunk::ChunkName;
 use crate::wad::chunk::gm_list_chunk;
-use crate::wad::elem::GMComplexElement;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::GMNamedElement;
-use crate::wad::elem::string::Strings;
-use crate::wad::elem::validate_identifier;
 use crate::wad::load::chunk::ChunkBounds;
 use crate::wad::load::reader::DataReader;
-use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

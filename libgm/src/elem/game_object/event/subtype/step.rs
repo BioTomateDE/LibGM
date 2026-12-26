@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
+use crate::elem::game_object::event::EventSubtype;
 use crate::gm_enum::GMEnum;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
-use crate::wad::elem::game_object::event::EventSubtype;
 
 gm_enum!(
 /// Triggered on every game step (aka. frame).

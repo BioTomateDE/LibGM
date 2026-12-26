@@ -3,7 +3,7 @@ mod shuffle_textures;
 
 use clap::ValueEnum;
 use libgm::prelude::*;
-use libgm::wad::elem::texture_page::Format;
+use libgm::elem::texture_page::Format;
 
 #[derive(ValueEnum, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Action {

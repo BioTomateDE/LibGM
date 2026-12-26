@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
+use crate::elem::game_object::GameObject;
+use crate::elem::game_object::event::EventSubtype;
 use crate::prelude::*;
-use crate::wad::elem::game_object::GameObject;
-use crate::wad::elem::game_object::event::EventSubtype;
 
 /// Triggered when this game object instance collides
 /// with another game object (any instance).

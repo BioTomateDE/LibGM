@@ -2,14 +2,14 @@
 pub mod code_local;
 
 pub use self::code_local::CodeLocal;
+use crate::elem::GMComplexElement;
+use crate::elem::GMElement;
+use crate::elem::string::Strings;
 use crate::prelude::*;
 use crate::util::init::vec_with_capacity;
 use crate::wad::GMVersion;
 use crate::wad::chunk::ChunkName;
 use crate::wad::chunk::gm_list_chunk;
-use crate::wad::elem::GMComplexElement;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::string::Strings;
 use crate::wad::load::chunk::ChunkBounds;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;

@@ -1,6 +1,6 @@
 use libgm::wad::GMData;
-use libgm::wad::elem::general_info::GeneralInfo;
-use libgm::wad::elem::string::Strings;
+use libgm::elem::general_info::GeneralInfo;
+use libgm::elem::string::Strings;
 
 pub fn print_info(data: &GMData) {
     print_general(&data.general_info, &data.strings);

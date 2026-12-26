@@ -1,22 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-only
 use std::collections::HashMap;
 
+use crate::elem::GMComplexElement;
+use crate::elem::GMElement;
+use crate::elem::function::Function;
+use crate::elem::texture_page_item::TexturePageItem;
+use crate::elem::variable::Variable;
 use crate::gml::instruction::VariableType;
 use crate::log;
 use crate::prelude::*;
 use crate::util::fmt::typename;
+use crate::wad::GMRef;
 use crate::wad::chunk::ChunkName;
 use crate::wad::chunk::ChunkOrder;
 use crate::wad::data::Endianness;
-use crate::wad::elem::GMComplexElement;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::function::Function;
-use crate::wad::elem::texture_page_item::TexturePageItem;
-use crate::wad::elem::variable::Variable;
 use crate::wad::load::LoadingOptions;
 use crate::wad::load::chunk::ChunkBounds;
 use crate::wad::load::chunk::ChunkMap;
-use crate::wad::reference::GMRef;
 use crate::wad::version::GMVersion;
 
 #[derive(Debug)]
@@ -68,21 +68,21 @@ pub struct DataReader<'data, 'opts> {
     /// Is properly initialized after deserializing `FORM`.
     pub string_chunk: ChunkBounds,
 
-    /// Should only be set by [`crate::wad::elem::string`].
+    /// Should only be set by [`crate::elem::string`].
     /// This means that `STRG` has to be deserialized before any other chunk
     /// (any chunk with string pointers).
     pub string_occurrences: HashMap<u32, GMRef<String>>,
 
-    /// Should only be set by [`crate::wad::elem::texture_page_item`].
+    /// Should only be set by [`crate::elem::texture_page_item`].
     /// This means that `TPAG` has to be deserialized before any chunk with texture
     /// page item pointers.
     pub texture_page_item_occurrences: HashMap<u32, GMRef<TexturePageItem>>,
 
-    /// Should only be set by [`crate::wad::elem::variable`].
+    /// Should only be set by [`crate::elem::variable`].
     /// This means that `VARI` has to be deserialized before `CODE`.
     pub variable_occurrences: HashMap<u32, (GMRef<Variable>, VariableType)>,
 
-    /// Should only be set by [`crate::wad::elem::function`].
+    /// Should only be set by [`crate::elem::function`].
     /// This means that `FUNC` has to be deserialized before `CODE`.
     pub function_occurrences: HashMap<u32, GMRef<Function>>,
 }

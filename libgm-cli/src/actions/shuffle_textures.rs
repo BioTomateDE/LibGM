@@ -2,7 +2,7 @@
 //! Not the cleanest code lol
 
 use libgm::prelude::*;
-use libgm::wad::elem::texture_page_item::TexturePageItem;
+use libgm::elem::texture_page_item::TexturePageItem;
 
 #[derive(Debug, Clone, Default)]
 struct Pools {

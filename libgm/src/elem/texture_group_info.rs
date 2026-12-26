@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
+use crate::elem::GMElement;
+use crate::elem::GMNamedElement;
+use crate::elem::font::Font;
+use crate::elem::sprite::Sprite;
+use crate::elem::string::Strings;
+use crate::elem::texture_page::TexturePage;
+use crate::elem::tileset::Tileset;
+use crate::elem::validate_identifier;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
+use crate::wad::GMRef;
 use crate::wad::GMVersion;
 use crate::wad::chunk::gm_list_chunk;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::GMNamedElement;
-use crate::wad::elem::font::Font;
-use crate::wad::elem::sprite::Sprite;
-use crate::wad::elem::string::Strings;
-use crate::wad::elem::texture_page::TexturePage;
-use crate::wad::elem::tileset::Tileset;
-use crate::wad::elem::validate_identifier;
 use crate::wad::load::reader::DataReader;
-use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

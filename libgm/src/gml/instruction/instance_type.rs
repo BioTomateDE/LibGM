@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 use std::fmt;
 
+use crate::elem::game_object::GameObject;
+use crate::elem::room::InstanceID;
 use crate::gml::instruction::ReferenceType;
 use crate::gml::instruction::VariableType;
 use crate::prelude::*;
-use crate::wad::elem::game_object::GameObject;
-use crate::wad::elem::room::InstanceID;
 
 /// The scope/owner of a variable.
 ///

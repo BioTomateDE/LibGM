@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 use std::collections::HashMap;
 
+use crate::elem::GMComplexElement;
+use crate::elem::GMElement;
 use crate::prelude::*;
 use crate::util::fmt::typename;
 use crate::wad::GMVersion;
 use crate::wad::data::Endianness;
 use crate::wad::data::GMData;
-use crate::wad::elem::GMComplexElement;
-use crate::wad::elem::GMElement;
 use crate::wad::save::pointers::Pointer;
 
 // The Default value should never be read.

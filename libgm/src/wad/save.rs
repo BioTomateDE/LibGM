@@ -15,6 +15,7 @@ use std::path::Path;
 
 use writer::DataWriter;
 
+use crate::elem::data_file::DataFiles;
 use crate::log;
 use crate::prelude::*;
 use crate::util::bench::Stopwatch;
@@ -22,7 +23,6 @@ use crate::util::unwind::catch;
 use crate::wad::chunk::ChunkName;
 use crate::wad::data::Endianness;
 use crate::wad::data::GMData;
-use crate::wad::elem::data_file::DataFiles;
 
 /// Builds a GameMaker data file and returns a byte buffer.
 ///

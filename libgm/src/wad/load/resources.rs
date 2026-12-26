@@ -2,11 +2,11 @@
 use std::collections::HashMap;
 use std::hint::cold_path;
 
+use crate::elem::texture_page_item::TexturePageItem;
 use crate::prelude::*;
 use crate::util::fmt::typename;
-use crate::wad::elem::texture_page_item::TexturePageItem;
+use crate::wad::GMRef;
 use crate::wad::load::reader::DataReader;
-use crate::wad::reference::GMRef;
 
 impl<'data> DataReader<'data, '_> {
     /// Read a standard GameMaker string reference.

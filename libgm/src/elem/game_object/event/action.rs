@@ -10,10 +10,10 @@
 
 use std::fmt;
 
+use crate::elem::GMElement;
 use crate::gml::Code;
 use crate::prelude::*;
 use crate::wad::GMRef;
-use crate::wad::elem::GMElement;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 

@@ -5,6 +5,13 @@ mod reader;
 
 use std::str::FromStr;
 
+use crate::elem::function::Function;
+use crate::elem::function::Functions;
+use crate::elem::game_object::GameObject;
+use crate::elem::room::InstanceID;
+use crate::elem::string::Strings;
+use crate::elem::validate_identifier;
+use crate::elem::variable::Variable;
 use crate::gml::assembly::assembler::data_types::DataTypes;
 use crate::gml::assembly::assembler::reader::Reader;
 use crate::gml::instruction::AssetReference;
@@ -19,13 +26,6 @@ use crate::gml::instruction::ReferenceType;
 use crate::prelude::*;
 use crate::util::fmt::typename;
 use crate::wad::data::GMData;
-use crate::wad::elem::function::Function;
-use crate::wad::elem::function::Functions;
-use crate::wad::elem::game_object::GameObject;
-use crate::wad::elem::room::InstanceID;
-use crate::wad::elem::string::Strings;
-use crate::wad::elem::validate_identifier;
-use crate::wad::elem::variable::Variable;
 
 /// Assembles multiple instructions separated by newline.
 ///

@@ -6,13 +6,13 @@ use std::cmp::max;
 pub use img::Format;
 pub use img::GMImage;
 
+use crate::elem::GMElement;
+use crate::elem::texture_page::img::BZip2QoiHeader;
 use crate::prelude::*;
 use crate::util::fmt::hexdump;
 use crate::wad::GMVersion;
 use crate::wad::chunk::gm_list_chunk;
 use crate::wad::data::Endianness;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::texture_page::img::BZip2QoiHeader;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 

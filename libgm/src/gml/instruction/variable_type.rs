@@ -10,7 +10,7 @@ use crate::prelude::*;
 ///
 /// Only used in WAD 15+.
 ///
-/// [`Variable`]: crate::wad::elem::variable::Variable
+/// [`Variable`]: crate::elem::variable::Variable
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub enum VariableType {
     /// This can represent one of the following:

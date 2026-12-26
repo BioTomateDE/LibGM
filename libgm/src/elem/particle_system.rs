@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
+use crate::elem::GMElement;
+use crate::elem::particle_emitter::ParticleEmitter;
 use crate::prelude::*;
+use crate::wad::GMRef;
 use crate::wad::GMVersion;
 use crate::wad::chunk::gm_asset_list_chunk;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::particle_emitter::ParticleEmitter;
 use crate::wad::load::reader::DataReader;
-use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

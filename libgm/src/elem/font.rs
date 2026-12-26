@@ -5,14 +5,14 @@ mod kerning;
 pub use glyph::Glyph;
 pub use kerning::Kerning;
 
+use crate::elem::GMElement;
+use crate::elem::texture_page_item::TexturePageItem;
 use crate::prelude::*;
 use crate::wad::Blob;
+use crate::wad::GMRef;
 use crate::wad::GMVersion;
 use crate::wad::chunk::gm_asset_list_chunk;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::texture_page_item::TexturePageItem;
 use crate::wad::load::reader::DataReader;
-use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq)]

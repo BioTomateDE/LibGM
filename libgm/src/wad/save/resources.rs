@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
+use crate::elem::texture_page_item::TexturePageItem;
 use crate::prelude::*;
-use crate::wad::elem::texture_page_item::TexturePageItem;
-use crate::wad::reference::GMRef;
+use crate::wad::GMRef;
 use crate::wad::save::writer::DataWriter;
 
 impl DataWriter<'_> {

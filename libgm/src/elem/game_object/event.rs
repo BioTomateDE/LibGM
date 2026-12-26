@@ -14,11 +14,11 @@ use self::subtype::Key;
 use self::subtype::Mouse;
 use self::subtype::Other;
 use self::subtype::Step;
+use crate::elem::GMElement;
 use crate::prelude::*;
 use crate::util::assert::assert_int;
 use crate::util::fmt::typename;
 use crate::wad::GMVersion;
-use crate::wad::elem::GMElement;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 

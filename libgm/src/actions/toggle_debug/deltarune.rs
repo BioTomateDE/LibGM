@@ -4,6 +4,7 @@
 //! 2025-06-05 to now [2026-01-04]
 
 use crate::actions::toggle_debug::create_event;
+use crate::elem::variable::Variable;
 use crate::gml::Code;
 use crate::gml::assembly::assemble_instructions;
 use crate::gml::insert_instructions;
@@ -12,7 +13,6 @@ use crate::gml::instruction::Instruction;
 use crate::gml::instruction::ReferenceType;
 use crate::log;
 use crate::prelude::*;
-use crate::wad::elem::variable::Variable;
 
 pub fn toggle(data: &mut GMData, enable: bool) -> Result<()> {
     log::debug!("Detected Deltarune Chapter 1/2/4");

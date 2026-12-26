@@ -4,11 +4,11 @@
 
 use std::collections::HashMap;
 
+use crate::elem::string::Strings;
 use crate::prelude::*;
 use crate::util::fmt::typename;
-use crate::wad::elem::string::Strings;
+use crate::wad::GMRef;
 use crate::wad::load::reader::DataReader;
-use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 
 pub mod animation_curve;

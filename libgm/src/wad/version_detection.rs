@@ -14,12 +14,12 @@ mod sprt;
 mod tgin;
 mod txtr;
 
+use crate::elem::GMElement;
 use crate::prelude::*;
 use crate::wad::GMVersion;
 use crate::wad::GMVersion::*;
 use crate::wad::chunk::ChunkName;
 use crate::wad::chunk::ChunkName::*;
-use crate::wad::elem::GMElement;
 use crate::wad::load::reader::DataReader;
 use crate::wad::version::IdeVersion;
 

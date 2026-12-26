@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-only
+use crate::elem::animation_curve::AnimationCurve;
+use crate::elem::font::Font;
+use crate::elem::function::Function;
+use crate::elem::game_object::GameObject;
+use crate::elem::particle_system::ParticleSystem;
+use crate::elem::path::Path;
+use crate::elem::room::InstanceID;
+use crate::elem::room::Room;
+use crate::elem::script::Script;
+use crate::elem::sequence::Sequence;
+use crate::elem::shader::Shader;
+use crate::elem::sound::Sound;
+use crate::elem::sprite::Sprite;
+use crate::elem::tileset::Tileset;
+use crate::elem::timeline::Timeline;
 use crate::prelude::*;
-use crate::wad::elem::animation_curve::AnimationCurve;
-use crate::wad::elem::font::Font;
-use crate::wad::elem::function::Function;
-use crate::wad::elem::game_object::GameObject;
-use crate::wad::elem::particle_system::ParticleSystem;
-use crate::wad::elem::path::Path;
-use crate::wad::elem::room::InstanceID;
-use crate::wad::elem::room::Room;
-use crate::wad::elem::script::Script;
-use crate::wad::elem::sequence::Sequence;
-use crate::wad::elem::shader::Shader;
-use crate::wad::elem::sound::Sound;
-use crate::wad::elem::sprite::Sprite;
-use crate::wad::elem::tileset::Tileset;
-use crate::wad::elem::timeline::Timeline;
 
 /// A modern (2023.something) reference to game assets.
 /// Used with the [`PushReference`] (`pushref`) instruction.

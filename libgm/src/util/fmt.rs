@@ -68,12 +68,8 @@ pub fn hexdump_range(bytes: &[u8], range: impl RangeBounds<usize>) -> Result<Str
 pub fn typename<T>() -> &'static str {
     // HACK: When Rust adds support for handling typenames at compile time, use that.
     let ty = std::any::type_name::<T>();
-    let ty = trim_prefixes(ty, &[
-        "libgm::wad::elem::",
-        "libgm::wad::reference::",
-        "libgm::wad::",
-        "libgm::",
-    ]);
+    let ty =
+        trim_prefixes(ty, &["libgm::elem::", "libgm::wad::reference::", "libgm::wad::", "libgm::"]);
     remove_module_prefix(ty).unwrap_or(ty)
 }
 

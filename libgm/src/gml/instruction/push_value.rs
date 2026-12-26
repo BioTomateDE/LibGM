@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
+use crate::elem::function::Function;
 use crate::gml::Instruction;
 use crate::gml::instruction::CodeVariable;
 use crate::gml::instruction::DataType;
 use crate::prelude::GMRef;
-use crate::wad::elem::function::Function;
 
 /// A value to push to the stack.
 /// Used in [`Push`] instructions.

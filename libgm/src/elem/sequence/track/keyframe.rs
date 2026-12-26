@@ -25,8 +25,8 @@ pub use sprite_frames::SpriteFrames;
 pub use string::KString;
 pub use text::Text;
 
+use crate::elem::GMElement;
 use crate::prelude::*;
-use crate::wad::elem::GMElement;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 

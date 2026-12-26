@@ -4,11 +4,11 @@ pub mod keyframe;
 pub use keyframe::Keyframe;
 pub use keyframe::Keyframes;
 
+use crate::elem::GMElement;
+use crate::elem::animation_curve::AnimationCurve;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
 use crate::util::init::vec_with_capacity;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::animation_curve::AnimationCurve;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 

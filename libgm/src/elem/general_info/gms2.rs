@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 use dotnet_rng::DotnetRng;
 
+use crate::elem::general_info::GeneralInfo;
 use crate::prelude::*;
 use crate::wad::Blob;
-use crate::wad::elem::general_info::GeneralInfo;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 

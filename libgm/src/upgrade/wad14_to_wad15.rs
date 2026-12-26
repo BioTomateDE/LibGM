@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+use crate::elem::variable::Variable;
 use crate::gml::Code;
 use crate::gml::Instruction;
 use crate::gml::ModernCodeData;
@@ -9,7 +10,6 @@ use crate::gml::instruction::VariableType;
 use crate::log;
 use crate::prelude::*;
 use crate::wad::GMVersion;
-use crate::wad::elem::variable::Variable;
 
 /// Upgrades the data file from WAD 14 to WAD 15.
 ///

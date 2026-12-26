@@ -7,13 +7,13 @@ mod old;
 pub use constant::Constant;
 pub use flags::OptionFlags;
 
+use crate::elem::GMElement;
+use crate::elem::texture_page_item::TexturePageItem;
 use crate::prelude::*;
+use crate::wad::GMRef;
 use crate::wad::GMVersion;
 use crate::wad::chunk::ChunkName;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::texture_page_item::TexturePageItem;
 use crate::wad::load::reader::DataReader;
-use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 
 /// Most (if not all) of these options are probably unused and remnant from GM8.

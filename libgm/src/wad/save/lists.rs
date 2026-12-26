@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
+use crate::elem::GMComplexElement;
+use crate::elem::GMElement;
 use crate::prelude::*;
 use crate::util::fmt::typename;
-use crate::wad::elem::GMComplexElement;
-use crate::wad::elem::GMElement;
 use crate::wad::save::writer::DataWriter;
 
 impl DataWriter<'_> {

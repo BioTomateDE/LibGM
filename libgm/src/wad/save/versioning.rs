@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
+use crate::elem::GMElement;
 use crate::prelude::*;
 use crate::util::fmt::typename;
 use crate::wad::GMVersion;
-use crate::wad::elem::GMElement;
 use crate::wad::save::writer::DataWriter;
 
 // The element fields store `Option<T>`, so passing `Option<&T>` instead

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
+use crate::elem::options::Constant;
+use crate::elem::options::OptionFlags;
+use crate::elem::options::Options;
+use crate::elem::texture_page_item::TexturePageItem;
 use crate::prelude::*;
-use crate::wad::elem::options::Constant;
-use crate::wad::elem::options::OptionFlags;
-use crate::wad::elem::options::Options;
-use crate::wad::elem::texture_page_item::TexturePageItem;
+use crate::wad::GMRef;
 use crate::wad::load::reader::DataReader;
-use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 
 pub fn deserialize(reader: &mut DataReader) -> Result<Options> {

@@ -10,10 +10,10 @@ pub use self::background::Background;
 pub use self::effect::Effect;
 pub use self::instances::Instances;
 pub use self::tiles::Tiles;
+use crate::elem::GMElement;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
 use crate::wad::GMVersion;
-use crate::wad::elem::GMElement;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 

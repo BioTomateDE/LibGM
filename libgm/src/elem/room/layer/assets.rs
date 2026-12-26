@@ -8,10 +8,10 @@ pub use self::particle_system::ParticleSystemInstance;
 pub use self::sequence::SequenceInstance;
 pub use self::sprite::SpriteInstance;
 pub use self::text_item::TextItemInstance;
+use crate::elem::GMElement;
+use crate::elem::room::tile::RoomTile;
 use crate::prelude::*;
 use crate::wad::GMVersion;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::room::tile::RoomTile;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 

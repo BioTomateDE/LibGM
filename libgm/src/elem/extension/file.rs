@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
+use crate::elem::GMElement;
+use crate::elem::extension::Kind;
+use crate::elem::extension::function::Function;
 use crate::prelude::*;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::extension::Kind;
-use crate::wad::elem::extension::function::Function;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 

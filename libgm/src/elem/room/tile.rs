@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
+use crate::elem::GMElement;
+use crate::elem::room::InstanceID;
+use crate::elem::sprite::Sprite;
+use crate::elem::tileset::Tileset;
 use crate::prelude::*;
+use crate::wad::GMRef;
 use crate::wad::GMVersion;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::room::InstanceID;
-use crate::wad::elem::sprite::Sprite;
-use crate::wad::elem::tileset::Tileset;
 use crate::wad::load::reader::DataReader;
-use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq)]

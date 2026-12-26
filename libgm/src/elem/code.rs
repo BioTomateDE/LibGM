@@ -3,6 +3,10 @@
 // TODO: clean up this file
 use std::collections::HashMap;
 
+use crate::elem::GMElement;
+use crate::elem::function::Function;
+use crate::elem::string::Strings;
+use crate::elem::variable::Variable;
 use crate::gml::Code;
 use crate::gml::ModernCodeData;
 use crate::gml::instruction::AssetReference;
@@ -19,14 +23,10 @@ use crate::gml::opcode;
 use crate::prelude::*;
 use crate::util::fmt::hexdump;
 use crate::util::init::vec_with_capacity;
+use crate::wad::GMRef;
 use crate::wad::GMVersion;
 use crate::wad::chunk::gm_list_chunk;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::function::Function;
-use crate::wad::elem::string::Strings;
-use crate::wad::elem::variable::Variable;
 use crate::wad::load::reader::DataReader;
-use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, Default, PartialEq)]

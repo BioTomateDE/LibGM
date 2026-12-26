@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
+use crate::elem::string::Strings;
+use crate::elem::validate_identifier;
 use crate::gml::Code;
 use crate::prelude::*;
-use crate::wad::elem::string::Strings;
-use crate::wad::elem::validate_identifier;
 
 impl GMNamedElement for Code {
     fn name_ref(&self) -> GMRef<String> {
@@ -86,14 +86,14 @@ fn validate_room_event_kind(event_kind: &str) -> Result<()> {
 }
 
 fn validate_event(event_type: &str, subtype: i32) -> Result<()> {
-    use crate::wad::elem::game_object::event::EventSubtype;
-    use crate::wad::elem::game_object::event::subtype::Alarm;
-    use crate::wad::elem::game_object::event::subtype::Draw;
-    use crate::wad::elem::game_object::event::subtype::Gesture;
-    use crate::wad::elem::game_object::event::subtype::Key;
-    use crate::wad::elem::game_object::event::subtype::Mouse;
-    use crate::wad::elem::game_object::event::subtype::Other;
-    use crate::wad::elem::game_object::event::subtype::Step;
+    use crate::elem::game_object::event::EventSubtype;
+    use crate::elem::game_object::event::subtype::Alarm;
+    use crate::elem::game_object::event::subtype::Draw;
+    use crate::elem::game_object::event::subtype::Gesture;
+    use crate::elem::game_object::event::subtype::Key;
+    use crate::elem::game_object::event::subtype::Mouse;
+    use crate::elem::game_object::event::subtype::Other;
+    use crate::elem::game_object::event::subtype::Step;
 
     let error: Option<Error> = match event_type {
         "Create" => assert_zero(subtype),

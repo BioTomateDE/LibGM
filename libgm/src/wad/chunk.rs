@@ -2,11 +2,11 @@
 use std::fmt::Display;
 use std::fmt::Formatter;
 
+use crate::elem::GMElement;
+use crate::elem::string::Strings;
 use crate::prelude::*;
 use crate::util::fmt::hexdump;
 use crate::wad::GMVersion;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::string::Strings;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ChunkName {
@@ -581,7 +581,7 @@ macro_rules! gm_asset_list_chunk {
             }
         }
 
-        impl crate::wad::elem::GMNamedElement for $elem_type {
+        impl crate::elem::GMNamedElement for $elem_type {
             fn name_ref(&self) -> crate::wad::GMRef<String> {
                 self.name
             }

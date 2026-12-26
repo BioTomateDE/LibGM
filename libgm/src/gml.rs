@@ -11,9 +11,9 @@ pub mod opcode;
 
 use std::ops::Range;
 
+use crate::elem::function::CodeLocal;
 pub use crate::gml::instruction::Instruction;
 use crate::prelude::*;
-use crate::wad::elem::function::CodeLocal;
 
 /// A code entry in a GameMaker data file.
 #[derive(Debug, Clone, PartialEq)]

@@ -7,13 +7,13 @@ mod demo_lts_ch2;
 mod demo_prelts;
 mod undertale;
 
+use crate::elem::game_object::GameObject;
+use crate::elem::variable::Variable;
 use crate::gml::Code;
 use crate::gml::instruction::InstanceType;
 use crate::gml::instruction::Instruction;
 use crate::prelude::*;
 use crate::wad::GMVersion;
-use crate::wad::elem::game_object::GameObject;
-use crate::wad::elem::variable::Variable;
 
 impl GMData {
     /// Tries to enable or disable debug mode, based on the argument.

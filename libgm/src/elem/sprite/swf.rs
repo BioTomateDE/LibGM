@@ -12,10 +12,10 @@ pub use collision_mask::CollisionMask;
 pub use frame::Frame;
 pub use item::Item;
 
+use crate::elem::GMElement;
 use crate::prelude::*;
 use crate::util::init::vec_with_capacity;
 use crate::wad::Blob;
-use crate::wad::elem::GMElement;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 

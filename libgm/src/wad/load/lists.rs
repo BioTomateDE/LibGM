@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
+use crate::elem::GMComplexElement;
+use crate::elem::GMElement;
 use crate::prelude::*;
 use crate::util::fmt::typename;
 use crate::util::init::vec_with_capacity;
-use crate::wad::elem::GMComplexElement;
-use crate::wad::elem::GMElement;
 use crate::wad::load::reader::DataReader;
 
 impl DataReader<'_, '_> {

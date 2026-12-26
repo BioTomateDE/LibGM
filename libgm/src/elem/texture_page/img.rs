@@ -9,10 +9,10 @@ use std::fmt;
 pub use bz2::BZip2QoiHeader;
 use image::DynamicImage;
 
+use crate::elem::texture_page::BZ2_QOI_HEADER;
 use crate::prelude::*;
 use crate::wad::Blob;
 use crate::wad::GMVersion;
-use crate::wad::elem::texture_page::BZ2_QOI_HEADER;
 use crate::wad::save::writer::DataWriter;
 
 /// An image format indicating how the underlying data of a [`GMImage`] is
@@ -176,8 +176,8 @@ impl GMImage {
     ///
     /// ```no_run
     /// # fn main() -> libgm::Result<()> {
-    /// # use libgm::wad::elem::texture_page::Format;
-    /// # let mut texture_page = libgm::wad::elem::texture_page::TexturePage::default();
+    /// # use libgm::elem::texture_page::Format;
+    /// # let mut texture_page = libgm::elem::texture_page::TexturePage::default();
     /// let mut gm_image = texture_page.image.as_mut().ok_or("No image data in texture page")?;
     /// gm_image.change_format(Format::Dyn)?; // <--- forces deserialization
     /// gm_image.change_format(Format::Bz2Qoi)?; // (or whichever format you want)

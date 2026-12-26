@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
+use crate::elem::GMElement;
+use crate::elem::game_object;
 use crate::prelude::*;
 use crate::util::init::vec_with_capacity;
 use crate::wad::chunk::gm_asset_list_chunk;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::game_object;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 

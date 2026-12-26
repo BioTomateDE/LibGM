@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 use super::flex;
+use crate::elem::GMElement;
+use crate::elem::room::RoomGameObject;
 use crate::prelude::*;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::room::RoomGameObject;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 

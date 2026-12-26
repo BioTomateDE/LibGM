@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
+use crate::elem::variable::Variable;
 use crate::gml::instruction::InstanceType;
 use crate::gml::instruction::ReferenceType;
 use crate::prelude::GMRef;
-use crate::wad::elem::variable::Variable;
 
 /// A variable reference in an instruction.
 ///

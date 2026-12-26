@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
+use crate::elem::GMElement;
+use crate::elem::game_object::GameObject;
 use crate::prelude::*;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::game_object::GameObject;
+use crate::wad::GMRef;
 use crate::wad::load::reader::DataReader;
-use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Instance {

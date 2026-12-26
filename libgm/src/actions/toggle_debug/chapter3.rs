@@ -4,13 +4,13 @@
 //! 2025-06-05 to now [2026-01-04]
 
 use crate::actions::toggle_debug::create_event;
+use crate::elem::variable::Variable;
 use crate::gml::Code;
 use crate::gml::assembly::assemble_instructions;
 use crate::gml::instruction::InstanceType;
 use crate::gml::instruction::Instruction;
 use crate::log;
 use crate::prelude::*;
-use crate::wad::elem::variable::Variable;
 
 // === Instruction Layout - Before ===
 // pushim 0

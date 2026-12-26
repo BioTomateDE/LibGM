@@ -7,9 +7,9 @@ use std::hash::Hasher;
 use std::hint::cold_path;
 use std::marker::PhantomData;
 
+use crate::elem::string::Strings;
 use crate::prelude::*;
 use crate::util::fmt::typename;
-use crate::wad::elem::string::Strings;
 
 /// An optional reference to another GameMaker element.
 ///

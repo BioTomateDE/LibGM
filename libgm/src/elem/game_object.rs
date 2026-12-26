@@ -3,16 +3,16 @@ pub mod event;
 
 pub use self::event::Event;
 pub use self::event::EventGroups;
+use crate::elem::GMComplexElement;
+use crate::elem::GMElement;
+use crate::elem::sprite::Sprite;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
 use crate::util::init::vec_with_capacity;
+use crate::wad::GMRef;
 use crate::wad::GMVersion;
 use crate::wad::chunk::gm_asset_list_chunk;
-use crate::wad::elem::GMComplexElement;
-use crate::wad::elem::GMElement;
-use crate::wad::elem::sprite::Sprite;
 use crate::wad::load::reader::DataReader;
-use crate::wad::reference::GMRef;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, Default, PartialEq)]

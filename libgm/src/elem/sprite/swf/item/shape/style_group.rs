@@ -2,9 +2,9 @@
 pub mod fill;
 pub mod line;
 
+use crate::elem::GMElement;
 use crate::prelude::*;
 use crate::util::init::vec_with_capacity;
-use crate::wad::elem::GMElement;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 

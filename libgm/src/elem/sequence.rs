@@ -8,12 +8,12 @@ use track::keyframe;
 use track::keyframe::BroadcastMessage;
 use track::keyframe::Moment;
 
+use crate::elem::GMElement;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
 use crate::util::init::hashmap_with_capacity;
 use crate::wad::GMVersion;
 use crate::wad::chunk::gm_asset_list_chunk;
-use crate::wad::elem::GMElement;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
