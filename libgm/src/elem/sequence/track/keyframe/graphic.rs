@@ -7,11 +7,11 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Graphic {
+pub struct KGraphic {
     pub sprite: GMRef<Sprite>,
 }
 
-impl GMElement for Graphic {
+impl GMElement for KGraphic {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let sprite: GMRef<Sprite> = reader.read_resource_by_id()?;
         Ok(Self { sprite })

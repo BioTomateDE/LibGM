@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 mod style_group;
-pub use style_group::StyleGroup;
 
+pub use self::style_group::StyleGroup;
 use crate::elem::GMElement;
 use crate::prelude::*;
 use crate::wad::load::reader::DataReader;
@@ -15,6 +15,7 @@ pub struct ShapeData<T> {
     pub max_y: f32,
     pub style_groups: Vec<StyleGroup<T>>,
 }
+
 impl<T: GMElement> GMElement for ShapeData<T> {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let min_x = reader.read_f32()?;

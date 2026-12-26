@@ -2,8 +2,8 @@
 mod glyph;
 mod kerning;
 
-pub use glyph::Glyph;
-pub use kerning::Kerning;
+pub use self::glyph::Glyph;
+pub use self::kerning::Kerning;
 
 use crate::elem::GMElement;
 use crate::elem::texture_page_item::TexturePageItem;

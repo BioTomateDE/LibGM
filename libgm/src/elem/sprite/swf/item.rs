@@ -9,21 +9,21 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Item {
+pub struct SwfItem {
     pub id: i32,
-    pub item_data: ItemData,
+    pub item_data: SwfItemData,
 }
 
-impl GMElement for Item {
+impl GMElement for SwfItem {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let item_type = reader.read_i32()?;
         let id = reader.read_i32()?;
-        let item_data: ItemData = match item_type {
-            1 => ItemData::ItemShape(shape::ShapeData::deserialize(reader)?),
-            2 => ItemData::ItemBitmap(bitmap::BitmapData::deserialize(reader)?),
-            3 => ItemData::ItemFont,
-            4 => ItemData::ItemTextField,
-            5 => ItemData::ItemSprite,
+        let item_data: SwfItemData = match item_type {
+            1 => SwfItemData::ItemShape(shape::ShapeData::deserialize(reader)?),
+            2 => SwfItemData::ItemBitmap(bitmap::BitmapData::deserialize(reader)?),
+            3 => SwfItemData::ItemFont,
+            4 => SwfItemData::ItemTextField,
+            5 => SwfItemData::ItemSprite,
             _ => bail!(
                 "Invalid YYSWF Item Type {0} (0x{0:08X}) at position {1} while deserializing Sprite YYSWF Item",
                 item_type,
@@ -35,24 +35,24 @@ impl GMElement for Item {
 
     fn serialize(&self, writer: &mut DataWriter) -> Result<()> {
         writer.write_i32(match &self.item_data {
-            ItemData::ItemShape(_) => 1,
-            ItemData::ItemBitmap(_) => 2,
-            ItemData::ItemFont => 3,
-            ItemData::ItemTextField => 4,
-            ItemData::ItemSprite => 5,
+            SwfItemData::ItemShape(_) => 1,
+            SwfItemData::ItemBitmap(_) => 2,
+            SwfItemData::ItemFont => 3,
+            SwfItemData::ItemTextField => 4,
+            SwfItemData::ItemSprite => 5,
         });
         writer.write_i32(self.id);
         match &self.item_data {
-            ItemData::ItemShape(shape_data) => writer.write_elem(shape_data)?,
-            ItemData::ItemBitmap(bitmap_data) => writer.write_elem(bitmap_data)?,
-            ItemData::ItemFont | ItemData::ItemTextField | ItemData::ItemSprite => {}
+            SwfItemData::ItemShape(shape_data) => writer.write_elem(shape_data)?,
+            SwfItemData::ItemBitmap(bitmap_data) => writer.write_elem(bitmap_data)?,
+            SwfItemData::ItemFont | SwfItemData::ItemTextField | SwfItemData::ItemSprite => {}
         }
         Ok(())
     }
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub enum ItemData {
+pub enum SwfItemData {
     ItemShape(shape::ShapeData<subshape::SubshapeData>),
     ItemBitmap(bitmap::BitmapData),
     ItemFont,

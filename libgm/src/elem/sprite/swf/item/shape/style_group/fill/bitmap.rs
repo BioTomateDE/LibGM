@@ -8,13 +8,13 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Data {
+pub struct BitmapData {
     pub bitmap_fill_type: FillType,
     pub char_id: i32,
-    transformation_matrix: Matrix33,
+    pub transformation_matrix: Matrix33,
 }
 
-impl GMElement for Data {
+impl GMElement for BitmapData {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let bitmap_fill_type: FillType = reader.read_enum()?;
         let char_id = reader.read_i32()?;

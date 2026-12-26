@@ -8,7 +8,7 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct GMS2Data {
+pub struct GeneralInfoGms2Data {
     /// Anti-piracy checksum.
     pub checksum: Blob<[u64; 4]>,
 
@@ -36,7 +36,7 @@ pub struct GMS2Data {
     pub game_guid: Blob<[u8; 16]>,
 }
 
-impl Default for GMS2Data {
+impl Default for GeneralInfoGms2Data {
     fn default() -> Self {
         Self {
             checksum: Blob([69; 4]),
@@ -49,7 +49,7 @@ impl Default for GMS2Data {
 }
 
 impl GeneralInfo {
-    pub(super) fn read_gms2_data(&self, reader: &mut DataReader) -> Result<GMS2Data> {
+    pub(super) fn read_gms2_data(&self, reader: &mut DataReader) -> Result<GeneralInfoGms2Data> {
         let mut release_build: bool = true;
         let seed: i32 = self.creation_timestamp as i32;
         let mut rng = DotnetRng::new(seed);
@@ -96,7 +96,7 @@ impl GeneralInfo {
         let allow_statistics = reader.read_bool32()?;
         let game_guid: [u8; 16] = *reader.read_bytes_const().ctx("reading Game GUID")?;
 
-        Ok(GMS2Data {
+        Ok(GeneralInfoGms2Data {
             checksum: Blob(checksum),
             fps,
             allow_statistics,
@@ -106,7 +106,7 @@ impl GeneralInfo {
     }
 
     pub(super) fn write_gms2_data(&self, writer: &mut DataWriter) -> Result<()> {
-        let gms2_info: &GMS2Data =
+        let gms2_info: &GeneralInfoGms2Data =
             self.gms2_data.as_ref().ok_or("GMS2 Data not set in General Info")?;
 
         let seed: i32 = self.creation_timestamp as i32;

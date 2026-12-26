@@ -1,10 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-pub mod instance;
-mod properties;
-mod value;
-
-pub use properties::Properties;
-pub use value::FlexValue;
+pub mod properties;
 
 use crate::elem::GMElement;
 use crate::gm_enum::gm_enum;
@@ -34,7 +29,7 @@ pub struct FlexPanel {
     pub margin_bottom: FlexValue,
     pub flex_grow: f32,
     pub flex_shrink: f32,
-    pub flex_properties: Properties,
+    pub flex_properties: properties::FlexProperties,
 }
 
 impl GMElement for FlexPanel {
@@ -59,7 +54,7 @@ impl GMElement for FlexPanel {
         let margin_bottom = FlexValue::deserialize(reader)?;
         let flex_grow = reader.read_f32()?;
         let flex_shrink = reader.read_f32()?;
-        let flex_properties = Properties::deserialize(reader)?;
+        let flex_properties = properties::FlexProperties::deserialize(reader)?;
         Ok(Self {
             name,
             width,
@@ -115,4 +110,74 @@ gm_enum!(PositionKind {
     Static = 0,
     Relative = 1,
     Absolute = 2,
+});
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FlexInstProperties {
+    visible: bool,
+    anchor: i32,
+    stretch_width: bool,
+    stretch_height: bool,
+    tile_h: bool,
+    tile_v: bool,
+    keep_aspect_ratio: bool,
+}
+
+impl GMElement for FlexInstProperties {
+    fn deserialize(reader: &mut DataReader) -> Result<Self> {
+        let visible = reader.read_bool32()?;
+        let anchor = reader.read_i32()?;
+        let stretch_width = reader.read_bool32()?;
+        let stretch_height = reader.read_bool32()?;
+        let tile_h = reader.read_bool32()?;
+        let tile_v = reader.read_bool32()?;
+        let keep_aspect_ratio = reader.read_bool32()?;
+        Ok(Self {
+            visible,
+            anchor,
+            stretch_width,
+            stretch_height,
+            tile_h,
+            tile_v,
+            keep_aspect_ratio,
+        })
+    }
+
+    fn serialize(&self, writer: &mut DataWriter) -> Result<()> {
+        writer.write_bool32(self.visible);
+        writer.write_i32(self.anchor);
+        writer.write_bool32(self.stretch_width);
+        writer.write_bool32(self.stretch_height);
+        writer.write_bool32(self.tile_h);
+        writer.write_bool32(self.tile_v);
+        writer.write_bool32(self.keep_aspect_ratio);
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct FlexValue {
+    pub value: f32,
+    pub unit: FlexValueUnit,
+}
+
+impl GMElement for FlexValue {
+    fn deserialize(reader: &mut DataReader) -> Result<Self> {
+        let value = reader.read_f32()?;
+        let unit: FlexValueUnit = reader.read_enum()?;
+        Ok(Self { value, unit })
+    }
+
+    fn serialize(&self, writer: &mut DataWriter) -> Result<()> {
+        writer.write_f32(self.value);
+        writer.write_enum(self.unit);
+        Ok(())
+    }
+}
+
+gm_enum!(FlexValueUnit {
+    Undefined = 0,
+    Point = 1,
+    Percent = 2,
+    Auto = 3,
 });

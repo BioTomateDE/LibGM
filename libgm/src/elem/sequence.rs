@@ -3,9 +3,9 @@ pub mod track;
 
 use std::collections::HashMap;
 
-pub use track::Track;
+use track::Track;
 use track::keyframe;
-use track::keyframe::BroadcastMessage;
+use track::keyframe::KBroadcastMessage;
 use track::keyframe::Moment;
 
 use crate::elem::GMElement;
@@ -57,7 +57,7 @@ pub struct Sequence {
     pub volume: f32,
     pub width: Option<f32>,
     pub height: Option<f32>,
-    pub broadcast_messages: Vec<keyframe::KData<BroadcastMessage>>,
+    pub broadcast_messages: Vec<keyframe::KData<KBroadcastMessage>>,
     pub tracks: Vec<Track>,
     pub function_ids: HashMap<i32, GMRef<String>>,
     pub moments: Vec<keyframe::KData<Moment>>,
@@ -81,7 +81,7 @@ impl GMElement for Sequence {
             height = Some(reader.read_f32()?);
         }
 
-        let broadcast_messages: Vec<keyframe::KData<BroadcastMessage>> =
+        let broadcast_messages: Vec<keyframe::KData<KBroadcastMessage>> =
             reader.read_simple_list()?;
         let tracks: Vec<Track> = reader.read_simple_list()?;
 

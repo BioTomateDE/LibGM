@@ -153,7 +153,7 @@ impl<'a> DataWriter<'a> {
     /// `pointer_list_pos + (4 * element_index)` which is suitable for
     /// overwriting pointer in a pointer list.
     ///
-    /// For overwriting other numbers, see [`Self::overwrite_u32`].
+    /// For overwriting other numbers, see [`Self::patch_u32`].
     /// For writing regular pointer lists normally, see
     /// [`Self::write_pointer_list`].
     #[inline]

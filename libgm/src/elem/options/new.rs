@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-use crate::elem::options::Constant;
+use crate::elem::options::OptionConstant;
 use crate::elem::options::OptionFlags;
 use crate::elem::options::Options;
 use crate::elem::texture_page_item::TexturePageItem;
@@ -27,7 +27,7 @@ pub fn deserialize(reader: &mut DataReader) -> Result<Options> {
     let front_image: GMRef<TexturePageItem> = reader.read_gm_texture()?;
     let load_image: GMRef<TexturePageItem> = reader.read_gm_texture()?;
     let load_alpha = reader.read_u32()?;
-    let constants: Vec<Constant> = reader.read_simple_list()?;
+    let constants: Vec<OptionConstant> = reader.read_simple_list()?;
 
     Ok(Options {
         flags,

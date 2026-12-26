@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use super::value::FlexValue;
 use crate::elem::GMElement;
+use crate::elem::ui_node::flex::FlexValue;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Properties {
+pub struct FlexProperties {
     align_items: AlignmentKind,
     flex_direction: FlexDirectionKind,
     flex_wrap: WrapKind,
@@ -23,7 +23,7 @@ pub struct Properties {
     layout_direction: LayoutDirectionKind,
 }
 
-impl GMElement for Properties {
+impl GMElement for FlexProperties {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let align_items = reader.read_enum()?;
         let flex_direction = reader.read_enum()?;
@@ -70,18 +70,6 @@ impl GMElement for Properties {
     }
 }
 
-gm_enum!(AlignmentKind {
-    Auto = 0,
-    FlexStart = 1,
-    Center = 2,
-    FlexEnd = 3,
-    Stretch = 4,
-    Baseline = 5,
-    SpaceBetween = 6,
-    SpaceAround = 7,
-    SpaceEvenly = 8,
-});
-
 gm_enum!(FlexDirectionKind {
     Column = 0,
     ColumnReverse = 1,
@@ -108,4 +96,16 @@ gm_enum!(LayoutDirectionKind {
     Inherit = 0,
     LeftToRight = 1,
     RightToLeft = 2,
+});
+
+gm_enum!(AlignmentKind {
+    Auto = 0,
+    FlexStart = 1,
+    Center = 2,
+    FlexEnd = 3,
+    Stretch = 4,
+    Baseline = 5,
+    SpaceBetween = 6,
+    SpaceAround = 7,
+    SpaceEvenly = 8,
 });

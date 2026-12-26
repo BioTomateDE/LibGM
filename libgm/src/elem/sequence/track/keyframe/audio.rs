@@ -7,12 +7,12 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Audio {
+pub struct KAudio {
     pub sound: GMRef<Sound>,
     pub mode: i32,
 }
 
-impl GMElement for Audio {
+impl GMElement for KAudio {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let sound: GMRef<Sound> = reader.read_resource_by_id()?;
         let mode = reader.read_i32()?;

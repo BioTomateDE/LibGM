@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 pub mod event;
 
-pub use self::event::Event;
-pub use self::event::EventGroups;
+use self::event::EventGroups;
 use crate::elem::GMComplexElement;
 use crate::elem::GMElement;
 use crate::elem::sprite::Sprite;

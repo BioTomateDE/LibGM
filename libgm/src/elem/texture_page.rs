@@ -3,9 +3,8 @@ mod img;
 
 use std::cmp::max;
 
-pub use img::Format;
-pub use img::GMImage;
-
+pub use self::img::GMImage;
+pub use self::img::ImageFormat;
 use crate::elem::GMElement;
 use crate::elem::texture_page::img::BZip2QoiHeader;
 use crate::prelude::*;

@@ -3,12 +3,13 @@ use crate::elem::GMElement;
 use crate::prelude::*;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Bool {
+pub struct KBool {
     pub boolean: bool,
 }
 
-impl GMElement for Bool {
+impl GMElement for KBool {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let boolean = reader.read_bool32()?;
         Ok(Self { boolean })

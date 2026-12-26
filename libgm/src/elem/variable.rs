@@ -21,14 +21,14 @@ pub struct Variables {
     pub elems: Vec<Variable>,
 
     /// Set in WAD 15 and above.
-    pub modern_header: Option<ModernHeader>,
+    pub modern_header: Option<VaroChunkHeaderWad15>,
 }
 
 gm_list_chunk!(VARI, Variables, Variable);
 
 impl GMElement for Variables {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
-        let modern_header: Option<ModernHeader> =
+        let modern_header: Option<VaroChunkHeaderWad15> =
             reader.deserialize_if_version(GMVersion::Wad15)?;
         let variable_size = match modern_header {
             Some(_) => 20,
@@ -58,7 +58,7 @@ impl GMElement for Variables {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Variable {
     pub name: GMRef<String>,
-    pub modern_data: Option<ModernVarData>,
+    pub modern_data: Option<VariableDataWad15>,
 }
 
 impl GMComplexElement for Variable {
@@ -68,7 +68,8 @@ impl GMComplexElement for Variable {
     fn deserialize_complex(reader: &mut DataReader, self_ref: GMRef<Self>) -> Result<Self> {
         let name: GMRef<String> = reader.read_gm_string()?;
 
-        let modern_data: Option<ModernVarData> = reader.deserialize_if_version(GMVersion::Wad15)?;
+        let modern_data: Option<VariableDataWad15> =
+            reader.deserialize_if_version(GMVersion::Wad15)?;
 
         let occurrence_count = reader.read_count("Variable occurrence")?;
         let first_occurrence_pos = reader.read_u32()?;
@@ -111,12 +112,12 @@ impl GMNamedElement for Variable {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ModernVarData {
+pub struct VariableDataWad15 {
     pub variable_type: VariableType,
     pub variable_id: i32,
 }
 
-impl GMElement for ModernVarData {
+impl GMElement for VariableDataWad15 {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let variable_type: i32 = reader.read_i32()?;
         let variable_type = match VariableType::decode(variable_type) {
@@ -139,13 +140,13 @@ impl GMElement for ModernVarData {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ModernHeader {
+pub struct VaroChunkHeaderWad15 {
     pub var_count1: u32,
     pub var_count2: u32,
     pub max_local_var_count: u32,
 }
 
-impl GMElement for ModernHeader {
+impl GMElement for VaroChunkHeaderWad15 {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         // Nobody knows what the fuck these values mean
         let var_count1 = reader.read_u32()?;
@@ -285,7 +286,7 @@ impl Variables {
         }
 
         // Now actually create the variable
-        let modern_data = id.map(|variable_id| ModernVarData { variable_type, variable_id });
+        let modern_data = id.map(|variable_id| VariableDataWad15 { variable_type, variable_id });
         let variable = Variable { name, modern_data };
         self.push(variable)
     }

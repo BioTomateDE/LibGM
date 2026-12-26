@@ -4,8 +4,8 @@ mod flags;
 mod new;
 mod old;
 
-pub use constant::Constant;
-pub use flags::OptionFlags;
+pub use self::constant::OptionConstant;
+pub use self::flags::OptionFlags;
 
 use crate::elem::GMElement;
 use crate::elem::texture_page_item::TexturePageItem;
@@ -34,7 +34,7 @@ pub struct Options {
     pub front_image: GMRef<TexturePageItem>,
     pub load_image: GMRef<TexturePageItem>,
     pub load_alpha: u32,
-    pub constants: Vec<Constant>,
+    pub constants: Vec<OptionConstant>,
 }
 
 impl GMChunk for Options {

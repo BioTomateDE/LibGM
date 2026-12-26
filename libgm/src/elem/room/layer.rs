@@ -56,7 +56,8 @@ impl GMElement for RoomLayer {
                 if reader.version >= GMVersion::GM2022_1 {
                     let effect_data = effect_data_2022_1.as_ref().unwrap();
                     let effect_type = effect_data.effect_type;
-                    let properties: Vec<effect::Property> = effect_data.effect_properties.clone();
+                    let properties: Vec<effect::EffectProperty> =
+                        effect_data.effect_properties.clone();
                     LayerData::Effect(Effect { effect_type, properties })
                 } else {
                     LayerData::Effect(Effect::deserialize(reader)?)
@@ -110,7 +111,7 @@ impl GMElement for RoomLayer {
 pub struct LayerData2022_1 {
     pub effect_enabled: bool,
     pub effect_type: GMRef<String>,
-    pub effect_properties: Vec<effect::Property>,
+    pub effect_properties: Vec<effect::EffectProperty>,
 }
 
 impl Default for LayerData2022_1 {
@@ -123,7 +124,7 @@ impl GMElement for LayerData2022_1 {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let effect_enabled = reader.read_bool32()?;
         let effect_type: GMRef<String> = reader.read_gm_string()?;
-        let effect_properties: Vec<effect::Property> = reader.read_simple_list()?;
+        let effect_properties: Vec<effect::EffectProperty> = reader.read_simple_list()?;
         Ok(Self { effect_enabled, effect_type, effect_properties })
     }
 

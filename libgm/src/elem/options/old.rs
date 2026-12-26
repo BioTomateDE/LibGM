@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-use crate::elem::options::Constant;
+use crate::elem::options::OptionConstant;
 use crate::elem::options::OptionFlags;
 use crate::elem::options::Options;
 use crate::elem::texture_page_item::TexturePageItem;
@@ -59,7 +59,7 @@ pub fn deserialize(reader: &mut DataReader) -> Result<Options> {
     let flag_variable_errors = reader.read_bool32()?;
     let flag_creation_event_order = reader.read_bool32()?;
 
-    let constants: Vec<Constant> = reader.read_simple_list()?;
+    let constants: Vec<OptionConstant> = reader.read_simple_list()?;
 
     let flags: OptionFlags = OptionFlags::empty()
         | f(flag_fullscreen, OptionFlags::FULLSCREEN)

@@ -8,12 +8,12 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct KeyframesData {
+pub struct ColorKData {
     pub interpolation: InterpolationMode,
     pub keyframes: Vec<Keyframe<Color>>,
 }
 
-impl GMElement for KeyframesData {
+impl GMElement for ColorKData {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         reader.align(4)?;
         let interpolation = reader.read_enum()?;

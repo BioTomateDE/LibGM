@@ -3,6 +3,7 @@ use crate::elem::GMElement;
 use crate::prelude::*;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Instances {
     pub instances: Vec<u32>,

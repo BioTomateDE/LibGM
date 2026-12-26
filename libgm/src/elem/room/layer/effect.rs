@@ -9,14 +9,14 @@ use crate::wad::save::writer::DataWriter;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Effect {
     pub effect_type: GMRef<String>,
-    pub properties: Vec<Property>,
+    pub properties: Vec<EffectProperty>,
 }
 
 impl GMElement for Effect {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         // {~~} dont serialize_old if >= 2022.1??
         let effect_type: GMRef<String> = reader.read_gm_string()?;
-        let properties: Vec<Property> = reader.read_simple_list()?;
+        let properties: Vec<EffectProperty> = reader.read_simple_list()?;
         Ok(Self { effect_type, properties })
     }
 
@@ -28,13 +28,13 @@ impl GMElement for Effect {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Property {
+pub struct EffectProperty {
     pub kind: PropertyKind,
     pub name: GMRef<String>,
     pub value: GMRef<String>,
 }
 
-impl GMElement for Property {
+impl GMElement for EffectProperty {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let kind: PropertyKind = reader.read_enum()?;
         let name: GMRef<String> = reader.read_gm_string()?;

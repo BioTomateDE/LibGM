@@ -54,6 +54,7 @@ impl GMElement for Tiles {
         Ok(())
     }
 }
+
 impl Tiles {
     fn read_compressed_tile_data(reader: &mut DataReader, tile_data: &mut Vec<u32>) -> Result<()> {
         let total_size: usize = tile_data.capacity();

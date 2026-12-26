@@ -11,7 +11,7 @@ use crate::wad::save::writer::DataWriter;
 #[derive(Debug, Clone, PartialEq)]
 pub struct StyleGroup<T> {
     pub fill_styles: Vec<fill::Data>,
-    pub line_styles: Vec<line::Data>,
+    pub line_styles: Vec<line::LineData>,
     pub subshapes: Vec<T>,
 }
 
@@ -26,9 +26,9 @@ impl<T: GMElement> GMElement for StyleGroup<T> {
             fill_styles.push(fill::Data::deserialize(reader)?);
         }
 
-        let mut line_styles: Vec<line::Data> = vec_with_capacity(line_style_count)?;
+        let mut line_styles: Vec<line::LineData> = vec_with_capacity(line_style_count)?;
         for _ in 0..line_style_count {
-            line_styles.push(line::Data::deserialize(reader)?);
+            line_styles.push(line::LineData::deserialize(reader)?);
         }
 
         let mut subshapes: Vec<T> = vec_with_capacity(subshape_count)?;

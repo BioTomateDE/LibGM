@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-pub mod texture_entry;
+pub mod texture;
 
-pub use texture_entry::SpineTexture;
-
+use self::texture::SpineTexture;
 use crate::prelude::*;
 use crate::wad::load::reader::DataReader;
 

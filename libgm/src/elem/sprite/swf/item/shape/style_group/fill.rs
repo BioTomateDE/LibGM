@@ -10,18 +10,18 @@ use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Data {
-    Solid(solid::Data),
-    Gradient(gradient::Data),
-    Bitmap(bitmap::Data),
+    Solid(solid::SolidData),
+    Gradient(gradient::GradientData),
+    Bitmap(bitmap::BitmapData),
 }
 
 impl GMElement for Data {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let fill_type = reader.read_i32()?;
         let fill_data = match fill_type {
-            1 => Self::Solid(solid::Data::deserialize(reader)?),
-            2 => Self::Gradient(gradient::Data::deserialize(reader)?),
-            3 => Self::Bitmap(bitmap::Data::deserialize(reader)?),
+            1 => Self::Solid(solid::SolidData::deserialize(reader)?),
+            2 => Self::Gradient(gradient::GradientData::deserialize(reader)?),
+            3 => Self::Bitmap(bitmap::BitmapData::deserialize(reader)?),
             _ => bail!(
                 "Invalid YYSWF Fill Type 0x{:08X} at position {} while deserializing Sprite YYSWF Fill Data",
                 fill_type,

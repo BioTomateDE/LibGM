@@ -5,14 +5,14 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Data {
+pub struct LineData {
     pub red: u8,
     pub green: u8,
     pub blue: u8,
     pub alpha: u8,
 }
 
-impl GMElement for Data {
+impl GMElement for LineData {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let red = reader.read_u8()?;
         let green = reader.read_u8()?;

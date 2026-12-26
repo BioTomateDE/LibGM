@@ -7,13 +7,13 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Layer {
+pub struct UILayer {
     pub name: GMRef<String>,
     pub draw_space: DrawSpaceKind,
     pub visible: bool,
 }
 
-impl GMElement for Layer {
+impl GMElement for UILayer {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let name: GMRef<String> = reader.read_gm_string()?;
         let draw_space: DrawSpaceKind = reader.read_enum()?;
@@ -30,6 +30,6 @@ impl GMElement for Layer {
 }
 
 gm_enum!(DrawSpaceKind {
-    GUI = 1,
+    Gui = 1,
     View = 2,
 });

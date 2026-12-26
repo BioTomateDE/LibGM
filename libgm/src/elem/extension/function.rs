@@ -1,30 +1,30 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 use crate::elem::GMElement;
-use crate::elem::extension::Kind;
+use crate::elem::extension::ExtFileKind;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Function {
+pub struct ExtFunction {
     pub name: GMRef<String>,
     pub id: u32,
-    pub kind: Kind,
-    pub return_type: ReturnType,
+    pub kind: ExtFileKind,
+    pub return_type: ExtFuncReturnType,
     pub ext_name: GMRef<String>,
-    pub arguments: Vec<Argument>,
+    pub arguments: Vec<ExtFuncArgument>,
 }
 
-impl GMElement for Function {
+impl GMElement for ExtFunction {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let name: GMRef<String> = reader.read_gm_string()?;
         let id = reader.read_u32()?;
-        let kind: Kind = reader.read_enum()?; // Assumption; UTMT uses u32
-        let return_type: ReturnType = reader.read_enum()?;
+        let kind: ExtFileKind = reader.read_enum()?; // Assumption; UTMT uses u32
+        let return_type: ExtFuncReturnType = reader.read_enum()?;
         let ext_name: GMRef<String> = reader.read_gm_string()?;
-        let arguments: Vec<Argument> = reader.read_simple_list()?;
+        let arguments: Vec<ExtFuncArgument> = reader.read_simple_list()?;
         Ok(Self { name, id, kind, return_type, ext_name, arguments })
     }
 
@@ -40,13 +40,13 @@ impl GMElement for Function {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Argument {
-    pub return_type: ReturnType,
+pub struct ExtFuncArgument {
+    pub return_type: ExtFuncReturnType,
 }
 
-impl GMElement for Argument {
+impl GMElement for ExtFuncArgument {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
-        let return_type: ReturnType = reader.read_enum()?;
+        let return_type: ExtFuncReturnType = reader.read_enum()?;
         Ok(Self { return_type })
     }
 
@@ -56,7 +56,7 @@ impl GMElement for Argument {
     }
 }
 
-gm_enum!(ReturnType {
+gm_enum!(ExtFuncReturnType {
     String = 1,
     Double = 2,
 });

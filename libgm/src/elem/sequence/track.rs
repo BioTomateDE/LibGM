@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 pub mod keyframe;
 
-pub use keyframe::Keyframe;
-pub use keyframe::Keyframes;
-
+use self::keyframe::Keyframes;
 use crate::elem::GMElement;
 use crate::elem::animation_curve::AnimationCurve;
 use crate::gm_enum::gm_enum;
@@ -101,10 +99,8 @@ impl GMElement for Track {
             "GMBoolTrack" => Keyframes::Bool(keyframe::KData::deserialize(reader)?),
             "GMStringTrack" => Keyframes::String(keyframe::KData::deserialize(reader)?),
             "GMIntTrack" => bail!("Int Track not yet supported"),
-            "GMColourTrack" => {
-                Keyframes::Color(keyframe::color::KeyframesData::deserialize(reader)?)
-            }
-            "GMRealTrack" => Keyframes::Real(keyframe::color::KeyframesData::deserialize(reader)?),
+            "GMColourTrack" => Keyframes::Color(keyframe::color::ColorKData::deserialize(reader)?),
+            "GMRealTrack" => Keyframes::Real(keyframe::color::ColorKData::deserialize(reader)?),
             "GMTextTrack" => Keyframes::Text(keyframe::KData::deserialize(reader)?),
             "GMParticleTrack" => Keyframes::Particle(keyframe::KData::deserialize(reader)?),
             _ => bail!("Invalid Track Model Name {model_name:?}"),

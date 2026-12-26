@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 pub mod channel;
 
-pub use channel::Channel;
-
 use crate::elem::GMElement;
 use crate::prelude::*;
 use crate::wad::chunk::gm_asset_list_chunk;
@@ -39,7 +37,7 @@ impl GMElement for AnimationCurves {
 #[derive(Debug, Clone, PartialEq)]
 pub struct AnimationCurve {
     pub name: GMRef<String>,
-    pub channels: Vec<Channel>,
+    pub channels: Vec<channel::AnimChannel>,
 }
 
 impl GMElement for AnimationCurve {
@@ -47,7 +45,7 @@ impl GMElement for AnimationCurve {
         let name = reader.read_gm_string()?;
         let graph_type = reader.read_u32()?;
         reader.assert_int(graph_type, 1, "Graph Type")?; // UTMT suggests this, lmk if this is wrong
-        let channels: Vec<Channel> = reader.read_simple_list()?;
+        let channels: Vec<channel::AnimChannel> = reader.read_simple_list()?;
         Ok(Self { name, channels })
     }
 

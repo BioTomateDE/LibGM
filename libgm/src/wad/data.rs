@@ -15,13 +15,13 @@ use crate::elem::font::Fonts;
 use crate::elem::function::Functions;
 use crate::elem::game_end::GameEndScripts;
 use crate::elem::game_object::GameObjects;
-use crate::elem::general_info::Flags;
 use crate::elem::general_info::FunctionClassifications;
-use crate::elem::general_info::GMS2Data;
 use crate::elem::general_info::GeneralInfo;
+use crate::elem::general_info::GeneralInfoFlags;
+use crate::elem::general_info::GeneralInfoGms2Data;
 use crate::elem::global_init::GlobalInitScripts;
 use crate::elem::language::LanguageInfo;
-use crate::elem::options::Constant;
+use crate::elem::options::OptionConstant;
 use crate::elem::options::OptionFlags;
 use crate::elem::options::Options;
 use crate::elem::particle_emitter::ParticleEmitters;
@@ -43,8 +43,8 @@ use crate::elem::tileset::Tilesets;
 use crate::elem::timeline::Timelines;
 use crate::elem::ui_node::UINodes;
 use crate::elem::validate_names;
-use crate::elem::variable::ModernHeader;
 use crate::elem::variable::Variables;
+use crate::elem::variable::VaroChunkHeaderWad15;
 use crate::prelude::*;
 use crate::wad::Blob;
 use crate::wad::GMVersion;
@@ -221,7 +221,7 @@ impl Default for GMData {
             ide_version: IdeVersion::new(2026, 0, 0, 0),
             window_width: 640,
             window_height: 480,
-            flags: Flags::SCALE | Flags::SHOW_CURSOR,
+            flags: GeneralInfoFlags::SCALE | GeneralInfoFlags::SHOW_CURSOR,
             license_crc32: 1337,
             license_md5: Blob(*b"GnuPublicLicense"),
             creation_timestamp: 0,
@@ -230,7 +230,7 @@ impl Default for GMData {
             steam_appid: 0,
             debugger_port: 0,
             room_order: vec![GMRef::new(0)],
-            gms2_data: Some(GMS2Data::default()),
+            gms2_data: Some(GeneralInfoGms2Data::default()),
         };
         let global_init_scripts = GlobalInitScripts::default();
         let language_info = LanguageInfo::default();
@@ -254,12 +254,12 @@ impl Default for GMData {
             load_image: GMRef::none(),
             load_alpha: 0,
             constants: vec![
-                Constant::new("@@SleepMargin", "0", &mut strings),
-                Constant::new("@@DrawColour", "4294967295", &mut strings),
-                Constant::new("@@VersionMajor", "1", &mut strings),
-                Constant::new("@@VersionMinor", "0", &mut strings),
-                Constant::new("@@VersionBuild", "", &mut strings),
-                Constant::new("@@VersionRevision", "0", &mut strings),
+                OptionConstant::new("@@SleepMargin", "0", &mut strings),
+                OptionConstant::new("@@DrawColour", "4294967295", &mut strings),
+                OptionConstant::new("@@VersionMajor", "1", &mut strings),
+                OptionConstant::new("@@VersionMinor", "0", &mut strings),
+                OptionConstant::new("@@VersionBuild", "", &mut strings),
+                OptionConstant::new("@@VersionRevision", "0", &mut strings),
             ],
         };
         let particle_emitters = ParticleEmitters { elems: Vec::new() };
@@ -281,7 +281,7 @@ impl Default for GMData {
         let timelines = Timelines::default();
         let variables = Variables {
             elems: Vec::new(),
-            modern_header: Some(ModernHeader {
+            modern_header: Some(VaroChunkHeaderWad15 {
                 var_count1: 0,
                 var_count2: 0,
                 max_local_var_count: 0,

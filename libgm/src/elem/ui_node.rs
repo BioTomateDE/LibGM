@@ -7,14 +7,13 @@ mod sequence;
 mod sprite;
 mod text_item;
 
-pub use effect::EffectLayer;
-pub use flex::FlexPanel;
-pub use layer::Layer;
-pub use object::GameObject;
-pub use sequence::SequenceInstance;
-pub use sprite::SpriteInstance;
-pub use text_item::TextItemInstance;
-
+pub use self::effect::EffectLayer;
+pub use self::flex::FlexPanel;
+use self::layer::UILayer;
+use self::object::UIGameObject;
+pub use self::sequence::SequenceInstance;
+pub use self::sprite::SpriteInstance;
+pub use self::text_item::TextItemInstance;
 use crate::elem::GMElement;
 use crate::prelude::*;
 use crate::util::assert::assert_int;
@@ -65,9 +64,9 @@ impl GMElement for UINode {
         reader.assert_pos(data_pointer, "UI Node data")?;
 
         let node: NodeData = match type_id {
-            0 => NodeData::Layer(Layer::deserialize(reader)?),
+            0 => NodeData::Layer(UILayer::deserialize(reader)?),
             1 => NodeData::FlexPanel(FlexPanel::deserialize(reader)?),
-            3 => NodeData::GameObject(GameObject::deserialize(reader)?),
+            3 => NodeData::GameObject(UIGameObject::deserialize(reader)?),
             4 => NodeData::SequenceInstance(SequenceInstance::deserialize(reader)?),
             5 => NodeData::SpriteInstance(SpriteInstance::deserialize(reader)?),
             6 => NodeData::TextItemInstance(TextItemInstance::deserialize(reader)?),
@@ -121,9 +120,9 @@ impl GMElement for UINode {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum NodeData {
-    Layer(Layer),
+    Layer(UILayer),
     FlexPanel(FlexPanel),
-    GameObject(GameObject),
+    GameObject(UIGameObject),
     SequenceInstance(SequenceInstance),
     SpriteInstance(SpriteInstance),
     TextItemInstance(TextItemInstance),

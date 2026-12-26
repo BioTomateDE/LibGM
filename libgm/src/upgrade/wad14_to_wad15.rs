@@ -92,9 +92,10 @@ fn get_arg_count(code: &Code, data: &GMData) -> Result<u8> {
 /// if (argument0 != undefined) {
 ///     global.typer = argument0;
 /// }
+/// ```
 ///
 /// In instructions:
-/// ```
+/// ```text
 /// push.v self.argument0
 /// push.e 0   # replace with `push.v self.undefined`
 /// cmp.i.v NEQ

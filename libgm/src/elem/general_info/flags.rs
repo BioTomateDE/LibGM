@@ -3,7 +3,7 @@
 bitflags::bitflags! {
     /// Contains general information flags for GameMaker games.
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
-    pub struct Flags: u32 {
+    pub struct GeneralInfoFlags: u32 {
         /// Start the game as fullscreen.
         const FULLSCREEN = 0x1;
 

@@ -6,12 +6,12 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Constant {
+pub struct OptionConstant {
     pub name: GMRef<String>,
     pub value: GMRef<String>,
 }
 
-impl GMElement for Constant {
+impl GMElement for OptionConstant {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let name: GMRef<String> = reader.read_gm_string()?;
         let value: GMRef<String> = reader.read_gm_string()?;
@@ -25,7 +25,7 @@ impl GMElement for Constant {
     }
 }
 
-impl Constant {
+impl OptionConstant {
     #[must_use]
     pub fn new(name: &str, value: &str, strings: &mut Strings) -> Self {
         Self { name: strings.make(name), value: strings.make(value) }

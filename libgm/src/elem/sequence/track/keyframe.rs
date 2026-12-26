@@ -12,18 +12,18 @@ mod sprite_frames;
 mod string;
 mod text;
 
-pub use audio::Audio;
-pub use bool::Bool;
-pub use broadcast::BroadcastMessage;
+pub use audio::KAudio;
+pub use bool::KBool;
+pub use broadcast::KBroadcastMessage;
 pub use color::Color;
-pub use graphic::Graphic;
-pub use instance::Instance;
+pub use graphic::KGraphic;
+pub use instance::KInstance;
 pub use moment::Moment;
-pub use particle::Particle;
+pub use particle::KParticle;
 pub use sequence::KSequence;
-pub use sprite_frames::SpriteFrames;
+pub use sprite_frames::KSpriteFrames;
 pub use string::KString;
-pub use text::Text;
+pub use text::KText;
 
 use crate::elem::GMElement;
 use crate::prelude::*;
@@ -32,20 +32,20 @@ use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Keyframes {
-    Audio(KData<Audio>),
-    Instance(KData<Instance>),
-    Graphic(KData<Graphic>),
+    Audio(KData<KAudio>),
+    Instance(KData<KInstance>),
+    Graphic(KData<KGraphic>),
     Sequence(KData<KSequence>),
-    SpriteFrames(KData<SpriteFrames>),
-    Bool(KData<Bool>),
+    SpriteFrames(KData<KSpriteFrames>),
+    Bool(KData<KBool>),
     // Asset(Data<Asset>),
     String(KData<KString>),
     // Int(Data<Int>),
-    Color(color::KeyframesData),
-    Real(color::KeyframesData),
-    Text(KData<Text>),
-    Particle(KData<Particle>),
-    BroadcastMessage(KData<BroadcastMessage>),
+    Color(color::ColorKData),
+    Real(color::ColorKData),
+    Text(KData<KText>),
+    Particle(KData<KParticle>),
+    BroadcastMessage(KData<KBroadcastMessage>),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -75,7 +75,7 @@ pub struct Keyframe<T: GMElement> {
     pub length: f32,
     pub stretch: bool,
     pub disabled: bool,
-    pub channels: Vec<Channel<T>>,
+    pub channels: Vec<TrackChannel<T>>,
 }
 
 impl<T: GMElement> GMElement for Keyframe<T> {
@@ -84,7 +84,7 @@ impl<T: GMElement> GMElement for Keyframe<T> {
         let length = reader.read_f32()?;
         let stretch = reader.read_bool32()?;
         let disabled = reader.read_bool32()?;
-        let channels: Vec<Channel<T>> = reader.read_simple_list()?;
+        let channels: Vec<TrackChannel<T>> = reader.read_simple_list()?;
         Ok(Self { key, length, stretch, disabled, channels })
     }
 
@@ -100,12 +100,12 @@ impl<T: GMElement> GMElement for Keyframe<T> {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[expect(private_bounds)]
-pub struct Channel<T: GMElement> {
+pub struct TrackChannel<T: GMElement> {
     pub id: i32,
     pub value: T,
 }
 
-impl<T: GMElement> GMElement for Channel<T> {
+impl<T: GMElement> GMElement for TrackChannel<T> {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let id: i32 = reader.read_i32()?;
         let value: T = reader.read_elem()?;

@@ -20,19 +20,19 @@ CurveType {
 });
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Channel {
+pub struct AnimChannel {
     pub name: GMRef<String>,
     pub curve_type: CurveType,
     pub iterations: u32,
-    pub points: Vec<Point>,
+    pub points: Vec<ChannelPoint>,
 }
 
-impl GMElement for Channel {
+impl GMElement for AnimChannel {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let name = reader.read_gm_string()?;
         let curve_type: CurveType = reader.read_enum()?;
         let iterations = reader.read_u32()?;
-        let points: Vec<Point> = reader.read_simple_list()?;
+        let points: Vec<ChannelPoint> = reader.read_simple_list()?;
         Ok(Self { name, curve_type, iterations, points })
     }
 
@@ -46,14 +46,14 @@ impl GMElement for Channel {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Point {
+pub struct ChannelPoint {
     pub x: f32,
     /// also known as "value"
     pub y: f32,
     pub bezier_data: Option<PointBezierData>,
 }
 
-impl GMElement for Point {
+impl GMElement for ChannelPoint {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let x = reader.read_f32()?;
         let y = reader.read_f32()?;

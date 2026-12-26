@@ -3,9 +3,9 @@ mod flags;
 mod function_classifications;
 mod gms2;
 
-pub use self::flags::Flags;
+pub use self::flags::GeneralInfoFlags;
 pub use self::function_classifications::FunctionClassifications;
-pub use self::gms2::GMS2Data;
+pub use self::gms2::GeneralInfoGms2Data;
 use crate::elem::GMElement;
 use crate::elem::room::Room;
 use crate::prelude::*;
@@ -102,7 +102,7 @@ pub struct GeneralInfo {
     pub window_height: u32,
 
     /// The info flags of the data file.
-    pub flags: Flags,
+    pub flags: GeneralInfoFlags,
 
     /// The CRC32 of the license used to compile the game.
     pub license_crc32: u32,
@@ -135,7 +135,7 @@ pub struct GeneralInfo {
     pub room_order: Vec<GMRef<Room>>,
 
     /// Set in GameMaker 2+ data files.
-    pub gms2_data: Option<GMS2Data>,
+    pub gms2_data: Option<GeneralInfoGms2Data>,
 }
 
 impl GMChunk for GeneralInfo {
@@ -166,7 +166,7 @@ impl GMElement for GeneralInfo {
         let window_width = reader.read_u32()?;
         let window_height = reader.read_u32()?;
         let flags_raw = reader.read_u32()?;
-        let flags = Flags::from_bits(flags_raw)
+        let flags = GeneralInfoFlags::from_bits(flags_raw)
             .ok_or_else(|| format!("Invalid GEN8 Flags {flags_raw:08X}"))?;
         let license_crc32 = reader.read_u32()?;
         let license_md5: [u8; 16] = *reader.read_bytes_const().ctx("reading license (MD5)")?;
@@ -263,7 +263,7 @@ impl Default for GeneralInfo {
             ide_version: IdeVersion::GMS2,
             window_width: 1337,
             window_height: 1337,
-            flags: Flags::empty(),
+            flags: GeneralInfoFlags::empty(),
             license_crc32: 69420,
             license_md5: Blob([69; 16]),
             creation_timestamp: 0,
@@ -272,7 +272,7 @@ impl Default for GeneralInfo {
             steam_appid: 0,
             debugger_port: 0,
             room_order: vec![],
-            gms2_data: Some(GMS2Data::default()),
+            gms2_data: Some(GeneralInfoGms2Data::default()),
         }
     }
 }

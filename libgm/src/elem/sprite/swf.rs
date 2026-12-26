@@ -8,10 +8,9 @@ mod collision_mask;
 pub mod frame;
 pub mod item;
 
-pub use collision_mask::CollisionMask;
-pub use frame::Frame;
-pub use item::Item;
-
+use self::collision_mask::CollisionMask;
+use self::frame::SwfFrame;
+use self::item::SwfItem;
 use crate::elem::GMElement;
 use crate::prelude::*;
 use crate::util::init::vec_with_capacity;
@@ -36,14 +35,14 @@ pub struct SwfTimeline {
     pub max_y: f32,
     pub mask_width: i32,
     pub mask_height: i32,
-    pub used_items: Vec<Item>,
-    pub frames: Vec<Frame>,
+    pub used_items: Vec<SwfItem>,
+    pub frames: Vec<SwfFrame>,
     pub collision_masks: Vec<CollisionMask>,
 }
 
 impl GMElement for SwfTimeline {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
-        let used_items: Vec<Item> = reader.read_simple_list()?;
+        let used_items: Vec<SwfItem> = reader.read_simple_list()?;
         let framerate = reader.read_i32()?;
         let frames_count = reader.read_u32()?;
         let min_x = reader.read_f32()?;
@@ -54,9 +53,9 @@ impl GMElement for SwfTimeline {
         let mask_width = reader.read_i32()?;
         let mask_height = reader.read_i32()?;
 
-        let mut frames: Vec<Frame> = vec_with_capacity(frames_count)?;
+        let mut frames: Vec<SwfFrame> = vec_with_capacity(frames_count)?;
         for _ in 0..frames_count {
-            frames.push(Frame::deserialize(reader)?);
+            frames.push(SwfFrame::deserialize(reader)?);
         }
 
         let mut collision_masks: Vec<CollisionMask> = vec_with_capacity(collision_masks_count)?;

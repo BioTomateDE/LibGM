@@ -1,11 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-mod file;
 pub mod function;
-pub mod option;
 
-pub use self::file::File;
-pub use self::function::Function;
-pub use self::option::ExtOption;
+pub use self::function::ExtFunction;
 use crate::elem::GMElement;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
@@ -76,7 +72,7 @@ pub struct Extension {
 
     pub class_name: GMRef<String>,
 
-    pub files: Vec<File>,
+    pub files: Vec<ExtFile>,
 
     /// Present in 2022.6+
     pub options: Vec<ExtOption>,
@@ -99,7 +95,7 @@ impl GMElement for Extension {
                 GMRef::none()
             };
         let class_name: GMRef<String> = reader.read_gm_string()?;
-        let files: Vec<File>;
+        let files: Vec<ExtFile>;
         let options: Vec<ExtOption>;
 
         if reader.version >= GMVersion::GM2022_6 {
@@ -142,7 +138,7 @@ impl GMElement for Extension {
     }
 }
 
-gm_enum!( Kind {
+gm_enum!( ExtFileKind {
     Dll = 1,
     Gml = 2,
     ActionLib = 3,
@@ -161,3 +157,61 @@ gm_enum!( Kind {
 fn has_product_id_data(ver: GMVersion) -> bool {
     ver >= GMVersion::Wad16 || ver == GMVersion::Wad14Beta
 }
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExtFile {
+    pub filename: GMRef<String>,
+    pub cleanup_script: GMRef<String>,
+    pub init_script: GMRef<String>,
+    pub kind: ExtFileKind,
+    pub functions: Vec<ExtFunction>,
+}
+
+impl GMElement for ExtFile {
+    fn deserialize(reader: &mut DataReader) -> Result<Self> {
+        let filename: GMRef<String> = reader.read_gm_string()?;
+        let cleanup_script: GMRef<String> = reader.read_gm_string()?;
+        let init_script: GMRef<String> = reader.read_gm_string()?;
+        let kind: ExtFileKind = reader.read_enum()?;
+        let functions: Vec<ExtFunction> = reader.read_pointer_list()?;
+        Ok(Self { filename, cleanup_script, init_script, kind, functions })
+    }
+
+    fn serialize(&self, writer: &mut DataWriter) -> Result<()> {
+        writer.write_gm_string(self.filename)?;
+        writer.write_gm_string(self.cleanup_script)?;
+        writer.write_gm_string(self.init_script)?;
+        writer.write_enum(self.kind);
+        writer.write_pointer_list(&self.functions)?;
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExtOption {
+    pub name: GMRef<String>,
+    pub value: GMRef<String>,
+    pub kind: ExtOptionKind,
+}
+
+impl GMElement for ExtOption {
+    fn deserialize(reader: &mut DataReader) -> Result<Self> {
+        let name: GMRef<String> = reader.read_gm_string()?;
+        let value: GMRef<String> = reader.read_gm_string()?;
+        let kind: ExtOptionKind = reader.read_enum()?;
+        Ok(Self { name, value, kind })
+    }
+
+    fn serialize(&self, writer: &mut DataWriter) -> Result<()> {
+        writer.write_gm_string(self.name)?;
+        writer.write_gm_string(self.value)?;
+        writer.write_enum(self.kind);
+        Ok(())
+    }
+}
+
+gm_enum!(ExtOptionKind {
+    Boolean = 0,
+    Number = 1,
+    String = 2,
+});

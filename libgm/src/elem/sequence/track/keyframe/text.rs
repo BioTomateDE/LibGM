@@ -3,8 +3,9 @@ use crate::elem::GMElement;
 use crate::prelude::*;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Text {
+pub struct KText {
     pub text: GMRef<String>,
     pub line_wrapping: bool,
     pub alignment_v: i8,
@@ -12,7 +13,7 @@ pub struct Text {
     pub font_index: i32,
 }
 
-impl GMElement for Text {
+impl GMElement for KText {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let text: GMRef<String> = reader.read_gm_string()?;
         let line_wrapping = reader.read_bool32()?;

@@ -6,11 +6,11 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct BroadcastMessage {
+pub struct KBroadcastMessage {
     pub messages: Vec<GMRef<String>>,
 }
 
-impl GMElement for BroadcastMessage {
+impl GMElement for KBroadcastMessage {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let count = reader.read_u32()?;
         let mut messages: Vec<GMRef<String>> = vec_with_capacity(count)?;

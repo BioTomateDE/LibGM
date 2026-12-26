@@ -2,8 +2,8 @@
 mod shuffle_textures;
 
 use clap::ValueEnum;
+use libgm::elem::texture_page::ImageFormat;
 use libgm::prelude::*;
-use libgm::elem::texture_page::Format;
 
 #[derive(ValueEnum, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Action {
@@ -24,9 +24,9 @@ impl Action {
             Self::EnableDebug => data.enable_debug()?,
             Self::DisableDebug => data.disable_debug()?,
             Self::DeserializeTextures => data.deserialize_all_textures()?,
-            Self::SerializeTexturesPng => serialize_textures(data, Format::Png)?,
-            Self::SerializeTexturesQoi => serialize_textures(data, Format::Qoi)?,
-            Self::SerializeTexturesBz2Qoi => serialize_textures(data, Format::Bz2Qoi)?,
+            Self::SerializeTexturesPng => serialize_textures(data, ImageFormat::Png)?,
+            Self::SerializeTexturesQoi => serialize_textures(data, ImageFormat::Qoi)?,
+            Self::SerializeTexturesBz2Qoi => serialize_textures(data, ImageFormat::Bz2Qoi)?,
             Self::OptimizeMemory => data.optimize_memory(),
             Self::ShuffleTextures => shuffle_textures::shuffle_textures(data),
             Self::Most => data.post_deserialize()?,
@@ -35,7 +35,7 @@ impl Action {
     }
 }
 
-fn serialize_textures(data: &mut GMData, format: Format) -> Result<()> {
+fn serialize_textures(data: &mut GMData, format: ImageFormat) -> Result<()> {
     for texture_page in data.texture_pages.elements_mut() {
         let Some(image) = &mut texture_page.image else {
             continue;

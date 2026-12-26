@@ -9,14 +9,14 @@ use crate::wad::save::writer::DataWriter;
 pub struct EffectLayer {
     pub enabled: bool,
     pub effect_type: GMRef<String>,
-    pub properties: Vec<room::layer::effect::Property>,
+    pub properties: Vec<room::layer::effect::EffectProperty>,
 }
 
 impl GMElement for EffectLayer {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let enabled = reader.read_bool32()?;
         let effect_type: GMRef<String> = reader.read_gm_string()?;
-        let properties: Vec<room::layer::effect::Property> = reader.read_pointer_list()?;
+        let properties: Vec<room::layer::effect::EffectProperty> = reader.read_pointer_list()?;
         Ok(Self { enabled, effect_type, properties })
     }
 

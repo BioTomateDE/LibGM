@@ -7,11 +7,11 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Particle {
+pub struct KParticle {
     pub particle: GMRef<ParticleSystem>,
 }
 
-impl GMElement for Particle {
+impl GMElement for KParticle {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let particle: GMRef<ParticleSystem> = reader.read_resource_by_id()?;
         Ok(Self { particle })

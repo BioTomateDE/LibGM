@@ -5,12 +5,13 @@ use crate::prelude::*;
 use crate::wad::GMRef;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Instance {
+pub struct KInstance {
     pub game_object: GMRef<GameObject>,
 }
 
-impl GMElement for Instance {
+impl GMElement for KInstance {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let game_object: GMRef<GameObject> = reader.read_resource_by_id()?;
         Ok(Self { game_object })

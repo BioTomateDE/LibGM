@@ -3,8 +3,8 @@ pub mod nine_slice;
 pub mod spine;
 pub mod swf;
 
-pub use nine_slice::NineSlice;
-
+use self::nine_slice::NineSlice;
+use self::spine::texture::SpineTexture;
 use crate::elem::GMComplexElement;
 use crate::elem::GMElement;
 use crate::elem::sequence::Sequence;
@@ -171,7 +171,7 @@ impl GMComplexElement for Sprite {
 
                     let json_length = reader.read_u32()?;
                     let atlas_length = reader.read_u32()?;
-                    let mut spine_textures: Vec<spine::SpineTexture> = Vec::new();
+                    let mut spine_textures: Vec<SpineTexture> = Vec::new();
                     let spine_json: String;
                     let spine_atlas: String;
 
@@ -192,10 +192,10 @@ impl GMComplexElement for Sprite {
                                 .ctx("reading Spine v1 texture blob")?
                                 .to_vec();
 
-                            spine_textures.push(spine::SpineTexture {
+                            spine_textures.push(SpineTexture {
                                 page_width,
                                 page_height,
-                                data: spine::texture_entry::SpineTextureData::Pre2023_1(Blob(
+                                data: spine::texture::SpineTextureData::Pre2023_1(Blob(
                                     texture_blob,
                                 )),
                             });
@@ -209,7 +209,7 @@ impl GMComplexElement for Sprite {
                             spine_textures = vec_with_capacity(texture_count)?;
                             for _ in 0..texture_count {
                                 spine_textures.push(
-                                    spine::SpineTexture::deserialize(reader)
+                                    SpineTexture::deserialize(reader)
                                         .ctx("deserializing Texture Entry for Spine v2/3 data")?,
                                 );
                             }
@@ -381,11 +381,11 @@ impl GMComplexElement for Sprite {
 
                 match spine.version {
                     1 => {
-                        let atlas: &spine::SpineTexture = spine
+                        let atlas: &SpineTexture = spine
                             .textures
                             .first()
                             .ok_or("Spine Sprite's texture list empty in Spine Version 1")?;
-                        let spine::texture_entry::SpineTextureData::Pre2023_1(ref texture_blob) =
+                        let spine::texture::SpineTextureData::Pre2023_1(ref texture_blob) =
                             atlas.data
                         else {
                             bail!(
@@ -408,7 +408,7 @@ impl GMComplexElement for Sprite {
                             writer.write_u32(texture_entry.page_width);
                             writer.write_u32(texture_entry.page_height);
                             if writer.version() >= GMVersion::GM2023_1 {
-                                if let spine::texture_entry::SpineTextureData::Post2023_1(length) =
+                                if let spine::texture::SpineTextureData::Post2023_1(length) =
                                     texture_entry.data
                                 {
                                     writer.write_u32(length);
@@ -417,7 +417,7 @@ impl GMComplexElement for Sprite {
                                         "Expected Post2023_1 Sprite Spine texture data in 2023.1+"
                                     );
                                 }
-                            } else if let spine::texture_entry::SpineTextureData::Pre2023_1(
+                            } else if let spine::texture::SpineTextureData::Pre2023_1(
                                 texture_blob,
                             ) = &texture_entry.data
                             {

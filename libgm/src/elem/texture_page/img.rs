@@ -6,9 +6,9 @@ mod qoi;
 use std::borrow::Cow;
 use std::fmt;
 
-pub use bz2::BZip2QoiHeader;
 use image::DynamicImage;
 
+pub use self::bz2::BZip2QoiHeader;
 use crate::elem::texture_page::BZ2_QOI_HEADER;
 use crate::prelude::*;
 use crate::wad::Blob;
@@ -21,7 +21,7 @@ use crate::wad::save::writer::DataWriter;
 /// This can be changed (using decoding/encoding algorithms) using
 /// [`GMImage::change_format`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Format {
+pub enum ImageFormat {
     /// A deserialized image stored as a [`DynamicImage`].
     Dyn,
 
@@ -53,11 +53,11 @@ pub enum Format {
 
     /// GameMaker's custom QOI image format, compressed with [BZip2](https://en.wikipedia.org/wiki/Bzip2).
     ///
-    /// For more information, see [`Format::Qoi`].
+    /// For more information, see [`ImageFormat::Qoi`].
     Bz2Qoi,
 }
 
-impl fmt::Display for Format {
+impl fmt::Display for ImageFormat {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let string: &str = match self {
             Self::Dyn => "Dynamic Image",
@@ -95,22 +95,22 @@ impl GMImage {
         Self(Img::Bz2Qoi(Blob(raw_bz2_qoi_data), header))
     }
 
-    /// The Image [`Format`] of the underlying stored image data.
+    /// The [`ImageFormat`] of the underlying stored image data.
     #[must_use]
-    pub const fn format(&self) -> Format {
+    pub const fn format(&self) -> ImageFormat {
         match self.0 {
-            Img::Dyn(_) => Format::Dyn,
-            Img::Png(_) => Format::Png,
-            Img::Qoi(_) => Format::Qoi,
-            Img::Bz2Qoi(_, _) => Format::Bz2Qoi,
+            Img::Dyn(_) => ImageFormat::Dyn,
+            Img::Png(_) => ImageFormat::Png,
+            Img::Qoi(_) => ImageFormat::Qoi,
+            Img::Bz2Qoi(_, _) => ImageFormat::Bz2Qoi,
         }
     }
 
-    /// Whether the underlying image data ([`Format`]) is a [`DynamicImage`].
+    /// Whether the underlying image data ([`ImageFormat`]) is a [`DynamicImage`].
     #[must_use]
     pub const fn is_dynamic_image(&self) -> bool {
         // HACK: const PartialEq not yet supported
-        matches!(self.format(), Format::Dyn)
+        matches!(self.format(), ImageFormat::Dyn)
     }
 
     /// Converts this image to a [`DynamicImage`].
@@ -184,7 +184,7 @@ impl GMImage {
     /// //
     /// # Ok(()) }
     /// ```
-    pub fn change_format(&mut self, format: Format) -> Result<bool> {
+    pub fn change_format(&mut self, format: ImageFormat) -> Result<bool> {
         let old = self.format();
         if old == format {
             return Ok(false);
@@ -201,17 +201,17 @@ impl GMImage {
     ///
     /// For more information, see [`GMImage::change_format`].
     pub fn deserialize(&mut self) -> Result<&DynamicImage> {
-        self.change_format(Format::Dyn)?;
+        self.change_format(ImageFormat::Dyn)?;
         match &self.0 {
             Img::Dyn(dynamic_image) => Ok(dynamic_image),
             _ => unreachable!("image was just converted to Format::Dyn"),
         }
     }
 
-    fn change_format_(&mut self, format: Format) -> Result<()> {
+    fn change_format_(&mut self, format: ImageFormat) -> Result<()> {
         // Special case when converting between Bz2Qoi and Qoi (optimization)
         match (&self.0, format) {
-            (Img::Qoi(bytes), Format::Bz2Qoi) => {
+            (Img::Qoi(bytes), ImageFormat::Bz2Qoi) => {
                 let qoi_header = qoi::read_header(bytes)?;
                 let size = Some(bytes.len() as u32);
                 let bz2_header = BZip2QoiHeader::new(qoi_header.width, qoi_header.height, size);
@@ -219,7 +219,7 @@ impl GMImage {
                 self.0 = Img::Bz2Qoi(Blob(data), bz2_header);
                 return Ok(());
             }
-            (Img::Bz2Qoi(bytes, _), Format::Qoi) => {
+            (Img::Bz2Qoi(bytes, _), ImageFormat::Qoi) => {
                 let data: Vec<u8> = bz2::decompress(bytes)?;
                 self.0 = Img::Qoi(Blob(data));
                 return Ok(());
@@ -235,10 +235,10 @@ impl GMImage {
             // This `into_owned()` never actually clones:
             // to_dynamic_image returns Cow::Owned only if it was not a DynamicImage before
             // which would be impossible (since Dyn -> Dyn is skipped out by change_format)
-            Format::Dyn => Img::Dyn(dyn_img.into_owned()),
-            Format::Png => Img::Png(Blob(png::encode(&dyn_img)?)),
-            Format::Qoi => Img::Qoi(Blob(qoi::encode(&dyn_img)?)),
-            Format::Bz2Qoi => {
+            ImageFormat::Dyn => Img::Dyn(dyn_img.into_owned()),
+            ImageFormat::Png => Img::Png(Blob(png::encode(&dyn_img)?)),
+            ImageFormat::Qoi => Img::Qoi(Blob(qoi::encode(&dyn_img)?)),
+            ImageFormat::Bz2Qoi => {
                 let (data, header) = bz2::encode_image(&dyn_img)?;
                 Img::Bz2Qoi(Blob(data), header)
             }

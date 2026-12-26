@@ -9,14 +9,14 @@ use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Data {
+pub struct GradientData {
     pub tpe_index: Option<i32>,
     pub fill_type: FillType,
     pub transformation_matrix: Matrix33,
     pub records: Vec<Record>,
 }
 
-impl GMElement for Data {
+impl GMElement for GradientData {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let fill_type: FillType = reader.read_enum()?;
         let tpe_index: Option<i32> = reader.deserialize_if_version(GMVersion::GM2022_1)?;
