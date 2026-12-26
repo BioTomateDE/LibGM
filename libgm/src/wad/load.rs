@@ -126,7 +126,17 @@ impl LoadingOptions {
 
     /// Replaces `self.logger` and returns the modified loading options.
     #[must_use]
-    pub fn with_logger(mut self, logger: Logger) -> Self {
+    pub fn with_logger(
+        mut self,
+        logger: impl FnMut(Error, LogLevel) + RefUnwindSafe + 'static,
+    ) -> Self {
+        self.logger = Box::new(logger);
+        self
+    }
+
+    /// Replaces `self.logger` and returns the modified loading options.
+    #[must_use]
+    pub fn with_boxed_logger(mut self, logger: Logger) -> Self {
         self.logger = logger;
         self
     }
