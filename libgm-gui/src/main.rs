@@ -46,14 +46,14 @@ fn main() {
 
     let cb_verbose = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
         text: "&Verbose logging",
-        position: gui::dpi(380, 80),
+        position: gui::dpi(380, 70),
         size: gui::dpi(150, 40),
         resize_behavior: (gui::Horz::Repos, gui::Vert::None),
         ..Default::default()
     });
     let cb_lenient = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
         text: "&Lenient",
-        position: gui::dpi(310, 80),
+        position: gui::dpi(310, 70),
         size: gui::dpi(60, 40),
         resize_behavior: (gui::Horz::Repos, gui::Vert::None),
         ..Default::default()
@@ -186,8 +186,8 @@ fn init_wnd() -> gui::WindowMain {
 fn init_logger(wnd: &gui::WindowMain) {
     let logbox = ColoredLog::new(
         wnd,
-        gui::dpi(10, 120),
-        gui::dpi(480, 370),
+        gui::dpi(10, 110),
+        gui::dpi(480, 380),
         (gui::Horz::Resize, gui::Vert::Resize),
     );
 
