@@ -68,7 +68,7 @@ pub struct Extension {
     pub name: GMRef<String>,
 
     /// Present in 2023.4+
-    pub version: GMRef<String>,
+    pub version: Option<GMRef<String>>,
 
     pub class_name: GMRef<String>,
 
@@ -88,11 +88,11 @@ impl GMElement for Extension {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let folder_name: GMRef<String> = reader.read_gm_string()?;
         let name: GMRef<String> = reader.read_gm_string()?;
-        let version: GMRef<String> =
+        let version =
             if reader.version == GMVersion::Lts2022_0_3 || reader.version >= GMVersion::GM2023_4 {
-                reader.read_gm_string()?
+                Some(reader.read_gm_string()?)
             } else {
-                GMRef::none()
+                None
             };
         let class_name: GMRef<String> = reader.read_gm_string()?;
         let files: Vec<ExtFile>;
@@ -119,7 +119,7 @@ impl GMElement for Extension {
         writer.write_gm_string(self.folder_name)?;
         writer.write_gm_string(self.name)?;
         if writer.version() == GMVersion::Lts2022_0_3 || writer.version() >= GMVersion::GM2023_4 {
-            writer.write_gm_string(self.version)?;
+            writer.write_gm_string(self.version.ok_or("Extension version not set in 2023.4+")?)?;
         }
         writer.write_gm_string(self.class_name)?;
         if writer.version() >= GMVersion::GM2022_6 {

@@ -59,10 +59,10 @@ impl Code {
         let mut children: Vec<GMRef<Self>> = Vec::new();
 
         for (gmref, code_entry) in data.codes.element_refs() {
-            if !code_entry.is_root() {
+            let Some(parent) = code_entry.parent() else {
                 continue;
-            }
-            let parent = data.codes.by_ref(code_entry.parent())?;
+            };
+            let parent = data.codes.by_ref(parent)?;
             if self.name == parent.name {
                 children.push(gmref);
             }
@@ -84,14 +84,14 @@ impl Code {
     /// so it's a good idea to cache this if possible.
     #[must_use]
     pub fn find_children(code_ref: GMRef<Self>, data: &GMData) -> Vec<GMRef<Self>> {
-        if data.general_info.wad_version < 15 || code_ref.is_none() {
+        if data.general_info.wad_version < 15 {
             return Vec::new();
         }
 
         let mut children: Vec<GMRef<Self>> = Vec::new();
 
         for (gmref, code_entry) in data.codes.element_refs() {
-            if code_entry.parent() == code_ref {
+            if code_entry.parent() == Some(code_ref) {
                 children.push(gmref);
             }
         }
@@ -110,22 +110,10 @@ impl Code {
 
     /// The parent code entry of this code entry, if it has one.
     ///
-    /// This will always be [`GMRef::none`] for WAD < 15.
+    /// This will always be [`None`] for WAD < 15.
     #[must_use]
-    pub const fn parent(&self) -> GMRef<Self> {
-        match &self.modern_data {
-            Some(data) => data.parent,
-            None => GMRef::none(),
-        }
-    }
-
-    /// Whether this code entry is a root entry, meaning it has no parent code
-    /// entries.
-    ///
-    /// This will always be `true` for WAD < 15.
-    #[must_use]
-    pub const fn is_root(&self) -> bool {
-        self.parent().is_none()
+    pub fn parent(&self) -> Option<GMRef<Self>> {
+        self.modern_data.as_ref().and_then(|x| x.parent)
     }
 
     /// The offset, **in bytes**, where code should begin
@@ -181,7 +169,7 @@ pub struct ModernCodeData {
     pub execution_offset: u32,
 
     /// Parent entry of this code entry, if this is a child entry.
-    pub parent: GMRef<Code>,
+    pub parent: Option<GMRef<Code>>,
 }
 
 /// Gets the total (cumulative) size of all instructions, in bytes.

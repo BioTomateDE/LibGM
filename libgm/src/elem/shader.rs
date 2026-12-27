@@ -4,6 +4,7 @@ use crate::elem::GMElement;
 use crate::gm_enum::GMEnum;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
+use crate::util::init::safe_filled_vec;
 use crate::util::init::vec_with_capacity;
 use crate::wad::Blob;
 use crate::wad::GMVersion;
@@ -37,7 +38,7 @@ impl GMElement for Shaders {
         }
         locations.push(reader.chunk.end_pos);
 
-        let mut elems: Vec<Option<Shader>> = vec![None; real_count as usize];
+        let mut elems: Vec<Option<Shader>> = safe_filled_vec(None, real_count)?;
 
         for i in 0..real_count as usize {
             let pointer = locations[i];

@@ -32,7 +32,7 @@ impl GMElement for Scripts {
 pub struct Script {
     pub name: GMRef<String>,
     pub is_constructor: bool,
-    pub code: GMRef<Code>,
+    pub code: Option<GMRef<Code>>,
 }
 
 impl GMElement for Script {
@@ -44,20 +44,20 @@ impl GMElement for Script {
             code_id &= 0x7FFF_FFFF;
             is_constructor = true;
         }
-        let code: GMRef<Code> = GMRef::new(code_id);
+        let code = Some(GMRef::from_i32(code_id));
         Ok(Self { name, is_constructor, code })
     }
 
     fn serialize(&self, writer: &mut DataWriter) -> Result<()> {
         writer.write_gm_string(self.name)?;
         if self.is_constructor {
-            if self.code.is_some() {
-                writer.write_u32(self.code.index as u32 | 0x8000_0000);
+            if let Some(code_ref) = self.code {
+                writer.write_u32(code_ref.as_u32() | 0x8000_0000);
             } else {
                 writer.write_i32(-1);
             }
         } else {
-            writer.write_resource_id(self.code);
+            writer.write_resource_id_opt(self.code);
         }
         Ok(())
     }
@@ -71,7 +71,7 @@ impl GMData {
         self.functions.make(name, &mut self.strings);
         let code = self.make_code(&format!("gml_Script_{name}"), instructions);
         let name = self.strings.make(name);
-        let script = Script { name, is_constructor: false, code };
+        let script = Script { name, is_constructor: false, code: Some(code) };
         self.scripts.push(script)
     }
 }

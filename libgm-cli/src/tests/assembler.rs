@@ -8,9 +8,7 @@ use libgm::wad::data::GMData;
 use crate::diff::print_diff;
 
 pub fn test(data: &GMData) -> Result<()> {
-    for i in 0..data.codes.len() {
-        let code_ref = GMRef::from(i);
-        let code = data.codes.by_ref(code_ref)?;
+    for code in data.codes.elements() {
         let name = data.strings.by_ref(code.name)?;
 
         // Skip child code entries.
@@ -25,17 +23,13 @@ pub fn test(data: &GMData) -> Result<()> {
             disassemble_code(code, data).ctx(|| format!("disassembling {name:?}"))?;
         let reconstructed: Vec<Instruction> = assemble_instructions(&assembly, data)
             .ctx(|| format!("assembling {:?}", data.strings.by_ref(name_ref).unwrap()))?;
-
-        // the borrow checker is being annoying again :(
-        let code = data.codes.by_ref(code_ref)?;
-        let name = data.strings.by_ref(code.name)?;
         if code.instructions == reconstructed {
             continue;
         }
 
         // Assembler (or disassembler) failed; produced different instructions.
         print_diff(&code.instructions, &reconstructed);
-        bail!("Roundtrip validation failed for {name:?}, see logs");
+        bail!("Roundtrip validation failed for {}, see logs", code.name.display(&data.strings));
     }
 
     println!();

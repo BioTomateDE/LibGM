@@ -80,9 +80,9 @@ pub struct Sound {
 
     /// The audio group this audio entry belongs to.
     /// These can only be used with the regular audio system.
-    /// This is used if the [`SoundFlags::REGULAR`] flag is set (always set for now).
+    /// This is [`Some`] if the [`SoundFlags::REGULAR`] flag is set (available in WAD14+).
     /// For more information, see [`AudioGroup`].
-    pub audio_group: GMRef<AudioGroup>,
+    pub audio_group: Option<GMRef<AudioGroup>>,
 
     /// The reference to the [`Audio`] audio file.
     /// This is used if the [`SoundFlags::EMBEDDED`] flag is set.
@@ -107,12 +107,12 @@ impl GMElement for Sound {
         let pitch = reader.read_f32()?;
 
         let agrp = reader.version >= GMVersion::Wad14 && flags.contains(SoundFlags::REGULAR);
-        let audio_group: GMRef<AudioGroup> = if agrp {
-            reader.read_resource_by_id()?
+        let audio_group = if agrp {
+            Some(reader.read_resource_by_id()?)
         } else {
             let preload = reader.read_bool32().ctx("reading preload")?;
             reader.assert_bool(preload, true, "Preload")?;
-            GMRef::none()
+            None
         };
 
         let audio: GMRef<Audio> = reader.read_resource_by_id()?;
@@ -121,7 +121,7 @@ impl GMElement for Sound {
         // // GMS1 asset compiler is stupid and keeps repeating the previous embedded audio id
         // // if the current sound is external.
         // if !flags.contains(SoundFlags::EMBEDDED) {
-        //     audio = GMRef::none();
+        //     audio = None;
         // }
 
         Ok(Self {
@@ -147,7 +147,9 @@ impl GMElement for Sound {
         writer.write_f32(self.volume);
         writer.write_f32(self.pitch);
         if writer.version() >= GMVersion::Wad14 && self.flags.contains(SoundFlags::REGULAR) {
-            writer.write_resource_id(self.audio_group);
+            let group =
+                self.audio_group.ok_or("Audio group not set for regular sound in WAD14+")?;
+            writer.write_resource_id(group);
         } else {
             writer.write_bool32(true); // Preload
         }

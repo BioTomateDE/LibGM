@@ -24,30 +24,25 @@ gm_list_chunk!(FUNC, Functions, Function);
 
 impl Functions {
     #[must_use]
-    pub fn find(&self, name: &str, strings: &Strings) -> GMRef<Function> {
+    pub fn find(&self, name: &str, strings: &Strings) -> Option<GMRef<Function>> {
         for (gm_ref, func) in self.element_refs() {
             let Ok(func_name) = strings.by_ref(func.name) else {
                 continue;
             };
             if name == func_name {
-                return gm_ref;
+                return Some(gm_ref);
             }
         }
-        GMRef::none()
+        None
     }
 
     /// Returns an existing function with the given name if it exists,
     /// otherwise creates a new one.
     pub fn make(&mut self, name: &str, strings: &mut Strings) -> GMRef<Function> {
-        let existing = self.find(name, strings);
-        if existing.is_some() {
+        if let Some(existing) = self.find(name, strings) {
             return existing;
         }
-        let name = strings.make(name);
-        let idx = self.elems.len();
-        let func = Function { name };
-        self.elems.push(func);
-        GMRef::from(idx)
+        self.push(Function { name: strings.make(name) })
     }
 }
 
@@ -58,11 +53,14 @@ impl GMElement for Functions {
         } else {
             reader.chunk.length() / 12
         };
+        if i32::try_from(functions_count).is_err() {
+            bail!("Too many functions {functions_count}");
+        }
 
         let mut elems: Vec<Function> = vec_with_capacity(functions_count)?;
 
         for idx in 0..functions_count {
-            let function: Function = reader.read_elem_ctx(GMRef::from(idx))?;
+            let function: Function = reader.read_elem_ctx(GMRef::from_u32(idx))?;
             elems.push(function);
         }
 

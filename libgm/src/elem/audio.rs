@@ -41,11 +41,11 @@ impl GMElement for Audios {
             writer.write_u32(0xDEAD_C0DE);
         }
 
-        for (idx, audio) in self.elems.iter().enumerate() {
-            writer.patch_pointer_list(pointer_list_pos, idx)?;
+        for (gmref, audio) in self.element_refs() {
+            writer.patch_pointer_list(pointer_list_pos, gmref)?;
             writer.write_usize(audio.data.len())?;
             writer.write_bytes(&audio.data);
-            if idx != count - 1 {
+            if gmref.as_usize() != count - 1 {
                 writer.align(4);
             }
         }

@@ -22,7 +22,8 @@ pub struct RoomGameObject {
     pub image_index: Option<u32>,
     pub color: u32,
     pub rotation: f32,
-    pub pre_create_code: GMRef<Code>,
+    /// Set in WAD16+
+    pub pre_create_code: Option<GMRef<Code>>,
 }
 
 impl GMElement for RoomGameObject {
@@ -44,10 +45,10 @@ impl GMElement for RoomGameObject {
         let rotation = reader.read_f32()?; // {~~} FloatAsInt (negative zero handling stuff)
 
         // TODO: is that dependent on WAD or something else?
-        let pre_create_code: GMRef<Code> = if reader.version >= GMVersion::Wad16 {
-            reader.read_resource_by_id()?
+        let pre_create_code = if reader.version >= GMVersion::Wad16 {
+            Some(reader.read_resource_by_id()?)
         } else {
-            GMRef::none()
+            None
         };
 
         Ok(Self {
@@ -79,7 +80,8 @@ impl GMElement for RoomGameObject {
         writer.write_u32(self.color);
         writer.write_f32(self.rotation);
         if writer.version() >= GMVersion::Wad16 {
-            writer.write_resource_id(self.pre_create_code);
+            let code = self.pre_create_code.ok_or("Pre-Create code not set in WAD16+")?;
+            writer.write_resource_id(code);
         }
         Ok(())
     }

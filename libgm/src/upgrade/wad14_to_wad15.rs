@@ -18,7 +18,7 @@ pub fn wad14_to_wad15(data: &mut GMData) -> Result<()> {
     if data.meta.version >= GMVersion::Wad15 {
         bail!("Data with version {} is already WAD15+", data.meta.version);
     }
-    for idx in 0..data.codes.len() {
+    for idx in 0..data.codes.elems.len() {
         let code = &data.codes.elems[idx];
         let arg_count = get_arg_count(code, data)? as u16;
         println!("{} has argc {arg_count}", code.name.display(&data.strings));
@@ -27,7 +27,7 @@ pub fn wad14_to_wad15(data: &mut GMData) -> Result<()> {
             arg_count,
             weird_local_flag: false,
             execution_offset: 0,
-            parent: GMRef::none(),
+            parent: None,
         };
         // reborrow because of woke
         let code = &mut data.codes.elems[idx];
@@ -104,7 +104,7 @@ fn fix_undertale(data: &mut GMData) {
     let Ok(script) = data.scripts.by_name("SCR_TEXTTYPE", &data.strings) else {
         return;
     };
-    let Ok(code) = data.codes.by_ref_mut(script.code) else {
+    let Ok(code) = data.codes.by_opt_ref_mut(script.code) else {
         return;
     };
 

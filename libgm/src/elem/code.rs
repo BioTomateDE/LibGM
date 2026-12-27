@@ -72,14 +72,14 @@ impl GMElement for Codes {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         // This can happen with YYC.
         if reader.chunk.is_empty() {
-            return Ok(Self { elems: vec![] });
+            return Ok(Self { elems: Vec::new() });
         }
 
         let pointers: Vec<u32> = reader.read_simple_list()?;
         let count: usize = pointers.len();
 
         let Some(&first_pos) = pointers.first() else {
-            return Ok(Self { elems: vec![] });
+            return Ok(Self { elems: Vec::new() });
         };
         reader.cur_pos = first_pos;
 
@@ -125,19 +125,19 @@ impl GMElement for Codes {
                     arg_count,
                     weird_local_flag,
                     execution_offset,
-                    parent: GMRef::none(),
+                    parent: None,
                 };
                 modern_data = Some(data);
             }
 
-            elems.push(Code { name, instructions: vec![], modern_data });
+            elems.push(Code { name, instructions: Vec::new(), modern_data });
 
             instructions_ranges.push((instructions_start_pos, instructions_end_pos));
             last_code_entry_pos = reader.cur_pos;
         }
 
-        for (i, (start, end)) in instructions_ranges.into_iter().enumerate() {
-            let code: &mut Code = &mut elems[i];
+        for (idx, (start, end)) in instructions_ranges.into_iter().enumerate() {
+            let code: &mut Code = &mut elems[idx];
             let length = end - start;
 
             // If WAD15+ and the instructions pointer is known, then it's a child code entry
@@ -145,7 +145,7 @@ impl GMElement for Codes {
                 && let Some(parent_code) = codes_by_pos.get(&start)
                 && let Some(data) = &mut code.modern_data
             {
-                data.parent = *parent_code;
+                data.parent = Some(*parent_code);
                 continue;
             }
 
@@ -155,7 +155,7 @@ impl GMElement for Codes {
 
             if length > 0 {
                 // Update information to mark this entry as the root (if we have at least 1 instruction)
-                codes_by_pos.insert(start, i.into());
+                codes_by_pos.insert(start, GMRef::from_u32(idx as u32));
             }
 
             while reader.cur_pos < end {
@@ -187,8 +187,8 @@ impl GMElement for Codes {
 
         // WAD < 15 my beloved
         if writer.version() < GMVersion::Wad15 {
-            for (i, code) in self.elems.iter().enumerate() {
-                writer.patch_pointer_list(pointer_list_pos, i)?;
+            for (gmref, code) in self.element_refs() {
+                writer.patch_pointer_list(pointer_list_pos, gmref)?;
                 writer.write_gm_string(code.name)?;
                 let length_placeholder_pos = writer.pos();
                 writer.write_u32(0xDEAD_C0DE);
@@ -209,7 +209,7 @@ impl GMElement for Codes {
         let mut instructions_ranges: Vec<(u32, u32)> = Vec::with_capacity(self.elems.len());
 
         for (i, code) in self.elems.iter().enumerate() {
-            if !code.is_root() {
+            if code.parent().is_some() {
                 // If this is a child code entry, don't write instructions; just repeat last pointer
                 let prev_range =
                     instructions_ranges.last().ok_or("First code entry is a child code entry")?;
@@ -225,9 +225,9 @@ impl GMElement for Codes {
             instructions_ranges.push((start, end));
         }
 
-        for (i, code) in self.elems.iter().enumerate() {
-            writer.patch_pointer_list(pointer_list_pos, i)?;
-            let (start, end) = instructions_ranges[i];
+        for (gmref, code) in self.element_refs() {
+            writer.patch_pointer_list(pointer_list_pos, gmref)?;
+            let (start, end) = instructions_ranges[gmref.as_usize()];
             let length: u32 = end - start;
             let data: &ModernCodeData = code.modern_data.as_ref().ok_or_else(|| {
                 format!("Code WAD15+ data not set in version {}", writer.version())
@@ -872,7 +872,7 @@ fn write_variable_occurrence(
 
     let var = writer.gm_data.variables.by_ref(variable_ref)?;
     // Since the variable resolved successfully, we don't have to check bounds again.
-    let occurrences = &mut writer.variable_occurrences[variable_ref.index as usize];
+    let occurrences = &mut writer.variable_occurrences[variable_ref.as_usize()];
     let last: Option<u32> = occurrences.last().copied();
 
     let ref_type_raw = u32::from(ref_type.encode());
@@ -894,7 +894,7 @@ fn write_variable_occurrence(
     // This value will be overwritten by the above code, unless this is the last occurrence of that variable.
     // This is exactly what we want: the last value of the occurrence chain needs to store the name string id (since there is no next occurrence offset).
     let ref_type_raw = ref_type.encode() as u32;
-    let name_string_id = var.name.index as u32;
+    let name_string_id = var.name.as_u32();
     writer.write_u32(name_string_id | ref_type_raw << 24);
 
     Ok(())
@@ -908,7 +908,7 @@ fn write_function_occurrence(
     // see write_variable_occurrence for comments
 
     let func = writer.gm_data.functions.by_ref(func_ref)?;
-    let occurrences = &mut writer.function_occurrences[func_ref.index as usize];
+    let occurrences = &mut writer.function_occurrences[func_ref.as_usize()];
     let last: Option<u32> = occurrences.last().copied();
     occurrences.push(occurrence_pos);
 
@@ -920,7 +920,7 @@ fn write_function_occurrence(
         writer.patch_u32(offset, last_occurrence_pos + 4)?;
     }
 
-    writer.write_u32(func.name.index as u32);
+    writer.write_u32(func.name.as_u32());
     Ok(())
 }
 

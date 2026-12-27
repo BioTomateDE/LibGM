@@ -119,7 +119,8 @@ fn disassemble_codes(code_idents: &[String], data: &GMData) -> Result<()> {
     let last_idx = code_idents.len() - 1;
     for (idx, code_ident) in code_idents.iter().enumerate() {
         let code: &Code = if let Ok(index) = code_ident.parse::<u32>() {
-            data.codes.by_ref(GMRef::from(index))?
+            let Some(gmref) = GMRef::try_from_u32(index) else { bail!("Bad code ID {index}") };
+            data.codes.by_ref(gmref)?
         } else {
             data.codes.by_name(code_ident, &data.strings)?
         };

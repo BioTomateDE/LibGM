@@ -52,19 +52,19 @@ impl AssetReference {
         let ty = (raw >> 24) as u8;
         let id = raw as i32 & 0xFF_FFFF;
         Ok(match ty {
-            0 => Self::Object(GMRef::new(id)),
-            1 => Self::Sprite(GMRef::new(id)),
-            2 => Self::Sound(GMRef::new(id)),
-            3 => Self::Room(GMRef::new(id)),
-            4 => Self::Path(GMRef::new(id)),
-            5 => Self::Script(GMRef::new(id)),
-            6 => Self::Font(GMRef::new(id)),
-            7 => Self::Timeline(GMRef::new(id)),
-            8 => Self::Shader(GMRef::new(id)),
-            9 => Self::Sequence(GMRef::new(id)),
-            10 => Self::AnimationCurve(GMRef::new(id)),
-            11 => Self::ParticleSystem(GMRef::new(id)),
-            13 => Self::Tileset(GMRef::new(id)),
+            0 => Self::Object(GMRef::from_i32(id)),
+            1 => Self::Sprite(GMRef::from_i32(id)),
+            2 => Self::Sound(GMRef::from_i32(id)),
+            3 => Self::Room(GMRef::from_i32(id)),
+            4 => Self::Path(GMRef::from_i32(id)),
+            5 => Self::Script(GMRef::from_i32(id)),
+            6 => Self::Font(GMRef::from_i32(id)),
+            7 => Self::Timeline(GMRef::from_i32(id)),
+            8 => Self::Shader(GMRef::from_i32(id)),
+            9 => Self::Sequence(GMRef::from_i32(id)),
+            10 => Self::AnimationCurve(GMRef::from_i32(id)),
+            11 => Self::ParticleSystem(GMRef::from_i32(id)),
+            13 => Self::Tileset(GMRef::from_i32(id)),
             14 => Self::Instance(InstanceID(id)),
             _ => bail!("Invalid asset type {ty}"),
         })
@@ -78,19 +78,19 @@ impl AssetReference {
         let ty = (raw >> 24) as u8;
         let id = raw as i32 & 0xFF_FFFF;
         Ok(match ty {
-            0 => Self::Object(GMRef::new(id)),
-            1 => Self::Sprite(GMRef::new(id)),
-            2 => Self::Sound(GMRef::new(id)),
-            3 => Self::Room(GMRef::new(id)),
-            4 => Self::Tileset(GMRef::new(id)),
-            5 => Self::Path(GMRef::new(id)),
-            6 => Self::Script(GMRef::new(id)),
-            7 => Self::Font(GMRef::new(id)),
-            8 => Self::Timeline(GMRef::new(id)),
-            10 => Self::Shader(GMRef::new(id)),
-            11 => Self::Sequence(GMRef::new(id)),
-            12 => Self::AnimationCurve(GMRef::new(id)),
-            13 => Self::ParticleSystem(GMRef::new(id)),
+            0 => Self::Object(GMRef::from_i32(id)),
+            1 => Self::Sprite(GMRef::from_i32(id)),
+            2 => Self::Sound(GMRef::from_i32(id)),
+            3 => Self::Room(GMRef::from_i32(id)),
+            4 => Self::Tileset(GMRef::from_i32(id)),
+            5 => Self::Path(GMRef::from_i32(id)),
+            6 => Self::Script(GMRef::from_i32(id)),
+            7 => Self::Font(GMRef::from_i32(id)),
+            8 => Self::Timeline(GMRef::from_i32(id)),
+            10 => Self::Shader(GMRef::from_i32(id)),
+            11 => Self::Sequence(GMRef::from_i32(id)),
+            12 => Self::AnimationCurve(GMRef::from_i32(id)),
+            13 => Self::ParticleSystem(GMRef::from_i32(id)),
             14 => Self::Instance(InstanceID(id)),
             _ => bail!("Invalid asset type {ty}"),
         })
@@ -151,23 +151,23 @@ impl AssetReference {
     /// The u24 asset id (aka index) of this asset reference.
     #[must_use]
     pub const fn asset_id(self) -> u32 {
-        (match self {
-            Self::Object(gm_ref) => gm_ref.index,
-            Self::Sprite(gm_ref) => gm_ref.index,
-            Self::Sound(gm_ref) => gm_ref.index,
-            Self::Room(gm_ref) => gm_ref.index,
-            Self::Tileset(gm_ref) => gm_ref.index,
-            Self::Path(gm_ref) => gm_ref.index,
-            Self::Script(gm_ref) => gm_ref.index,
-            Self::Font(gm_ref) => gm_ref.index,
-            Self::Timeline(gm_ref) => gm_ref.index,
-            Self::Shader(gm_ref) => gm_ref.index,
-            Self::Sequence(gm_ref) => gm_ref.index,
-            Self::AnimationCurve(gm_ref) => gm_ref.index,
-            Self::ParticleSystem(gm_ref) => gm_ref.index,
-            Self::Instance(inst) => inst.0,
-            Self::Function(gm_ref) => gm_ref.index,
-        }) as u32
+        match self {
+            Self::Object(gm_ref) => gm_ref.as_u32(),
+            Self::Sprite(gm_ref) => gm_ref.as_u32(),
+            Self::Sound(gm_ref) => gm_ref.as_u32(),
+            Self::Room(gm_ref) => gm_ref.as_u32(),
+            Self::Tileset(gm_ref) => gm_ref.as_u32(),
+            Self::Path(gm_ref) => gm_ref.as_u32(),
+            Self::Script(gm_ref) => gm_ref.as_u32(),
+            Self::Font(gm_ref) => gm_ref.as_u32(),
+            Self::Timeline(gm_ref) => gm_ref.as_u32(),
+            Self::Shader(gm_ref) => gm_ref.as_u32(),
+            Self::Sequence(gm_ref) => gm_ref.as_u32(),
+            Self::AnimationCurve(gm_ref) => gm_ref.as_u32(),
+            Self::ParticleSystem(gm_ref) => gm_ref.as_u32(),
+            Self::Instance(inst) => inst.0 as u32,
+            Self::Function(gm_ref) => gm_ref.as_u32(),
+        }
     }
 
     /// The normalized (2024.4+) serialized form of this asset reference.

@@ -10,7 +10,7 @@ use crate::wad::GMVersion;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Tiles {
     pub tileset: GMRef<Tileset>,
     /// Flattened 2D Array. Access using `tile_data[row + width * col]`

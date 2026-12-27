@@ -253,13 +253,13 @@ impl Default for GeneralInfo {
         Self {
             debugger_enabled: false,
             wad_version: 17,
-            runner_file_name: GMRef::none(),
-            config: GMRef::none(), // should be "Default"
+            runner_file_name: GMRef::from_i32(0),
+            config: GMRef::from_i32(0), // should be "Default"
             last_instance_id: 100_000,
             last_tile_id: 10_000_000,
             game_id: 1337,
             directplay_guid: Blob([0u8; 16]),
-            game_name: GMRef::none(),
+            game_name: GMRef::from_i32(0),
             ide_version: IdeVersion::GMS2,
             window_width: 1337,
             window_height: 1337,
@@ -267,7 +267,7 @@ impl Default for GeneralInfo {
             license_crc32: 69420,
             license_md5: Blob([69; 16]),
             creation_timestamp: 0,
-            display_name: GMRef::none(),
+            display_name: GMRef::from_i32(0),
             function_classifications: FunctionClassifications::empty(),
             steam_appid: 0,
             debugger_port: 0,

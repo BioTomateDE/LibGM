@@ -4,7 +4,6 @@ mod kerning;
 
 pub use self::glyph::Glyph;
 pub use self::kerning::Kerning;
-
 use crate::elem::GMElement;
 use crate::elem::texture_page_item::TexturePageItem;
 use crate::prelude::*;

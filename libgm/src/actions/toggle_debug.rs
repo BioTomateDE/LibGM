@@ -84,10 +84,10 @@ fn toggle_debug(data: &mut GMData, enable: bool) -> Result<()> {
 
 fn find_debug(
     data: &GMData,
-    code_ref: GMRef<Code>,
+    code_ref: Option<GMRef<Code>>,
     instance_type: InstanceType,
 ) -> Result<(usize, bool)> {
-    let code = data.codes.by_ref(code_ref)?;
+    let code = data.codes.by_opt_ref(code_ref)?;
 
     for i in 0..code.instructions.len() - 1 {
         let potential_push: &Instruction = &code.instructions[i];
@@ -124,7 +124,7 @@ fn find_debug(
 
 fn replace_debug(
     data: &mut GMData,
-    code_ref: GMRef<Code>,
+    code_ref: Option<GMRef<Code>>,
     enable: bool,
     instance_type: InstanceType,
 ) -> Result<()> {
@@ -136,7 +136,7 @@ fn replace_debug(
     }
 
     // Enable/disable debug mode.
-    let code: &mut Code = data.codes.by_ref_mut(code_ref)?;
+    let code: &mut Code = data.codes.by_opt_ref_mut(code_ref)?;
     let integer = i16::from(enable);
     code.instructions[instruction_index] = Instruction::PushImmediate { integer };
     Ok(())

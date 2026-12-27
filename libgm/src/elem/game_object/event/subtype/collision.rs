@@ -18,11 +18,16 @@ pub struct Collision {
 
 impl EventSubtype for Collision {
     fn decode(object_id: i32) -> Result<Self> {
-        Ok(Self::new(GMRef::new(object_id)))
+        if let Some(gmref) = GMRef::try_from_i32(object_id) {
+            Ok(Self::new(gmref))
+        } else {
+            // TODO: should this be supported via `Option<GMRef<GameObject>>`?
+            bail!("Object ID is -1")
+        }
     }
 
     fn encode(self) -> i32 {
-        self.object.index
+        self.object.as_i32()
     }
 }
 
@@ -31,17 +36,5 @@ impl Collision {
     #[must_use]
     pub const fn new(game_object_ref: GMRef<GameObject>) -> Self {
         Self { object: game_object_ref }
-    }
-}
-
-impl From<GMRef<GameObject>> for Collision {
-    fn from(game_object_ref: GMRef<GameObject>) -> Self {
-        Self::new(game_object_ref)
-    }
-}
-
-impl From<Collision> for GMRef<GameObject> {
-    fn from(collision: Collision) -> Self {
-        collision.object
     }
 }

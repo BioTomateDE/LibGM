@@ -13,6 +13,7 @@ use crate::elem::texture_page_item::TexturePageItem;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
 use crate::util::assert::assert_int;
+use crate::util::init::safe_filled_vec;
 use crate::util::init::vec_with_capacity;
 use crate::wad::Blob;
 use crate::wad::GMRef;
@@ -56,15 +57,15 @@ pub struct Sprite {
     pub sep_masks: SepMaskType,
     pub origin_x: i32,
     pub origin_y: i32,
-    pub textures: Vec<GMRef<TexturePageItem>>,
+    pub textures: Vec<Option<GMRef<TexturePageItem>>>,
     pub collision_masks: Vec<MaskEntry>,
     pub special_fields: Option<Special>,
 }
 
 impl Sprite {
-    /// The textures of this sprite that are not [`GMRef::none`].
+    /// The textures of this sprite that are not [`None`].
     pub fn textures(&self) -> impl Iterator<Item = GMRef<TexturePageItem>> {
-        self.textures.iter().copied().filter(|gmref| gmref.is_some())
+        self.textures.iter().copied().flatten()
     }
 }
 
@@ -90,7 +91,7 @@ impl GMComplexElement for Sprite {
         let sep_masks: SepMaskType = reader.read_enum()?;
         let origin_x = reader.read_i32()?;
         let origin_y = reader.read_i32()?;
-        let mut textures: Vec<GMRef<TexturePageItem>> = Vec::new();
+        let mut textures: Vec<Option<GMRef<TexturePageItem>>> = Vec::new();
         let mut collision_masks: Vec<MaskEntry> = Vec::new();
         let mut special_fields: Option<Special> = None;
 
@@ -113,7 +114,7 @@ impl GMComplexElement for Sprite {
             let special_data: SpecialData = match &special_sprite_type {
                 0 => {
                     // Normal
-                    textures = Self::read_texture_list(reader)?;
+                    textures = read_texture_list(reader)?;
                     // Read mask data
                     let mut mask_width = width;
                     let mut mask_height = height;
@@ -135,7 +136,7 @@ impl GMComplexElement for Sprite {
                         bail!("Invalid SWF version {swf_version} for Sprite {name:?}");
                     }
                     if swf_version == 8 {
-                        textures = Self::read_texture_list(reader)?;
+                        textures = read_texture_list(reader)?;
                     }
 
                     // Read YYSWF
@@ -161,7 +162,7 @@ impl GMComplexElement for Sprite {
                     // Spine
                     reader.align(4)?;
                     if reader.version >= GMVersion::GM2023_1 {
-                        textures = Self::read_texture_list(reader)?;
+                        textures = read_texture_list(reader)?;
                     }
 
                     let spine_version = reader.read_i32()?;
@@ -266,7 +267,7 @@ impl GMComplexElement for Sprite {
             // Normal sprite
             reader.cur_pos -= 4; // Unread the not -1
             // Read into `textures`
-            textures = Self::read_texture_list(reader)?;
+            textures = read_texture_list(reader)?;
             // Read mask data
             let mut mask_width = width;
             let mut mask_height = height;
@@ -315,7 +316,7 @@ impl GMComplexElement for Sprite {
         writer.write_i32(self.origin_x);
         writer.write_i32(self.origin_y);
         if self.special_fields.is_none() {
-            Self::build_texture_list(writer, &self.textures)?;
+            build_texture_list(writer, &self.textures)?;
             self.build_mask_data(writer, &self.collision_masks)?;
             return Ok(());
         }
@@ -350,13 +351,13 @@ impl GMComplexElement for Sprite {
 
         match &special_fields.data {
             SpecialData::Normal => {
-                Self::build_texture_list(writer, &self.textures)?;
+                build_texture_list(writer, &self.textures)?;
                 self.build_mask_data(writer, &self.collision_masks)?;
             }
             SpecialData::Swf(swf) => {
                 writer.write_i32(swf.swf_version);
                 if swf.swf_version == 8 {
-                    Self::build_texture_list(writer, &self.textures)?;
+                    build_texture_list(writer, &self.textures)?;
                 }
                 writer.align(4);
                 writer.write_usize(swf.jpeg_table.len())?; // Can be unset?
@@ -454,27 +455,6 @@ impl GMComplexElement for Sprite {
 }
 
 impl Sprite {
-    fn read_texture_list(reader: &mut DataReader) -> Result<Vec<GMRef<TexturePageItem>>> {
-        let count = reader.read_count("Sprite texture")?;
-        let ctx = || format!("reading {count} Sprite textures");
-        let mut textures: Vec<GMRef<TexturePageItem>> = vec_with_capacity(count).ctx(ctx)?;
-        for _ in 0..count {
-            textures.push(reader.read_gm_texture().ctx(ctx)?);
-        }
-        Ok(textures)
-    }
-
-    fn build_texture_list(
-        writer: &mut DataWriter,
-        texture_list: &Vec<GMRef<TexturePageItem>>,
-    ) -> Result<()> {
-        writer.write_usize(texture_list.len())?;
-        for &texture_page_item_ref in texture_list {
-            writer.write_gm_texture(texture_page_item_ref)?;
-        }
-        Ok(())
-    }
-
     fn build_mask_data(&self, writer: &mut DataWriter, masks: &Vec<MaskEntry>) -> Result<()> {
         let count = masks.len() as u32;
         writer.write_u32(count);
@@ -542,6 +522,28 @@ pub struct MaskEntry {
     pub data: Blob<Vec<u8>>,
     pub width: u32,
     pub height: u32,
+}
+
+fn read_texture_list(reader: &mut DataReader) -> Result<Vec<Option<GMRef<TexturePageItem>>>> {
+    let count = reader.read_count("Sprite texture")?;
+    let ctx = || format!("reading {count} sprite textures");
+    let mut textures: Vec<Option<GMRef<TexturePageItem>>> =
+        safe_filled_vec(None, count).ctx(ctx)?;
+    for i in 0..count {
+        textures[i as usize] = reader.read_gm_texture_opt().ctx(ctx)?;
+    }
+    Ok(textures)
+}
+
+fn build_texture_list(
+    writer: &mut DataWriter,
+    texture_list: &Vec<Option<GMRef<TexturePageItem>>>,
+) -> Result<()> {
+    writer.write_usize(texture_list.len())?;
+    for &texture_ref_opt in texture_list {
+        writer.write_gm_texture_opt(texture_ref_opt)?;
+    }
+    Ok(())
 }
 
 fn read_mask_data(reader: &mut DataReader, width: u32, height: u32) -> Result<Vec<MaskEntry>> {

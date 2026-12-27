@@ -403,42 +403,90 @@ pub trait GMChunk: GMElement + Default {
 /// All chunk elements that represent a collection of elements should implement
 /// this trait. The only exceptions are `GEN8` and `OPTN`.
 pub trait GMListChunk: GMChunk {
+    /// The element contained by this chunk.
     // usually also GMElement
     type Element;
 
+    /// An iterator over all elements in this chunk that are not null.
+    ///
+    /// Be careful using `.enumerate()` on this; as it might not match up with
+    /// the `GMRef` indices since elements removed by GMAC are skipped.
     fn elements(&self) -> impl Iterator<Item = &Self::Element> {
         self.element_refs().map(|(_ref, elem)| elem)
     }
 
-    fn element_refs(&self) -> impl Iterator<Item = (GMRef<Self::Element>, &Self::Element)>;
-
+    /// An iterator over mutable references to all elements in this chunk that are not null.
+    ///
+    /// Be careful using `.enumerate()` on this; as it might not match up with
+    /// the `GMRef` indices since elements removed by GMAC are skipped.
     fn elements_mut(&mut self) -> impl Iterator<Item = &mut Self::Element> {
         self.element_refs_mut().map(|(_ref, elem)| elem)
     }
 
+    /// An iterator of elements and their corresponding [`GMRef`]s.
+    fn element_refs(&self) -> impl Iterator<Item = (GMRef<Self::Element>, &Self::Element)>;
+
+    /// An iterator over mutable references to all elements in this chunk that are not null
+    /// and their corresponding [`GMRef`].
     fn element_refs_mut(
         &mut self,
     ) -> impl Iterator<Item = (GMRef<Self::Element>, &mut Self::Element)>;
 
+    /// The element referenced by the provided [`GMRef`].
+    ///
+    /// This may fail if the `GMRef` is out of the list bounds or the specified element
+    /// is null (removed by GMAC). The latter is only possible for [`GMAssetListChunk`]s.
     fn by_ref(&self, gm_ref: GMRef<Self::Element>) -> Result<&Self::Element>;
 
+    /// Mutable access to the element referenced by the provided [`GMRef`].
+    ///
+    /// This may fail if the `GMRef` is out of the list bounds or the specified element
+    /// is null (removed by GMAC). The latter is only possible for [`GMAssetListChunk`]s.
     fn by_ref_mut(&mut self, gm_ref: GMRef<Self::Element>) -> Result<&mut Self::Element>;
 
+    /// The element referenced by the provided <code>[Option]&lt;[GMRef]&gt;</code>.
+    ///
+    /// This may fail if the `Option<GMRef>` is [`None`], the `GMRef` is out of the list bounds,
+    /// or if the specified element is null (removed by GMAC). The latter is only possible for [`GMAssetListChunk`]s.
+    fn by_opt_ref(&self, gm_ref: Option<GMRef<Self::Element>>) -> Result<&Self::Element>;
+
+    /// Mutable access to the element referenced by the provided <code>[Option]&lt;[GMRef]&gt;</code>.
+    ///
+    /// This may fail if the `Option<GMRef>` is [`None`], the `GMRef` is out of the list bounds,
+    /// or if the specified element is null (removed by GMAC). The latter is only possible for [`GMAssetListChunk`]s.
+    fn by_opt_ref_mut(
+        &mut self,
+        gm_ref: Option<GMRef<Self::Element>>,
+    ) -> Result<&mut Self::Element>;
+
+    /// Adds an element to the end of the list and returns a [`GMRef`] to it.
     fn push(&mut self, element: Self::Element) -> GMRef<Self::Element>;
 
+    /// The number of elements contained in this chunk.
+    ///
+    /// The count is truncated from a [`usize`] to a [`u32`] since
+    /// GameMaker data files break when crossing the 2 GB anyway.
+    /// If you need the *real* count, consider using `.elems.len()`.
     #[must_use]
-    fn len(&self) -> usize;
+    fn len(&self) -> u32;
 
+    /// Whether the element count is zero.
     #[must_use]
     fn is_empty(&self) -> bool {
         self.len() == 0
     }
 }
 
+/// A [`GMListChunk`] which stores `Vec<Self::Element>` instead of `Vec<Option<Self::Element>>`.
+///
+/// This is usually the case for resources that are not high-level assets (e.g. strings, codes, audios)
+/// since GMAC generates them and therefore does not need to null out unused elements.
 pub trait GMDirectListChunk: GMListChunk {
+    /// The vector which stores the elements.
     #[must_use]
     fn all_elements(&self) -> &Vec<Self::Element>;
 
+    /// Mutable access to the vector which stores the elements.
     #[must_use]
     fn all_elements_mut(&mut self) -> &mut Vec<Self::Element>;
 }
@@ -447,14 +495,28 @@ pub trait GMDirectListChunk: GMListChunk {
 ///
 /// Assets are high-level resources with a unique name.
 /// They are globally referencable in GML source code.
-/// Asset pointers in the chunk pointer list can be zero/null in 2024.14+ because GMAC removes (nulls out) unused assets.
+/// Asset pointers in the chunk pointer list can be zero/null in
+/// 2024.14+ because GMAC removes (nulls out) unused assets.
 pub trait GMAssetListChunk: GMListChunk<Element: GMNamedElement> {
+    /// The vector which stores the elements (nullable; therefore wrapped in `Option`).
     #[must_use]
     fn all_elements(&self) -> &Vec<Option<Self::Element>>;
 
+    /// Mutable access to the vector which stores the elements (nullable; therefore wrapped in `Option`).
     #[must_use]
     fn all_elements_mut(&mut self) -> &mut Vec<Option<Self::Element>>;
 
+    /// The (first) element with the corresponding name, if there is one.
+    fn by_name(&self, name: &str, gm_strings: &Strings) -> Result<&Self::Element> {
+        self.ref_by_name(name, gm_strings).and_then(|elem| self.by_ref(elem))
+    }
+
+    /// Mutable access to the (first) element with the corresponding name, if there is one.
+    fn by_name_mut(&mut self, name: &str, gm_strings: &Strings) -> Result<&mut Self::Element> {
+        self.ref_by_name(name, gm_strings).and_then(|elem| self.by_ref_mut(elem))
+    }
+
+    /// A [`GMRef`] to the (first) element with the corresponding name, if there is one.
     fn ref_by_name(&self, name: &str, gm_strings: &Strings) -> Result<GMRef<Self::Element>> {
         for (gm_ref, elem) in self.element_refs() {
             let elem_name: &String = elem.name(gm_strings)?;
@@ -462,18 +524,11 @@ pub trait GMAssetListChunk: GMListChunk<Element: GMNamedElement> {
                 return Ok(gm_ref);
             }
         }
-        Err(err!(
+        // Bypass the `new_cold`; this is allowed to fail
+        Err(Error::new(format!(
             "Could not find {} with name {name:?}",
             crate::util::fmt::typename::<Self::Element>(),
-        ))
-    }
-
-    fn by_name(&self, name: &str, gm_strings: &Strings) -> Result<&Self::Element> {
-        self.ref_by_name(name, gm_strings).and_then(|elem| self.by_ref(elem))
-    }
-
-    fn by_name_mut(&mut self, name: &str, gm_strings: &Strings) -> Result<&mut Self::Element> {
-        self.ref_by_name(name, gm_strings).and_then(|elem| self.by_ref_mut(elem))
+        )))
     }
 }
 
@@ -487,13 +542,18 @@ macro_rules! gm_list_chunk {
             type Element = $elem_type;
 
             fn element_refs(&self) -> impl Iterator<Item = (GMRef<Self::Element>, &Self::Element)> {
-                self.elems.iter().enumerate().map(|(idx, elem)| (GMRef::from(idx), elem))
+                _ = i32::try_from(self.elems.len()).expect("too many damn elements");
+                self.elems.iter().enumerate().map(|(idx, elem)| (GMRef::from_i32(idx as i32), elem))
             }
 
             fn element_refs_mut(
                 &mut self,
             ) -> impl Iterator<Item = (GMRef<Self::Element>, &mut Self::Element)> {
-                self.elems.iter_mut().enumerate().map(|(idx, elem)| (GMRef::from(idx), elem))
+                _ = i32::try_from(self.elems.len()).expect("too many damn elements");
+                self.elems
+                    .iter_mut()
+                    .enumerate()
+                    .map(|(idx, elem)| (GMRef::from_i32(idx as i32), elem))
             }
 
             fn by_ref(&self, gm_ref: GMRef<Self::Element>) -> Result<&Self::Element> {
@@ -504,14 +564,43 @@ macro_rules! gm_list_chunk {
                 gm_ref.resolve_mut(&mut self.elems)
             }
 
-            fn push(&mut self, element: Self::Element) -> GMRef<Self::Element> {
-                let gmref = GMRef::from(self.elems.len());
-                self.elems.push(element);
-                gmref
+            fn by_opt_ref(
+                &self,
+                gm_ref_opt: Option<GMRef<Self::Element>>,
+            ) -> Result<&Self::Element> {
+                if let Some(gm_ref) = gm_ref_opt {
+                    gm_ref.resolve(&self.elems)
+                } else {
+                    bail!(
+                        "Cannot resolve null {} resource reference",
+                        crate::util::fmt::typename::<Self::Element>()
+                    );
+                }
             }
 
-            fn len(&self) -> usize {
-                self.elems.len()
+            fn by_opt_ref_mut(
+                &mut self,
+                gm_ref_opt: Option<GMRef<Self::Element>>,
+            ) -> Result<&mut Self::Element> {
+                if let Some(gm_ref) = gm_ref_opt {
+                    gm_ref.resolve_mut(&mut self.elems)
+                } else {
+                    bail!(
+                        "Cannot resolve null {} resource reference",
+                        crate::util::fmt::typename::<Self::Element>()
+                    );
+                }
+            }
+
+            fn push(&mut self, element: Self::Element) -> GMRef<Self::Element> {
+                let index = i32::try_from(self.elems.len()).expect("too many damn elements");
+                let gm_ref = GMRef::from_i32(index); // can never be -1
+                self.elems.push(element);
+                gm_ref
+            }
+
+            fn len(&self) -> u32 {
+                self.elems.len() as u32
             }
         }
 
@@ -537,19 +626,21 @@ macro_rules! gm_asset_list_chunk {
             type Element = $elem_type;
 
             fn element_refs(&self) -> impl Iterator<Item = (GMRef<Self::Element>, &Self::Element)> {
+                _ = i32::try_from(self.elems.len()).expect("too many damn elements");
                 self.elems
                     .iter()
                     .enumerate()
-                    .filter_map(|(idx, elem)| Some((GMRef::from(idx), elem.as_ref()?)))
+                    .filter_map(|(idx, elem)| Some((GMRef::from_i32(idx as i32), elem.as_ref()?)))
             }
 
             fn element_refs_mut(
                 &mut self,
             ) -> impl Iterator<Item = (GMRef<Self::Element>, &mut Self::Element)> {
+                _ = i32::try_from(self.elems.len()).expect("too many damn elements");
                 self.elems
                     .iter_mut()
                     .enumerate()
-                    .filter_map(|(idx, elem)| Some((idx.into(), elem.as_mut()?)))
+                    .filter_map(|(idx, elem)| Some((GMRef::from_i32(idx as i32), elem.as_mut()?)))
             }
 
             fn by_ref(&self, gm_ref: GMRef<Self::Element>) -> Result<&Self::Element> {
@@ -560,14 +651,43 @@ macro_rules! gm_asset_list_chunk {
                 gm_ref.opt_resolve_mut(&mut self.elems)
             }
 
-            fn push(&mut self, element: Self::Element) -> GMRef<Self::Element> {
-                let gmref = GMRef::from(self.elems.len());
-                self.elems.push(Some(element));
-                gmref
+            fn by_opt_ref(
+                &self,
+                gm_ref_opt: Option<GMRef<Self::Element>>,
+            ) -> Result<&Self::Element> {
+                if let Some(gm_ref) = gm_ref_opt {
+                    gm_ref.opt_resolve(&self.elems)
+                } else {
+                    bail!(
+                        "Cannot resolve null {} resource reference",
+                        crate::util::fmt::typename::<Self::Element>()
+                    );
+                }
             }
 
-            fn len(&self) -> usize {
-                self.elems.len()
+            fn by_opt_ref_mut(
+                &mut self,
+                gm_ref_opt: Option<GMRef<Self::Element>>,
+            ) -> Result<&mut Self::Element> {
+                if let Some(gm_ref) = gm_ref_opt {
+                    gm_ref.opt_resolve_mut(&mut self.elems)
+                } else {
+                    bail!(
+                        "Cannot resolve null {} resource reference",
+                        crate::util::fmt::typename::<Self::Element>()
+                    );
+                }
+            }
+
+            fn push(&mut self, element: Self::Element) -> GMRef<Self::Element> {
+                let index = i32::try_from(self.elems.len()).expect("too many damn elements");
+                let gm_ref = GMRef::from_i32(index); // can never be -1
+                self.elems.push(Some(element));
+                gm_ref
+            }
+
+            fn len(&self) -> u32 {
+                self.elems.len() as u32
             }
         }
 

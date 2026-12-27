@@ -65,9 +65,8 @@ fn slice_instructions_by_bytes(
 /// to identify the code entry name as well as local and argument count.
 pub fn disassemble_code(code: &Code, gm_data: &GMData) -> Result<String> {
     if let Some(modern) = &code.modern_data {
-        if modern.parent.is_some() {
-            let parent: &Code =
-                gm_data.codes.by_ref(modern.parent).ctx("resolving parent code entry")?;
+        if let Some(parent) = modern.parent {
+            let parent: &Code = gm_data.codes.by_ref(parent).ctx("resolving parent code entry")?;
             // can there be nested parents? cuz it only works for one layer rn
             let instrs = slice_instructions_by_bytes(&parent.instructions, modern.execution_offset)
                 .ctx("preparing to disassemble child code entry")?;
@@ -443,7 +442,7 @@ fn write_instance_type(
         InstanceType::Instance(instance_id) => {
             write!(buffer, "instance<{}>", instance_id.0);
         }
-        InstanceType::Local => write!(buffer, "local<{}>", variable_ref.index),
+        InstanceType::Local => write!(buffer, "local<{}>", variable_ref.as_u32()),
         InstanceType::Other => write!(buffer, "other"),
         InstanceType::All => write!(buffer, "all"),
         InstanceType::NoOne => write!(buffer, "noone"),
@@ -490,7 +489,7 @@ fn write_gm_string(
 ) -> Result<()> {
     let string: &String = gm_strings.by_ref(string_ref)?;
     write_literal_string(string, buffer);
-    write!(buffer, "@{}", string_ref.index);
+    write!(buffer, "@{}", string_ref.as_u32());
     Ok(())
 }
 

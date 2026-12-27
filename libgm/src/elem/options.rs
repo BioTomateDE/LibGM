@@ -6,7 +6,6 @@ mod old;
 
 pub use self::constant::OptionConstant;
 pub use self::flags::OptionFlags;
-
 use crate::elem::GMElement;
 use crate::elem::texture_page_item::TexturePageItem;
 use crate::prelude::*;
@@ -30,9 +29,9 @@ pub struct Options {
     pub frequency: u32,
     pub vertex_sync: i32,
     pub priority: i32,
-    pub back_image: GMRef<TexturePageItem>,
-    pub front_image: GMRef<TexturePageItem>,
-    pub load_image: GMRef<TexturePageItem>,
+    pub back_image: Option<GMRef<TexturePageItem>>,
+    pub front_image: Option<GMRef<TexturePageItem>>,
+    pub load_image: Option<GMRef<TexturePageItem>>,
     pub load_alpha: u32,
     pub constants: Vec<OptionConstant>,
 }

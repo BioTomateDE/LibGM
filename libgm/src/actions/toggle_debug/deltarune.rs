@@ -17,7 +17,7 @@ use crate::prelude::*;
 pub fn toggle(data: &mut GMData, enable: bool) -> Result<()> {
     log::debug!("Detected Deltarune Chapter 1/2/4");
     let obj = data.game_objects.by_name("obj_initializer2", &data.strings)?;
-    super::replace_debug(data, create_event(obj)?, enable, InstanceType::Global)?;
+    super::replace_debug(data, Some(create_event(obj)?), enable, InstanceType::Global)?;
 
     if !enable {
         return Ok(());
@@ -29,7 +29,7 @@ pub fn toggle(data: &mut GMData, enable: bool) -> Result<()> {
 
     // need to modify flag retrieval code (currently only used in chapter 4)
     let script = data.scripts.by_name("scr_flag_get", &data.strings)?;
-    let code = data.codes.by_ref(script.code)?;
+    let code = data.codes.by_opt_ref(script.code)?;
 
     let index: u32 = find_insertion_point(data, code)?;
 
@@ -46,7 +46,7 @@ pub fn toggle(data: &mut GMData, enable: bool) -> Result<()> {
     "#;
     let insertion: Vec<Instruction> = assemble_instructions(assembly, data)?;
 
-    let code = data.codes.by_ref_mut(script.code)?;
+    let code = data.codes.by_opt_ref_mut(script.code)?;
     insert_instructions(&mut code.instructions, index, &insertion)?;
     bail!(
         "TODO: debug activation for deltarune is currently broken (need to fix child gml_Script \

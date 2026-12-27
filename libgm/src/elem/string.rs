@@ -19,7 +19,9 @@ impl GMElement for Strings {
     // this includes methods like `deserialize_if_gm_version`.
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let pointers: Vec<u32> = reader.read_simple_list()?;
-
+        if i32::try_from(pointers.len()).is_err() {
+            bail!("Too many strings");
+        }
         let mut elems: Vec<String> = Vec::with_capacity(pointers.len());
 
         for (i, pointer) in pointers.into_iter().enumerate() {
@@ -27,7 +29,7 @@ impl GMElement for Strings {
                 reader.align(4)?;
             }
             reader.assert_pos(pointer, "String")?;
-            let gmref = GMRef::from(i);
+            let gmref = GMRef::from_u32(i as u32);
             reader.string_occurrences.insert(pointer + 4, gmref);
 
             let string_length = reader.read_u32()?;
@@ -50,11 +52,11 @@ impl GMElement for Strings {
             writer.write_u32(0xDEAD_C0DE);
         }
 
-        for (idx, string) in self.elems.iter().enumerate() {
+        for (gmref, string) in self.element_refs() {
             if writer.version() >= GMVersion::GMS2_3 {
                 writer.align(4);
             }
-            writer.patch_pointer_list(pointer_list_pos, idx)?;
+            writer.patch_pointer_list(pointer_list_pos, gmref)?;
             writer.write_u32(string.len() as u32);
             writer.resolve_pointer(string)?;
             writer.write_bytes(string.as_bytes());
@@ -83,12 +85,6 @@ impl Strings {
                 return gm_ref;
             }
         }
-        self.make_new(string.to_owned())
-    }
-
-    #[inline]
-    pub fn make_new(&mut self, string: String) -> GMRef<String> {
-        self.elems.push(string);
-        GMRef::from(self.len() - 1)
+        self.push(string.to_owned())
     }
 }

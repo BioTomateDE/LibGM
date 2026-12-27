@@ -253,19 +253,19 @@ impl Default for Room {
             border_y: 32,
             speed_x: -1,
             speed_y: -1,
-            object: GMRef::none(),
+            object: GMRef::from_i32(0),
         };
 
         Self {
-            name: GMRef::none(), // "room{idx}"
-            caption: GMRef::none(),
+            name: GMRef::from_i32(0), // "room{idx}"
+            caption: GMRef::from_i32(0),
             width: 640,
             height: 480,
             speed: 0,
             persistent: false,
             background_color: 0xFF00_0000,
             draw_background_color: false,
-            creation_code: GMRef::default(),
+            creation_code: GMRef::from_i32(0),
             flags: RoomFlags::ENABLE_VIEWS
                 | RoomFlags::CLEAR_VIEW_BACKGROUND
                 | RoomFlags::GM2

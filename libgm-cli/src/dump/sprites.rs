@@ -5,7 +5,8 @@ pub fn dump_sprites(data: &GMData) -> Result<()> {
     let dir_name = "sprites";
     std::fs::create_dir_all(dir_name).ctx_any("creating sprites directory")?;
 
-    let mut cached_texture_pages: Vec<Option<DynamicImage>> = vec![None; data.texture_pages.len()];
+    let mut cached_texture_pages: Vec<Option<DynamicImage>> =
+        vec![None; data.texture_pages.elems.len()];
 
     for sprite in data.sprites.elements() {
         sprite.validate_name(&data.strings).ctx_any("validating sprite name")?;
@@ -17,8 +18,8 @@ pub fn dump_sprites(data: &GMData) -> Result<()> {
                 continue;
             }
 
-            let texture = data.texture_page_items.by_ref(texture_ref)?;
-            let page_idx = texture.texture_page.index().unwrap();
+            let texture = data.texture_page_items.by_opt_ref(texture_ref)?;
+            let page_idx = texture.texture_page.as_usize();
 
             let page_image = if let Some(cached) = &cached_texture_pages[page_idx] {
                 cached

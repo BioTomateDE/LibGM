@@ -39,16 +39,16 @@ pub struct AudioGroup {
     /// GameMaker 2024.14 and above. ___
     /// Prior to 2024.14, audio groups were all numerically assigned filenames
     /// and all in the root directory.
-    pub path: GMRef<String>,
+    pub path: Option<GMRef<String>>,
 }
 
 impl GMElement for AudioGroup {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let name: GMRef<String> = reader.read_gm_string()?;
-        let path: GMRef<String> = if reader.version >= GMVersion::GM2024_14 {
-            reader.read_gm_string()?
+        let path = if reader.version >= GMVersion::GM2024_14 {
+            Some(reader.read_gm_string()?)
         } else {
-            GMRef::none()
+            None
         };
         Ok(Self { name, path })
     }
@@ -56,7 +56,7 @@ impl GMElement for AudioGroup {
     fn serialize(&self, writer: &mut DataWriter) -> Result<()> {
         writer.write_gm_string(self.name)?;
         if writer.version() >= GMVersion::GM2024_14 {
-            writer.write_gm_string(self.path)?;
+            writer.write_gm_string_opt(self.path)?;
         }
         Ok(())
     }

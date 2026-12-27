@@ -197,56 +197,25 @@ impl GMElement for EventGroups {
         // TODO: You have to make sure that there are no
         // empty [`SubEvent`]s, otherwise (old) runners segfault.
 
-        writer.patch_pointer_list(pointer_list_pos, 0)?;
-        writer.write_pointer_list(&self.create)?;
+        macro_rules! write_events {
+            ($($field:ident $index:expr),*) => {{ $(
+                writer.patch_pointer_list(pointer_list_pos, GMRef::<()>::from_i32($index))?;
+                writer.write_pointer_list(&self.$field)?;
+            )* }};
+        }
 
-        writer.patch_pointer_list(pointer_list_pos, 1)?;
-        writer.write_pointer_list(&self.destroy)?;
-
-        writer.patch_pointer_list(pointer_list_pos, 2)?;
-        writer.write_pointer_list(&self.alarm)?;
-
-        writer.patch_pointer_list(pointer_list_pos, 3)?;
-        writer.write_pointer_list(&self.step)?;
-
-        writer.patch_pointer_list(pointer_list_pos, 4)?;
-        writer.write_pointer_list(&self.collision)?;
-
-        writer.patch_pointer_list(pointer_list_pos, 5)?;
-        writer.write_pointer_list(&self.keyboard)?;
-
-        writer.patch_pointer_list(pointer_list_pos, 6)?;
-        writer.write_pointer_list(&self.mouse)?;
-
-        writer.patch_pointer_list(pointer_list_pos, 7)?;
-        writer.write_pointer_list(&self.other)?;
-
-        writer.patch_pointer_list(pointer_list_pos, 8)?;
-        writer.write_pointer_list(&self.draw)?;
-
-        writer.patch_pointer_list(pointer_list_pos, 9)?;
-        writer.write_pointer_list(&self.key_press)?;
-
-        writer.patch_pointer_list(pointer_list_pos, 10)?;
-        writer.write_pointer_list(&self.key_release)?;
-
-        writer.patch_pointer_list(pointer_list_pos, 11)?;
-        writer.write_pointer_list(&self.trigger)?;
+        write_events!(create 0, destroy 1, alarm 2, step 3, collision 4, keyboard 5, mouse 6,
+                      other 7, draw 8, key_press 9, key_release 10, trigger 11);
 
         if count > 12 {
-            writer.patch_pointer_list(pointer_list_pos, 12)?;
-            writer.write_pointer_list(&self.cleanup)?;
+            write_events!(cleanup 12);
         }
-
         if count > 13 {
-            writer.patch_pointer_list(pointer_list_pos, 13)?;
-            writer.write_pointer_list(&self.gesture)?;
+            write_events!(gesture 13);
         }
         if count > 14 {
-            writer.patch_pointer_list(pointer_list_pos, 14)?;
-            writer.write_pointer_list(&self.pre_create)?;
+            write_events!(pre_create 14);
         }
-
         Ok(())
     }
 }

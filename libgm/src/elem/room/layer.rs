@@ -114,12 +114,6 @@ pub struct LayerData2022_1 {
     pub effect_properties: Vec<effect::EffectProperty>,
 }
 
-impl Default for LayerData2022_1 {
-    fn default() -> Self {
-        Self { effect_enabled: true, effect_type: GMRef::none(), effect_properties: Vec::new() }
-    }
-}
-
 impl GMElement for LayerData2022_1 {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let effect_enabled = reader.read_bool32()?;

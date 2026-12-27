@@ -35,11 +35,12 @@ impl GMElement for Variables {
             None => 12,
         };
         let remaining_length = reader.chunk.end_pos - reader.cur_pos;
-        let variable_count = (remaining_length / variable_size) as usize;
+        let variable_count = remaining_length / variable_size;
+        _ = i32::try_from(variable_count).unwrap(); // impossible; total data length < 2GB
 
-        let mut elems: Vec<Variable> = Vec::with_capacity(variable_count);
+        let mut elems: Vec<Variable> = Vec::with_capacity(variable_count as usize);
         for idx in 0..variable_count {
-            let variable = reader.read_elem_ctx(GMRef::from(idx))?;
+            let variable = reader.read_elem_ctx(GMRef::from_u32(idx))?;
             elems.push(variable);
         }
 
@@ -208,19 +209,19 @@ fn read_occurrence_chain(
 impl Variables {
     /// Tries to find an existing variable with the specified name and variable type.
     ///
-    /// Returns [`GMRef::none`] if no variable could be found or if the specified variable type is Local.
+    /// Returns [`None`] if no variable could be found or if the specified variable type is Local.
     #[must_use]
     pub fn find(
         &self,
         name: &str,
         variable_type: VariableType,
         strings: &Strings,
-    ) -> GMRef<Variable> {
+    ) -> Option<GMRef<Variable>> {
         if variable_type == VariableType::Local {
-            return GMRef::none();
+            return None;
         }
 
-        for (i, variable) in self.elems.iter().enumerate() {
+        for (gmref, variable) in self.element_refs() {
             let Ok(var_name) = strings.by_ref(variable.name) else {
                 continue;
             };
@@ -235,10 +236,9 @@ impl Variables {
             }
 
             // Found existing variable!
-            return GMRef::from(i);
+            return Some(gmref);
         }
-
-        GMRef::none()
+        None
     }
 
     /// Creates a brand new variable with the specified variable type.
@@ -246,9 +246,6 @@ impl Variables {
     /// TODO: does this affects correctness if variables aren't forced to be reused?
     ///
     /// This method is still buggy, use with caution.
-    ///
-    /// # Panics
-    /// This functions panics when used with [`VariableType::Local`].
     pub fn make_new(
         &mut self,
         name: GMRef<String>,
@@ -264,7 +261,7 @@ impl Variables {
         let mut id = None;
         if let Some(header) = &mut self.modern_header {
             if version >= GMVersion::GMS2_3 {
-                id = Some(name.as_raw());
+                id = Some(name.as_i32());
                 // NOTE: builtin is now handled differently because i split up
                 // variable type and instance type. probably works riiiight
 
@@ -291,7 +288,8 @@ impl Variables {
         self.push(variable)
     }
 
-    /// jank
+    /// Either finds an existing variable with the specified name
+    /// and variable type or creates a new variable if none was found.
     pub fn make(
         &mut self,
         name: &str,
@@ -299,17 +297,17 @@ impl Variables {
         version: GMVersion,
         strings: &mut Strings,
     ) -> GMRef<Variable> {
-        let existing = self.find(name, variable_type, strings);
-        if existing.is_some() {
-            return existing;
+        if let Some(existing) = self.find(name, variable_type, strings) {
+            existing
+        } else {
+            self.make_new(strings.make(name), variable_type, version)
         }
-        self.make_new(strings.make(name), variable_type, version)
     }
 
     pub fn validate_names(&self, strings: &Strings) -> Result<()> {
         for var in &self.elems {
             let name: &str = var.name(strings)?;
-            var.validate_name(strings).ctx(|| format!("validating Variable with name {name:?}"))?;
+            var.validate_name(strings).ctx(|| format!("validating variable with name {name:?}"))?;
         }
         Ok(())
     }

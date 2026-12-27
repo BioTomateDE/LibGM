@@ -196,7 +196,7 @@ impl Default for GMData {
         let mut audio_groups = AudioGroups::default();
         audio_groups.push(AudioGroup {
             name: strings.make("audiogroup_default"),
-            path: strings.make("audiogroup_default.dat"),
+            path: Some(strings.make("audiogroup_default.dat"))
         });
         let audios = Audios::default();
         let codes = Codes::default();
@@ -229,7 +229,7 @@ impl Default for GMData {
             function_classifications: FunctionClassifications::empty(),
             steam_appid: 0,
             debugger_port: 0,
-            room_order: vec![GMRef::new(0)],
+            room_order: vec![GMRef::from_i32(0)],
             gms2_data: Some(GeneralInfoGms2Data::default()),
         };
         let global_init_scripts = GlobalInitScripts::default();
@@ -249,9 +249,9 @@ impl Default for GMData {
             frequency: 0,
             vertex_sync: 0,
             priority: 0,
-            back_image: GMRef::none(),
-            front_image: GMRef::none(),
-            load_image: GMRef::none(),
+            back_image: None,
+            front_image: None,
+            load_image: None,
             load_alpha: 0,
             constants: vec![
                 OptionConstant::new("@@SleepMargin", "0", &mut strings),

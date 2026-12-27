@@ -234,23 +234,25 @@ fn parse_asset_reference(reader: &mut Reader) -> Result<AssetReference> {
     let asset_type: &str = reader.parse_identifier()?;
     reader.consume_space()?;
     let id: i32 = reader.parse_int()?;
-
+    if id < 0 {
+        bail!("Asset ID {id} is negative");
+    }
     let asset_reference = match asset_type {
-        "object" => AssetReference::Object(GMRef::new(id)),
-        "sprite" => AssetReference::Sprite(GMRef::new(id)),
-        "sound" => AssetReference::Sound(GMRef::new(id)),
-        "room" => AssetReference::Room(GMRef::new(id)),
-        "tileset" => AssetReference::Tileset(GMRef::new(id)),
-        "path" => AssetReference::Path(GMRef::new(id)),
-        "script" => AssetReference::Script(GMRef::new(id)),
-        "font" => AssetReference::Font(GMRef::new(id)),
-        "timeline" => AssetReference::Timeline(GMRef::new(id)),
-        "shader" => AssetReference::Shader(GMRef::new(id)),
-        "sequence" => AssetReference::Sequence(GMRef::new(id)),
-        "animcurve" => AssetReference::AnimationCurve(GMRef::new(id)),
-        "particlesystem" => AssetReference::ParticleSystem(GMRef::new(id)),
+        "object" => AssetReference::Object(GMRef::from_i32(id)),
+        "sprite" => AssetReference::Sprite(GMRef::from_i32(id)),
+        "sound" => AssetReference::Sound(GMRef::from_i32(id)),
+        "room" => AssetReference::Room(GMRef::from_i32(id)),
+        "tileset" => AssetReference::Tileset(GMRef::from_i32(id)),
+        "path" => AssetReference::Path(GMRef::from_i32(id)),
+        "script" => AssetReference::Script(GMRef::from_i32(id)),
+        "font" => AssetReference::Font(GMRef::from_i32(id)),
+        "timeline" => AssetReference::Timeline(GMRef::from_i32(id)),
+        "shader" => AssetReference::Shader(GMRef::from_i32(id)),
+        "sequence" => AssetReference::Sequence(GMRef::from_i32(id)),
+        "animcurve" => AssetReference::AnimationCurve(GMRef::from_i32(id)),
+        "particlesystem" => AssetReference::ParticleSystem(GMRef::from_i32(id)),
         "instance" => AssetReference::Instance(InstanceID(id)),
-        "function" => AssetReference::Function(GMRef::new(id)),
+        "function" => AssetReference::Function(GMRef::from_i32(id)),
         _ => bail!("Invalid Type Cast to asset type {asset_type:?}"),
     };
 
@@ -331,13 +333,13 @@ fn parse_push(types: DataTypes, reader: &mut Reader, gm_data: &GMData) -> Result
         DataType::String => {
             if reader.peek_char() == Some('@') {
                 // Example: push.s @420
-                let id: i32 = parse_i32(reader.clear())?;
-                PushValue::String(GMRef::new(id))
+                let id: i32 = parse_nonneg_i32(reader.clear())?;
+                PushValue::String(GMRef::from_i32(id))
             } else if let Some(string_id) = extract_string_id(reader.line) {
                 // Example: push.s "hello"@420
                 reader.clear();
-                let id: i32 = parse_i32(string_id)?;
-                PushValue::String(GMRef::new(id))
+                let id: i32 = parse_nonneg_i32(string_id)?;
+                PushValue::String(GMRef::from_i32(id))
             } else {
                 // Example: push.s "hello"
                 let string: String = parse_string_literal(reader)?;
@@ -386,7 +388,7 @@ fn parse_variable(reader: &mut Reader, gm_data: &GMData) -> Result<CodeVariable>
     let instance_type_arg = reader.consume_angle_brackets()?.unwrap_or_default();
     reader.consume_dot()?;
 
-    let mut variable: GMRef<Variable> = GMRef::none();
+    let mut variable: Option<GMRef<Variable>> = None;
     let instance_type: InstanceType = match instance_type_raw {
         "self" => InstanceType::Self_,
         "object" => {
@@ -400,8 +402,8 @@ fn parse_variable(reader: &mut Reader, gm_data: &GMData) -> Result<CodeVariable>
             InstanceType::Instance(InstanceID(instance_id))
         }
         "local" => {
-            let var_index: i32 = parse_i32(instance_type_arg)?;
-            variable = GMRef::new(var_index);
+            let var_index: i32 = parse_nonneg_i32(instance_type_arg)?;
+            variable = Some(GMRef::from_i32(var_index));
             InstanceType::Local
         }
         "stacktop" => InstanceType::StackTop,
@@ -422,9 +424,9 @@ fn parse_variable(reader: &mut Reader, gm_data: &GMData) -> Result<CodeVariable>
         variable = gm_data.variables.find(name, var_type, &gm_data.strings);
     }
 
-    if variable.is_none() {
+    let Some(variable) = variable else {
         bail!("Cannot resolve variable with name {name:?}");
-    }
+    };
 
     Ok(CodeVariable {
         variable,
@@ -453,8 +455,7 @@ fn resolve_function(
     gm_functions: &Functions,
     gm_strings: &Strings,
 ) -> Result<GMRef<Function>> {
-    let func = gm_functions.find(ident, gm_strings);
-    if func.is_some() {
+    if let Some(func) = gm_functions.find(ident, gm_strings) {
         return Ok(func);
     }
     bail!("Function {ident:?} does not exist (needs to be created using GMFunctions::make first)")
@@ -464,7 +465,7 @@ fn parse_int<T: FromStr + Copy>(string: &str) -> Result<T> {
     string.parse().map_err(|_| err!("Invalid {} Integer {:?}", typename::<T>(), string))
 }
 
-fn parse_i32(string: &str) -> Result<i32> {
+fn parse_nonneg_i32(string: &str) -> Result<i32> {
     let int: i32 = parse_int(string)?;
     if int < 0 {
         bail!("Negative i32 Integer {int} is not allowed here");

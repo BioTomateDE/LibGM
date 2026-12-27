@@ -1,17 +1,12 @@
 use libgm::wad::GMData;
-use libgm::elem::general_info::GeneralInfo;
-use libgm::elem::string::Strings;
 
 pub fn print_info(data: &GMData) {
-    print_general(&data.general_info, &data.strings);
-}
-
-pub fn print_general(g: &GeneralInfo, s: &Strings) {
-    // println!("======== General Info ========");
+    let g = &data.general_info;
+    let s = &data.strings;
     println!("Display Name: {}", g.display_name.display(s));
     println!("Game Name: {}", g.game_name.display(s));
     println!("Runner Name: {}", g.runner_file_name.display(s));
-    println!("Version: {} (WAD {})", g.ide_version, g.wad_version);
+    println!("Version: {} (IDE {}, WAD {})", data.meta.version, g.ide_version, g.wad_version);
     println!("Created at: {:?}", g.creation_timestamp);
     println!("Window dimensions: {}x{}", g.window_width, g.window_height);
     println!("Config: {}", g.config.display(s));

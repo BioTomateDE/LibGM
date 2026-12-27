@@ -7,6 +7,7 @@ use crate::elem::GMElement;
 use crate::elem::sprite::Sprite;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
+use crate::util::init::safe_filled_vec;
 use crate::util::init::vec_with_capacity;
 use crate::wad::GMRef;
 use crate::wad::GMVersion;
@@ -24,14 +25,18 @@ gm_asset_list_chunk!(OBJT, GameObjects, GameObject);
 impl GMElement for GameObjects {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let pointers: Vec<u32> = reader.read_simple_list()?;
-        let mut elems: Vec<Option<GameObject>> = vec![None; pointers.len()];
+        let count = pointers.len() as u32;
+        let mut elems: Vec<Option<GameObject>> = safe_filled_vec(None, count)?;
+        if i32::try_from(count).is_err() {
+            bail!("Too many game objects {count}");
+        }
 
         for (i, pointer) in pointers.into_iter().enumerate() {
             if pointer == 0 {
                 continue;
             }
             reader.assert_pos(pointer, "Game Object")?;
-            let object = reader.read_elem_ctx(GMRef::from(i))?;
+            let object = reader.read_elem_ctx(GMRef::from_u32(i as u32))?;
             elems[i] = Some(object);
         }
 
@@ -46,7 +51,7 @@ impl GMElement for GameObjects {
         }
 
         for (gm_ref, obj) in self.element_refs() {
-            writer.patch_pointer_list(pointer_list_pos, gm_ref.index as usize)?;
+            writer.patch_pointer_list(pointer_list_pos, gm_ref)?;
             writer.write_elem_ctx(obj, gm_ref)?;
         }
         Ok(())
@@ -77,7 +82,7 @@ pub struct GameObject {
     pub persistent: bool,
 
     /// The parent game object this is inheriting from.
-    pub parent: GMRef<Self>,
+    pub parent: Option<GMRef<Self>>,
 
     /// The texture mask this game object is using.
     pub texture_mask: GMRef<Sprite>,
@@ -142,11 +147,11 @@ impl GMComplexElement for GameObject {
         let persistent = reader.read_bool32()?;
 
         let parent_id = reader.read_i32()?;
-        let parent: GMRef<Self> = match parent_id {
-            -100 => GMRef::none(), // No parent
-            -1 => self_ref,        // Parent is Self
+        let parent: Option<GMRef<Self>> = match parent_id {
+            -100 => None,         // No parent
+            -1 => Some(self_ref), // Parent is Self
             n if n < 0 => bail!("Unexpected negative Parent ID {n}"),
-            _ => GMRef::new(parent_id),
+            _ => Some(GMRef::from_i32(parent_id)),
         };
 
         let texture_mask: GMRef<Sprite> = reader.read_resource_by_id()?;
@@ -213,9 +218,9 @@ impl GMComplexElement for GameObject {
         writer.write_i32(self.depth);
         writer.write_bool32(self.persistent);
         match self.parent {
-            x if x.is_none() => writer.write_i32(-100), // No Parent
-            obj_ref if obj_ref == self_ref => writer.write_i32(-1), // Parent is Self
-            obj_ref => writer.write_resource_id(obj_ref), // Normal Parent
+            None => writer.write_i32(-100), // No Parent
+            Some(obj_ref) if obj_ref == self_ref => writer.write_i32(-1), // Parent is Self
+            Some(obj_ref) => writer.write_resource_id(obj_ref), // Normal Parent
         }
         writer.write_resource_id(self.texture_mask);
         writer.write_bool32(self.uses_physics);

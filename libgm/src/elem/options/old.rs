@@ -2,9 +2,7 @@
 use crate::elem::options::OptionConstant;
 use crate::elem::options::OptionFlags;
 use crate::elem::options::Options;
-use crate::elem::texture_page_item::TexturePageItem;
 use crate::prelude::*;
-use crate::wad::GMRef;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
@@ -44,9 +42,9 @@ pub fn deserialize(reader: &mut DataReader) -> Result<Options> {
     let flag_freeze = reader.read_bool32()?;
     let flag_show_progress = reader.read_bool32()?;
 
-    let back_image: GMRef<TexturePageItem> = reader.read_gm_texture()?;
-    let front_image: GMRef<TexturePageItem> = reader.read_gm_texture()?;
-    let load_image: GMRef<TexturePageItem> = reader.read_gm_texture()?;
+    let back_image = reader.read_gm_texture_opt()?;
+    let front_image = reader.read_gm_texture_opt()?;
+    let load_image = reader.read_gm_texture_opt()?;
 
     let flag_load_transparent = reader.read_bool32()?;
 
@@ -146,9 +144,9 @@ pub fn serialize(writer: &mut DataWriter, options: &Options) -> Result<()> {
     writer.write_bool32(options.flags.contains(OptionFlags::FREEZE));
     writer.write_bool32(options.flags.contains(OptionFlags::SHOW_PROGRESS));
 
-    writer.write_gm_texture(options.back_image)?;
-    writer.write_gm_texture(options.front_image)?;
-    writer.write_gm_texture(options.load_image)?;
+    writer.write_gm_texture_opt(options.back_image)?;
+    writer.write_gm_texture_opt(options.front_image)?;
+    writer.write_gm_texture_opt(options.load_image)?;
 
     writer.write_bool32(options.flags.contains(OptionFlags::LOAD_TRANSPARENT));
 

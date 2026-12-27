@@ -42,8 +42,9 @@ pub struct Track {
     /// Owned resources of this track (such as animation curves).
     pub owned_resources: Vec<AnimationCurve>,
 
-    // "GMAnimCurve"
-    animcurve_string: GMRef<String>,
+    /// This is a hack
+    // "GMAnimCurve". Null when owned_resources.is_empty()
+    pub animcurve_string: Option<GMRef<String>>,
 }
 
 impl GMElement for Track {
@@ -69,12 +70,12 @@ impl GMElement for Track {
         }
 
         let mut owned_resources: Vec<AnimationCurve> = vec_with_capacity(owned_resources_count)?;
-        let mut animcurve_string = GMRef::none();
+        let mut animcurve_string = None;
 
         for _ in 0..owned_resources_count {
             let string: &str = reader.force_read_string()?;
             reader.cur_pos -= 4;
-            animcurve_string = reader.read_gm_string()?;
+            animcurve_string = Some(reader.read_gm_string()?);
             if string != "GMAnimCurve" {
                 bail!(
                     "Expected owned resource thingy of Track to be \"GMAnimCurve\"; \
@@ -133,8 +134,9 @@ impl GMElement for Track {
             writer.write_i32(*tag);
         }
         for animation_curve in &self.owned_resources {
-            // this can be null if there were no owned resources when deserializing
-            writer.write_gm_string(self.animcurve_string)?;
+            // this can be null if there were no owned resources when deserializing but resources were added afterward
+            let animcurve_str = self.animcurve_string.ok_or("Animcurve string is not set")?;
+            writer.write_gm_string(animcurve_str)?;
             writer.write_elem(animation_curve)?;
         }
         for track in &self.sub_tracks {

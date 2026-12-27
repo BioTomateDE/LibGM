@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
 use std::collections::HashMap;
-use std::hint::cold_path;
 
 use crate::elem::texture_page_item::TexturePageItem;
 use crate::prelude::*;
@@ -11,17 +10,25 @@ use crate::wad::load::reader::DataReader;
 impl<'data> DataReader<'data, '_> {
     /// Read a standard GameMaker string reference.
     pub fn read_gm_string(&mut self) -> Result<GMRef<String>> {
+        if let Some(ret) = self.read_gm_string_opt().transpose() {
+            ret
+        } else {
+            bail!("Expected non-null string pointer at position {}", self.cur_pos);
+        }
+    }
+
+    /// Read a standard GameMaker string reference, returning [`None`] for null pointers.
+    pub fn read_gm_string_opt(&mut self) -> Result<Option<GMRef<String>>> {
         let occurrence_position = self.read_u32().ctx("reading string pointer")?;
         if occurrence_position == 0 {
-            return Ok(GMRef::none());
+            return Ok(None);
         }
 
         let map: &HashMap<u32, GMRef<String>> = &self.string_occurrences;
         if let Some(&strg_ref) = map.get(&occurrence_position) {
-            return Ok(strg_ref);
+            return Ok(Some(strg_ref));
         }
 
-        cold_path();
         Err(err!(
             "Could not read string with occurrence position {} at pointer position {} because it \
              doesn't exist in the occurrence map with {} items",
@@ -56,14 +63,22 @@ impl<'data> DataReader<'data, '_> {
     }
 
     pub fn read_gm_texture(&mut self) -> Result<GMRef<TexturePageItem>> {
+        if let Some(ret) = self.read_gm_texture_opt().transpose() {
+            ret
+        } else {
+            bail!("Expected non-null texture page item pointer at position {}", self.cur_pos)
+        }
+    }
+
+    pub fn read_gm_texture_opt(&mut self) -> Result<Option<GMRef<TexturePageItem>>> {
         let occurrence_position = self.read_u32().ctx("reading texture page item pointer")?;
         if occurrence_position == 0 {
-            return Ok(GMRef::none());
+            return Ok(None);
         }
 
         let map: &HashMap<u32, GMRef<TexturePageItem>> = &self.texture_page_item_occurrences;
         if let Some(&tpag_ref) = map.get(&occurrence_position) {
-            return Ok(tpag_ref);
+            return Ok(Some(tpag_ref));
         }
 
         bail!(
@@ -75,20 +90,31 @@ impl<'data> DataReader<'data, '_> {
         )
     }
 
+    #[inline]
     pub fn read_resource_by_id<T>(&mut self) -> Result<GMRef<T>> {
+        if let Some(ret) = self.read_resource_by_id_opt().transpose() {
+            ret
+        } else {
+            bail!("Expected non-null {} resource reference by ID", typename::<T>())
+        }
+    }
+
+    pub fn read_resource_by_id_opt<T>(&mut self) -> Result<Option<GMRef<T>>> {
         let ctx = || format!("reading {} resource by ID", typename::<T>());
 
         let number = self.read_i32().ctx(ctx)?;
         if number == -1 {
-            return Ok(GMRef::none());
+            return Ok(None);
         }
-        if let Err(error) = check_resource_limit(number as u32) {
+        if number < 0 {
+            bail!("Negative resource ID {number}")
+        } else if let Err(error) = check_resource_limit(number as u32) {
             if self.options.strict {
                 return Err(error).ctx(ctx);
             }
             self.warn(error.ctx(ctx));
         }
-        Ok(GMRef::new(number))
+        Ok(Some(GMRef::from_i32(number)))
     }
 }
 

@@ -19,7 +19,7 @@ pub fn toggle(data: &mut GMData, enable: bool) -> Result<()> {
     // Modify obj_debugcontroller Creation
     let obj = data.game_objects.by_name("obj_debugcontroller_ch1", &data.strings)?;
 
-    super::replace_debug(data, create_event(obj)?, enable, InstanceType::Self_)?;
+    super::replace_debug(data, Some(create_event(obj)?), enable, InstanceType::Self_)?;
 
     // Modify obj_debugProfiler Creation
     let instructions = if enable {

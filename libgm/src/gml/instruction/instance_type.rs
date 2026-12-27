@@ -111,7 +111,7 @@ impl fmt::Debug for InstanceType {
         match self {
             Self::Self_ => write!(f, "Self"),
             Self::GameObject(reference) => {
-                write!(f, "GameObject<{}>", reference.index)
+                write!(f, "GameObject<{}>", reference.as_u32())
             }
             Self::Instance(instance_id) => {
                 write!(f, "InstanceID<{}>", instance_id.0)
@@ -139,7 +139,7 @@ impl InstanceType {
             return Ok(if var_type == ReferenceType::Instance {
                 Self::Instance(InstanceID(raw as i32))
             } else {
-                Self::GameObject(GMRef::new(raw as i32))
+                Self::GameObject(GMRef::from_i32(raw as u16 as i32))
             });
         }
 
@@ -166,6 +166,11 @@ impl InstanceType {
 
     /// Encodes this instance type into an [`i16`].
     ///
+    /// Returns zero for reference types that are not
+    /// [`ReferenceType::Normal`] or [`ReferenceType::Instance`].
+    /// This mimics GMAC's shitty behavior, which is required for
+    /// round-tripping and proper UTMT disassembly.
+    ///
     /// If the game object reference is erroneously higher
     /// than [`i16::MAX`], you will be boiled (truncated).
     #[must_use]
@@ -176,7 +181,7 @@ impl InstanceType {
             return 0;
         }
         match self {
-            Self::GameObject(game_object_ref) => game_object_ref.index as i16,
+            Self::GameObject(game_object_ref) => game_object_ref.as_i32() as i16,
             Self::Instance(instance_id) => instance_id.0 as i16,
             Self::Self_ => -1,
             Self::Other => -2,

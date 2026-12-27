@@ -52,6 +52,9 @@ impl DataWriter<'_> {
         let count: usize = elements.len();
         let ctx =
             || format!("building pointer list of {} with {} elements", typename::<T>(), count);
+        if i32::try_from(count).is_err() {
+            return Err(err!("Too many elements {count}").ctx(ctx));
+        }
 
         self.write_usize(count).ctx(ctx)?;
         let pointer_list_pos: u32 = self.pos();
@@ -60,8 +63,9 @@ impl DataWriter<'_> {
         }
 
         for (i, element) in elements.iter().enumerate() {
+            let gmref = GMRef::<T>::from_u32(i as u32);
             self.align(T::PRE_PADDING);
-            self.patch_pointer_list(pointer_list_pos, i).ctx(ctx)?;
+            self.patch_pointer_list(pointer_list_pos, gmref).ctx(ctx)?;
             element.serialize_complex(self, write_context).ctx(ctx)?;
             self.align(T::POST_PADDING);
         }
@@ -83,6 +87,9 @@ impl DataWriter<'_> {
         let ctx = || {
             format!("building nullable pointer list of {} with {} elements", typename::<T>(), count)
         };
+        if i32::try_from(count).is_err() {
+            return Err(err!("Too many elements {count}").ctx(ctx));
+        }
 
         self.write_usize(count).ctx(ctx)?;
         let pointer_list_pos: u32 = self.pos();
@@ -92,8 +99,9 @@ impl DataWriter<'_> {
 
         for (i, element_opt) in elements.iter().enumerate() {
             let Some(element) = element_opt else { continue };
+            let gmref = GMRef::<T>::from_u32(i as u32);
             self.align(T::PRE_PADDING);
-            self.patch_pointer_list(pointer_list_pos, i).ctx(ctx)?;
+            self.patch_pointer_list(pointer_list_pos, gmref).ctx(ctx)?;
             element.serialize_complex(self, write_context).ctx(ctx)?;
             self.align(T::POST_PADDING);
         }

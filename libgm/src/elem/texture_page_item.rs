@@ -19,10 +19,13 @@ impl GMElement for TexturePageItems {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let pointers: Vec<u32> = reader.read_simple_list()?;
         let mut elems: Vec<TexturePageItem> = Vec::with_capacity(pointers.len());
+        if i32::try_from(pointers.len()).is_err() {
+            bail!("Too many textures");
+        }
 
         for (i, pointer) in pointers.into_iter().enumerate() {
             reader.cur_pos = pointer;
-            reader.texture_page_item_occurrences.insert(pointer, GMRef::from(i));
+            reader.texture_page_item_occurrences.insert(pointer, GMRef::from_u32(i as u32));
             elems.push(TexturePageItem::deserialize(reader)?);
         }
 
@@ -65,7 +68,7 @@ impl GMElement for TexturePageItem {
         let bounding_width = reader.read_u16()?;
         let bounding_height = reader.read_u16()?;
         let texture_page_id = reader.read_u16()?;
-        let texture_page: GMRef<TexturePage> = GMRef::new(texture_page_id as i32);
+        let texture_page: GMRef<TexturePage> = GMRef::from_u32(texture_page_id as u32);
 
         Ok(Self {
             source_x,
@@ -94,7 +97,10 @@ impl GMElement for TexturePageItem {
         writer.write_u16(self.target_height);
         writer.write_u16(self.bounding_width);
         writer.write_u16(self.bounding_height);
-        writer.write_u16(self.texture_page.index as u16);
+        let Ok(idx) = u16::try_from(self.texture_page.as_u32()) else {
+            bail!("Texture page item's texture page reference {:?} is too high", self.texture_page);
+        };
+        writer.write_u16(idx);
         Ok(())
     }
 }

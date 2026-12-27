@@ -4,14 +4,32 @@
 use std::fmt;
 use std::hash::Hash;
 use std::hash::Hasher;
-use std::hint::cold_path;
 use std::marker::PhantomData;
 
 use crate::elem::string::Strings;
 use crate::prelude::*;
 use crate::util::fmt::typename;
 
-/// An optional reference to another GameMaker element.
+type EvilAssType = cfg_select! {
+    all(
+        not(any(target_arch = "avr", target_arch = "msp430")), // exclude c_int = i16
+        any(
+            unix,
+            target_os = "hermit",
+            target_os = "trusty",
+            target_os = "wasi",
+            // target_os = "web",
+            target_os = "motor",
+        )
+    ) => { std::os::fd::BorrowedFd<'static> } // wraps i32
+    all(target_pointer_width = "32", windows) => {
+        std::os::windows::io::BorrowedSocket<'static>
+    } // wraps u32
+    _ => i32,
+};
+const _: () = assert!(size_of::<EvilAssType>() == 4, "your c_int is too probably small");
+
+/// A reference to another GameMaker element.
 ///
 /// This is typically a Reference by ID in the data file format,
 /// but is also used for texture page items (which are pointers).
@@ -25,12 +43,12 @@ use crate::util::fmt::typename;
 /// which needs the vector the elements are stored in.
 /// This means that removing or inserting elements in the middle of
 /// the list will shift all their `GMRef`s; breaking them.
-#[repr(transparent)]
 pub struct GMRef<T> {
     /// The GameMaker ID / Index of this resource in the corresponding element vector.
     ///
-    /// This will be negative if the reference is null.
-    pub(crate) index: i32,
+    /// Depending on the platform, this has a niche in the all ones bitpattern (-1).
+    /// That makes the size of `Option<GMRef<_>>` only 4 bytes.
+    index: EvilAssType,
 
     /// Marker needs to be here to ignore "unused generic T" error;
     /// doesn't store any data.
@@ -46,205 +64,195 @@ impl<T> Clone for GMRef<T> {
 
 impl<T> PartialEq for GMRef<T> {
     fn eq(&self, other: &Self) -> bool {
-        self.index == other.index
+        self.as_i32() == other.as_i32()
     }
 }
 impl<T> Eq for GMRef<T> {}
 
 impl<T> Hash for GMRef<T> {
     fn hash<H: Hasher>(&self, state: &mut H) {
-        self.index.hash(state);
+        self.as_i32().hash(state);
     }
 }
 
-impl<T> Default for GMRef<T> {
-    fn default() -> Self {
-        Self::none()
+impl<T> From<GMRef<T>> for i32 {
+    fn from(gm_ref: GMRef<T>) -> Self {
+        gm_ref.as_i32()
     }
 }
 
-impl<T> From<u32> for GMRef<T> {
-    fn from(index: u32) -> Self {
-        debug_assert!(index < i32::MAX as u32, "Invalid GMRef index {index}");
-        Self::new(index as i32)
+impl<T> From<GMRef<T>> for u32 {
+    fn from(gm_ref: GMRef<T>) -> Self {
+        gm_ref.as_u32()
     }
 }
 
-impl<T> From<usize> for GMRef<T> {
-    fn from(index: usize) -> Self {
-        debug_assert!(index < i32::MAX as usize, "Invalid GMRef index {index}");
-        Self::new(index as i32)
+impl<T> From<GMRef<T>> for usize {
+    fn from(gm_ref: GMRef<T>) -> Self {
+        gm_ref.as_usize()
     }
 }
-
-// impl<T> From<Option<u32>> for GMRef<T> {
-//     fn from(index: Option<u32>) -> Self {
-//         match index {
-//             Some(idx) => Self::new(idx),
-//             None => Self::null(),
-//         }
-//     }
-// }
-
-// impl<T> From<Option<usize>> for GMRef<T> {
-//     fn from(index: Option<usize>) -> Self {
-//         match index {
-//             Some(idx) => Self::from(idx),
-//             None => Self::null(),
-//         }
-//     }
-// }
-
-// impl<T> From<GMRef<T>> for u32 {
-//     fn from(gm_ref: GMRef<T>) -> Self {
-//         gm_ref.index
-//     }
-// }
-
-// impl<T> From<GMRef<T>> for usize {
-//     fn from(gm_ref: GMRef<T>) -> Self {
-//         gm_ref.index as Self
-//     }
-// }
 
 impl<T> fmt::Debug for GMRef<T> {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        if self.is_some() {
-            write!(f, "GMRef<{}#{}>", typename::<T>(), self.index)
-        } else {
-            write!(f, "GMRef<{}#null>", typename::<T>())
-        }
+        write!(f, "GMRef<{}#{}>", typename::<T>(), self.as_i32())
     }
 }
 
 impl<T> GMRef<T> {
-    /// Creates a new GameMaker reference with the specified index.
-    ///
-    /// If the specified index is negative, then this reference is
-    /// counted as null and will not point to anything.
+    #[inline]
     #[must_use]
-    pub const fn new(index: i32) -> Self {
-        Self { index, _marker: PhantomData }
+    pub const fn as_i32(self) -> i32 {
+        // SAFETY: EvilAssType is Copy and all bitpatterns are valid for i32.
+        unsafe { core::mem::transmute(self.index) }
     }
 
-    /// Creates a null GameMaker reference which does not point to anything.
+    #[inline]
     #[must_use]
-    pub const fn none() -> Self {
-        Self { index: -1, _marker: PhantomData }
+    pub const fn as_u32(self) -> u32 {
+        self.as_i32() as u32
     }
 
+    #[inline]
     #[must_use]
-    pub const fn is_some(self) -> bool {
-        self.index >= 0
+    pub const fn as_usize(self) -> usize {
+        self.as_u32() as usize
     }
 
+    #[inline]
     #[must_use]
-    pub const fn is_none(self) -> bool {
-        self.index < 0
+    pub const fn try_from_i32(integer: i32) -> Option<Self> {
+        if integer < 0 {
+            return None;
+        }
+        // SAFETY: The only invalid bitpattern is in -1, which we just excluded.
+        let index: EvilAssType = unsafe { core::mem::transmute(integer) };
+        Some(Self { index, _marker: PhantomData })
     }
 
+    #[inline]
     #[must_use]
-    pub const fn index(self) -> Option<usize> {
-        if self.is_some() { Some(self.index as usize) } else { None }
+    pub const fn try_from_u32(integer: u32) -> Option<Self> {
+        Self::try_from_i32(integer as i32)
     }
 
+    /// Converts the provided integer into a `GMRef<T>`, panicking if it is negative.
+    #[inline]
     #[must_use]
-    pub const fn as_raw(self) -> i32 {
-        self.index
+    pub fn from_i32(int: i32) -> Self {
+        Self::try_from_i32(int).unwrap_or_else(|| panic!("integer {int} is -1"))
+    }
+
+    /// Converts the provided integer into a `GMRef<T>`, panicking if the highest bit is set (-1).
+    #[inline]
+    #[must_use]
+    pub fn from_u32(int: u32) -> Self {
+        Self::try_from_u32(int).unwrap_or_else(|| panic!("integer {int} has highest bit set"))
     }
 
     /// Attempts to resolve this reference to an element in the given slice by its index.
     ///
     /// # Parameters
-    /// - `elements`: A vector of elements indexed by `self.index`.
+    /// - `elements`: A slice of elements indexed by `self.index`.
     ///
     /// # Errors
-    /// Returns an error if `self.index` is out of bounds for the provided vector.
+    /// Returns an error if `self.index` is out of bounds for the provided slice.
+    #[inline]
     pub fn resolve(self, elements: &[T]) -> Result<&T> {
-        let Some(idx) = self.index() else {
-            cold_path();
-            bail!("The reference {self:?} is none and therefore does not point to anything");
-        };
         let len = elements.len();
-        let elem = elements.get(idx).ok_or_else(|| {
-            cold_path();
-            format!("The reference {self:?} is out of bounds for elements vector with length {len}")
-        })?;
-        Ok(elem)
+        if let Some(elem) = elements.get(self.as_usize()) {
+            Ok(elem)
+        } else {
+            bail!("The reference {self:?} is out of bounds for elements slice with length {len}");
+        }
     }
 
     /// Attempts to resolve this reference to an element in the given slice by its index.
     ///
     /// # Parameters
-    /// - `elements`: A vector of elements indexed by `self.index`.
+    /// - `elements`: A slice of elements indexed by `self.index`.
     ///
     /// # Errors
-    /// Returns an error if `self.index` is out of bounds for the provided vector.
+    /// Returns an error if `self.index` is out of bounds for the provided slice.
+    #[inline]
     pub fn resolve_mut(self, elements: &mut [T]) -> Result<&mut T> {
-        let Some(idx) = self.index() else {
-            cold_path();
-            bail!("The reference {self:?} is none and therefore does not point to anything");
-        };
         let len = elements.len();
-        let elem: &mut T = elements.get_mut(idx).ok_or_else(|| {
-            cold_path();
-            format!("The reference {self:?} is out of bounds for elements vector with length {len}")
-        })?;
-        Ok(elem)
+        if let Some(elem) = elements.get_mut(self.as_usize()) {
+            Ok(elem)
+        } else {
+            bail!("The reference {self:?} is out of bounds for elements slice with length {len}");
+        }
     }
 
     /// Attempts to resolve this reference to an element in the given slice by its index.
     ///
     /// # Parameters
-    /// - `elements`: A vector of nullable elements indexed by `self.index`.
+    /// - `elements`: A slice of nullable elements indexed by `self.index`.
     ///
     /// # Errors
-    /// Returns an error if `self.index` is out of bounds for the provided vector
+    /// Returns an error if `self.index` is out of bounds for the provided slice
     /// or if the specified element is [`None`].
+    #[inline]
     pub fn opt_resolve(self, elements: &[Option<T>]) -> Result<&T> {
-        let Some(idx) = self.index() else {
-            cold_path();
-            bail!("The reference {self:?} is none and therefore does not point to anything");
-        };
         let len = elements.len();
-        let element: &Option<T> = elements.get(idx).ok_or_else(|| {
-            cold_path();
-            format!("The reference {self:?} is out of bounds for elements vector with length {len}")
-        })?;
-        element.as_ref().ok_or_else(|| {
-            cold_path();
-            err!("The reference {self:?} points to a null element (removed by asset compiler)")
-        })
+        match elements.get(self.as_usize()) {
+            Some(Some(elem)) => Ok(elem),
+            Some(None) => {
+                bail!("The reference {self:?} points to a null element (removed by asset compiler)")
+            }
+            None => {
+                bail!(
+                    "The reference {self:?} is out of bounds for elements slice with length {len}"
+                );
+            }
+        }
     }
 
     /// Attempts to resolve this reference to an element in the given slice by its index.
     ///
     /// # Parameters
-    /// - `elements`: A vector of nullable elements indexed by `self.index`.
+    /// - `elements`: A slice of nullable elements indexed by `self.index`.
     ///
     /// # Errors
-    /// Returns an error if `self.index` is out of bounds for the provided vector
+    /// Returns an error if `self.index` is out of bounds for the provided slice
     /// or if the specified element is [`None`].
+    #[inline]
     pub fn opt_resolve_mut(self, elements: &mut [Option<T>]) -> Result<&mut T> {
-        let Some(idx) = self.index() else {
-            cold_path();
-            bail!("The reference {self:?} is none and therefore does not point to anything");
-        };
         let len = elements.len();
-        let element: &mut Option<T> = elements.get_mut(idx).ok_or_else(|| {
-            cold_path();
-            format!("The reference {self:?} is out of bounds for elements vector with length {len}")
-        })?;
-        element.as_mut().ok_or_else(|| {
-            cold_path();
-            err!("The reference {self:?} points to a null element (removed by asset compiler)")
-        })
+        match elements.get_mut(self.as_usize()) {
+            Some(Some(elem)) => Ok(elem),
+            Some(None) => {
+                bail!("The reference {self:?} points to a null element (removed by asset compiler)")
+            }
+            None => {
+                bail!(
+                    "The reference {self:?} is out of bounds for elements slice with length {len}"
+                );
+            }
+        }
     }
 }
 
 impl GMRef<String> {
-    #[must_use]
-    pub fn display(self, gm_strings: &Strings) -> &str {
-        self.resolve(&gm_strings.elems).map_or("<invalid string ref>", String::as_str)
+    /// Returns a [displayable](fmt::Display) object that either debug-writes
+    /// the string (using quotes) or writes something like "&lt;invalid string ref&gt;".
+    #[inline]
+    pub fn display(self, gm_strings: &'_ Strings) -> StringRefDisplay<'_> {
+        StringRefDisplay(self.resolve(&gm_strings.elems).ok().map(String::as_str))
+    }
+}
+
+/// An object that can be [displayed](fmt::Display).
+/// 
+/// This is returned by [`GMRef::<String>::display`](GMRef::display).
+#[must_use = "use this struct as a format argument"]
+pub struct StringRefDisplay<'a>(Option<&'a str>);
+
+impl fmt::Display for StringRefDisplay<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self.0 {
+            Some(string) => fmt::Debug::fmt(string, f),
+            None => f.write_str("<invalid string ref>"), // not guaranteed across libgm versions
+        }
     }
 }

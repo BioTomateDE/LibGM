@@ -19,14 +19,14 @@ use crate::wad::save::writer::DataWriter;
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct Action {
-    lib_id: u32,         // usually 1
-    id: u32,             // usually 603, sometimes 601, sometimes other
-    kind: u32,           // usually 7
-    use_relative: bool,  // usually false
-    is_question: bool,   // usually false
-    use_apply_to: bool,  // usually true
-    exe_type: u32,       // usually 2
-    name: GMRef<String>, // Some("") or None
+    lib_id: u32,                 // usually 1
+    id: u32,                     // usually 603, sometimes 601, sometimes other
+    kind: u32,                   // usually 7
+    use_relative: bool,          // usually false
+    is_question: bool,           // usually false
+    use_apply_to: bool,          // usually true
+    exe_type: u32,               // usually 2
+    name: Option<GMRef<String>>, // Some("") or None
 
     /// The code that will be executed when this action is ran.
     pub code: GMRef<Code>,
@@ -48,7 +48,7 @@ impl Action {
             is_question: false,
             use_apply_to: true,
             exe_type: 2,
-            name: GMRef::none(),
+            name: None,
             code,
             argument_count: 1,
             who: -1,
@@ -73,7 +73,7 @@ impl GMElement for Action {
         let is_question = reader.read_bool32()?;
         let use_apply_to = reader.read_bool32()?;
         let exe_type = reader.read_u32()?;
-        let name = reader.read_gm_string()?;
+        let name = reader.read_gm_string_opt()?;
         let code = reader.read_resource_by_id()?;
         let argument_count = reader.read_u32()?;
         let who = reader.read_i32()?;
@@ -106,7 +106,7 @@ impl GMElement for Action {
         writer.write_bool32(self.is_question);
         writer.write_bool32(self.use_apply_to);
         writer.write_u32(self.exe_type);
-        writer.write_gm_string(self.name)?;
+        writer.write_gm_string_opt(self.name)?;
         writer.write_resource_id(self.code);
         writer.write_u32(self.argument_count);
         writer.write_i32(self.who);

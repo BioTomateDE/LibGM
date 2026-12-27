@@ -4,6 +4,7 @@ use crate::elem::GMComplexElement;
 use crate::elem::GMElement;
 use crate::elem::texture_page_item::TexturePageItem;
 use crate::prelude::*;
+use crate::util::init::safe_filled_vec;
 use crate::util::init::vec_with_capacity;
 use crate::wad::GMRef;
 use crate::wad::GMVersion;
@@ -37,9 +38,9 @@ gm_asset_list_chunk!(BGND, Tilesets, Tileset);
 impl GMElement for Tilesets {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let pointers: Vec<u32> = reader.read_simple_list()?;
-        let count = pointers.len();
+        let count = pointers.len() as u32;
         let align = pointers.iter().all(|&p| p % ALIGNMENT == 0);
-        let mut elems: Vec<Option<Tileset>> = vec![None; count];
+        let mut elems: Vec<Option<Tileset>> = safe_filled_vec(None, count)?;
 
         for (idx, pointer) in pointers.into_iter().enumerate() {
             if pointer == 0 {
@@ -60,12 +61,15 @@ impl GMElement for Tilesets {
 
     fn serialize(&self, writer: &mut DataWriter) -> Result<()> {
         let count: usize = self.elems.len();
-        let ctx = || format!("building nullable pointer list of {count} Backgrounds/Tilesets");
+        let ctx = || format!("building nullable pointer list of {count} backgrounds/tilesets");
 
         writer.write_usize(count).ctx(ctx)?;
         let pointer_list_pos: u32 = writer.pos();
         for _ in 0..count {
             writer.write_u32(0);
+        }
+        if i32::try_from(self.elems.len()).is_err() {
+            bail!("Too many tilesets");
         }
 
         for (i, tileset_opt) in self.elems.iter().enumerate() {
@@ -75,7 +79,8 @@ impl GMElement for Tilesets {
             if self.align {
                 writer.align(ALIGNMENT);
             }
-            writer.patch_pointer_list(pointer_list_pos, i).ctx(ctx)?;
+            let gmref = GMRef::<Tileset>::from_u32(i as u32);
+            writer.patch_pointer_list(pointer_list_pos, gmref).ctx(ctx)?;
             writer.write_elem_ctx(tileset, ()).ctx(ctx)?;
         }
         Ok(())

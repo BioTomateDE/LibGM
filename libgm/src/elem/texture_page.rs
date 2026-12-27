@@ -91,8 +91,8 @@ impl GMElement for TexturePages {
 
         let mut texture_block_size_placeholders = vec![0u32; count];
 
-        for (i, texture_page) in self.elems.iter().enumerate() {
-            writer.patch_pointer_list(pointer_list_pos, i)?;
+        for (gmref, texture_page) in self.element_refs() {
+            writer.patch_pointer_list(pointer_list_pos, gmref)?;
 
             writer.write_u32(texture_page.scaled);
             writer.write_if_ver(
@@ -101,7 +101,7 @@ impl GMElement for TexturePages {
                 GMVersion::GMS2_0_6,
             )?;
             if writer.version() >= GMVersion::GM2022_3 {
-                texture_block_size_placeholders[i] = writer.pos();
+                texture_block_size_placeholders[gmref.as_usize()] = writer.pos();
                 // Write the stored texture block size for external textures.
                 // For embedded textures, this will later be overriden by the real calculated value.
                 writer.write_u32(

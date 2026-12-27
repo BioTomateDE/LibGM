@@ -2,9 +2,7 @@
 use crate::elem::options::OptionConstant;
 use crate::elem::options::OptionFlags;
 use crate::elem::options::Options;
-use crate::elem::texture_page_item::TexturePageItem;
 use crate::prelude::*;
-use crate::wad::GMRef;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
@@ -23,9 +21,9 @@ pub fn deserialize(reader: &mut DataReader) -> Result<Options> {
     let frequency = reader.read_u32()?;
     let vertex_sync = reader.read_i32()?;
     let priority = reader.read_i32()?;
-    let back_image: GMRef<TexturePageItem> = reader.read_gm_texture()?;
-    let front_image: GMRef<TexturePageItem> = reader.read_gm_texture()?;
-    let load_image: GMRef<TexturePageItem> = reader.read_gm_texture()?;
+    let back_image = reader.read_gm_texture_opt()?;
+    let front_image = reader.read_gm_texture_opt()?;
+    let load_image = reader.read_gm_texture_opt()?;
     let load_alpha = reader.read_u32()?;
     let constants: Vec<OptionConstant> = reader.read_simple_list()?;
 
@@ -57,9 +55,9 @@ pub fn serialize(writer: &mut DataWriter, options: &Options) -> Result<()> {
     writer.write_u32(options.frequency);
     writer.write_i32(options.vertex_sync);
     writer.write_i32(options.priority);
-    writer.write_gm_texture(options.back_image)?;
-    writer.write_gm_texture(options.front_image)?;
-    writer.write_gm_texture(options.load_image)?;
+    writer.write_gm_texture_opt(options.back_image)?;
+    writer.write_gm_texture_opt(options.front_image)?;
+    writer.write_gm_texture_opt(options.load_image)?;
     writer.write_u32(options.load_alpha);
     writer.write_simple_list(&options.constants)?;
     Ok(())
