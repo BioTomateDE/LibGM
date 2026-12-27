@@ -149,8 +149,8 @@
 // Const assertion for soundness
 const _: () = assert!(
     size_of::<usize>() >= size_of::<u32>(),
-    "Cannot safely convert from u32 to usize on this platform. Since GameMaker data files are \
-     32-bit, this library will not function properly."
+    "Cannot safely convert from u32 to usize on this platform. \
+     Since GameMaker data files are 32-bit, this library will not function properly."
 );
 
 #[rustfmt::skip]
@@ -165,8 +165,6 @@ mod actions;
 mod util;
 
 // Public modules
-#[cfg(doc)]
-pub mod _spec;
 pub mod elem;
 pub mod error;
 pub mod gm_enum;
@@ -175,6 +173,11 @@ pub mod log;
 pub mod prelude;
 pub mod upgrade;
 pub mod wad;
+
+// This thing
+#[cfg(doc)]
+#[doc = include_str!("../../SPEC.md")]
+pub mod __spec {}
 
 // Convenience re-exports
 pub use self::error::Error;
