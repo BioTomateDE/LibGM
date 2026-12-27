@@ -378,3 +378,13 @@ pub const fn gms1_minor_by_build(build_number: u32) -> Option<u8> {
         _ => None,
     }
 }
+
+/// All GameMaker: Studio 1 beta build numbers (1.99.X).
+///
+/// Note that the these seem to use a different build number system than the regular GM:S 1 versions.
+///
+/// Source: <https://web.archive.org/web/20181002232646/http://store.yoyogames.com:80/downloads/gm-studio-ea/release-notes-studio.html>
+pub const GMS1_BETAS: &[u32] = &[
+    44, 65, 97, 161, 170, 177, 180, 182, 212, 262, 269, 299, 314, 344, 355, 402, 416, 420, 460,
+    466, 475, 493, 505, 525, 533, 548, 551,
+];
