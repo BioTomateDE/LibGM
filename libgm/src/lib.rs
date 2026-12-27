@@ -25,7 +25,7 @@
 //! This is an example of how to open a data file stored on disk
 //! and extract some basic information:
 //! ```no_run
-//! # fn main() -> Result<(), Box<dyn std::error::Error>> {
+//! # fn main() -> libgm::Result<()> {
 //! use libgm::prelude::*;
 //!
 //! let path = "C:/Program Files (x86)/Steam/steamapps/common/Undertale/data.win";
@@ -42,7 +42,7 @@
 //!
 //! Modifiying parts of the game:
 //! ```no_run
-//! # fn main() -> Result<(), Box<dyn std::error::Error>> {
+//! # fn main() -> libgm::Result<()> {
 //! use libgm::elem::game_object::GameObject;
 //! use libgm::elem::sprite::Sprite;
 //! use libgm::prelude::*;
@@ -52,7 +52,7 @@
 //! object.solid = true;
 //! object.depth = 66666;
 //!
-//! let sprite: &Sprite = data.sprites.by_ref(object.sprite)?;
+//! let sprite: &Sprite = data.sprites.by_opt_ref(object.sprite)?;
 //! let w: u32 = sprite.width;
 //! let h: u32 = sprite.width;
 //! println!("Mysteryman's sprite dimensions are {w}x{h} pixels");
@@ -64,7 +64,7 @@
 //! More complicated deserialization for data files stored in memory:
 //! ```no_run
 //! # fn some_sophisticated_source() -> &'static [u8] { &[] }
-//! # fn main() -> Result<(), Box<dyn std::error::Error>> {
+//! # fn main() -> libgm::Result<()> {
 //! use libgm::elem::audio::Audio;
 //! use libgm::elem::sound::SoundFlags;
 //! use libgm::prelude::*;
@@ -81,7 +81,7 @@
 //!     }
 //!     sound.validate_name(&data.strings)?;
 //!     let name = data.strings.by_ref(sound.name)?;
-//!     let audio: &Audio = data.audios.by_ref(sound.audio)?;
+//!     let audio: &Audio = data.audios.by_opt_ref(sound.audio)?;
 //!     let path = format!("exported_sounds/{name}.wav");
 //!     std::fs::write(path, &*audio.data)?;
 //! }
@@ -103,11 +103,13 @@
 //! or documentation, please contact me via either:
 //! - Discord DM: `@biotomate.de`
 //! - [Codeberg Issue](https://codeberg.org/BioTomateDE/LibGM/issues/new)
-//! - [Email](mailto:biotomatede@proton.me?Subject=LibGM%20Question)
+//! - [GitHub Issue](https://github.com/BioTomateDE/LibGM/issues/new)
+//! - [Email](mailto:rust@biotomate.dev?Subject=LibGM%20Question)
 //!
 //! ## Panicking
 //! This library *should* never panic.
 //! All malformed data files are caught into LibGM's custom error type.
+// This isn't true lol, version detection is full of potential int overflows.
 //! However, since this library is not entirely mature yet, there might still be a few
 //! bugs. For GUI applications, I would definitely recommend to enable the
 //! `catch-panic` crate feature (which is enabled by default anyway).
@@ -121,24 +123,14 @@
 //! ## Breaking changes
 //! Some things in this library are **not** considered "breaking changes" and
 //! may be modified in SemVer patch updates. These could bring unwanted change
-//! of behavior to your program if you don't have a `Cargo.lock` set/commited.
-//! Some of these things include:
-//! - All log messages (using the [`log`](https://crates.io/crates/log) crate), including:
-//!   - Timing
-//!   - Code Origin/Location
-//!   - Message string
-//! - All error contents:
-//!   - Error message string
-//!   - Context chain
-//! - All structs and enums marked with `#[non_exhaustive]`
-//! - Implementing traits like `GMChunk` (These traits are only meant for
-//!   writing generic code, not for implementing it for your own types)
+//! of behavior to your program if you have your `Cargo.lock` gitignored.
+//! This applies to log messages; including timing, code origin location and the actual message string.
+//! It also applies to contents of an error, i.e. the message
+//! string and the context chain (strings and lengths).
+//! So yeah, don't try to extract stuff from logs or error messages.
 //!
-//! There might be some other struct fields or type names
-//! with docstrings saying "this may change in the future".
-//! These changes will still require a SemVer minor increment, though.
-//! In other words, they are definitely version-safe to use,
-//! but they might be renamed or reworked soon.
+//! If you come across an item with docs saying "this may change in the future",
+//! then don't worry; those changes will still require a SemVer minor increment.
 //!
 //! ## Credits
 //! This project is effectively a Rust port of

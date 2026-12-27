@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-only
-
-use crate::elem::game_object::event::EventSubtype;
 use crate::gm_enum::GMEnum;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
@@ -39,7 +37,8 @@ Draw {
     PostDraw = 77,
 });
 
-impl EventSubtype for Draw {
+impl super::Sealed for Draw {}
+impl super::EventSubtype for Draw {
     fn decode(subtype: i32) -> Result<Self> {
         Self::from_i32(subtype)
     }

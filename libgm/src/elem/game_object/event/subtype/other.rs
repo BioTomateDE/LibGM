@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use crate::elem::game_object::event::EventSubtype;
 use crate::gm_enum::GMEnum;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
@@ -191,7 +190,8 @@ Other {
     AsyncSystem = 75,
 });
 
-impl EventSubtype for Other {
+impl super::Sealed for Other {}
+impl super::EventSubtype for Other {
     fn decode(subtype: i32) -> Result<Self> {
         Self::from_i32(subtype)
     }

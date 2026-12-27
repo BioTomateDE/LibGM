@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-only
-use crate::elem::game_object::event::EventSubtype;
 use crate::prelude::*;
 
 /// Triggered when a user-set alarm reaches 0.
@@ -14,7 +13,8 @@ pub struct Alarm {
     pub index: u8,
 }
 
-impl EventSubtype for Alarm {
+impl super::Sealed for Alarm {}
+impl super::EventSubtype for Alarm {
     fn decode(index: i32) -> Result<Self> {
         Self::new(index)
     }

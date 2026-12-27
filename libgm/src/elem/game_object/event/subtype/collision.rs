@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
 use crate::elem::game_object::GameObject;
-use crate::elem::game_object::event::EventSubtype;
 use crate::prelude::*;
 
 /// Triggered when this game object instance collides
@@ -16,7 +15,8 @@ pub struct Collision {
     pub object: GMRef<GameObject>,
 }
 
-impl EventSubtype for Collision {
+impl super::Sealed for Collision {}
+impl super::EventSubtype for Collision {
     fn decode(object_id: i32) -> Result<Self> {
         if let Some(gmref) = GMRef::try_from_i32(object_id) {
             Ok(Self::new(gmref))

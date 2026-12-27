@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use crate::elem::game_object::event::EventSubtype;
 use crate::gm_enum::GMEnum;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
@@ -153,7 +152,8 @@ Mouse {
     MouseWheelDown = 61,
 });
 
-impl EventSubtype for Mouse {
+impl super::Sealed for Mouse {}
+impl super::EventSubtype for Mouse {
     fn decode(subtype: i32) -> Result<Self> {
         Self::from_i32(subtype)
     }

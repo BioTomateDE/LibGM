@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use crate::elem::game_object::event::EventSubtype;
 use crate::gm_enum::GMEnum;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
@@ -23,7 +22,8 @@ Step {
     EndStep = 2,
 });
 
-impl EventSubtype for Step {
+impl super::Sealed for Step {}
+impl super::EventSubtype for Step {
     fn decode(subtype: i32) -> Result<Self> {
         Self::from_i32(subtype)
     }

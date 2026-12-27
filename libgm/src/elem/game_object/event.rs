@@ -243,15 +243,14 @@ impl<T: EventSubtype> GMElement for Event<T> {
     }
 }
 
-/// Not meant to be implemented outside the crate.
-pub trait EventSubtype: std::fmt::Debug + Copy + PartialEq {
-    #[doc(hidden)]
+trait Sealed {}
+#[expect(private_bounds, reason = "seal")]
+pub trait EventSubtype: Sealed + std::fmt::Debug + Copy + PartialEq {
     fn decode(subtype: i32) -> Result<Self>;
-
-    #[doc(hidden)]
     fn encode(self) -> i32;
 }
 
+impl Sealed for () {}
 impl EventSubtype for () {
     fn decode(subtype: i32) -> Result<Self> {
         // can't use `reader.options.strict` here :c

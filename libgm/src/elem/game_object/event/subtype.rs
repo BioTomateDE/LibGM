@@ -19,3 +19,5 @@ pub use self::key::Key;
 pub use self::mouse::Mouse;
 pub use self::other::Other;
 pub use self::step::Step;
+use super::EventSubtype;
+use super::Sealed;
