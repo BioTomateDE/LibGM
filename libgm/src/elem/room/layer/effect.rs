@@ -8,20 +8,20 @@ use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Effect {
-    pub effect_type: GMRef<String>,
+    pub effect_type: Option<GMRef<String>>,
     pub properties: Vec<EffectProperty>,
 }
 
 impl GMElement for Effect {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         // {~~} dont serialize_old if >= 2022.1??
-        let effect_type: GMRef<String> = reader.read_gm_string()?;
+        let effect_type = reader.read_gm_string_opt()?;
         let properties: Vec<EffectProperty> = reader.read_simple_list()?;
         Ok(Self { effect_type, properties })
     }
 
     fn serialize(&self, writer: &mut DataWriter) -> Result<()> {
-        writer.write_gm_string(self.effect_type)?;
+        writer.write_gm_string_opt(self.effect_type)?;
         writer.write_simple_list(&self.properties)?;
         Ok(())
     }

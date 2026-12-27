@@ -48,10 +48,18 @@ impl GMElement for RoomLayer {
 
         let data: LayerData = match layer_type {
             LayerType::Path | LayerType::Path2 => LayerData::None,
-            LayerType::Background => LayerData::Background(Background::deserialize(reader)?),
-            LayerType::Instances => LayerData::Instances(Instances::deserialize(reader)?),
-            LayerType::Assets => LayerData::Assets(Assets::deserialize(reader)?),
-            LayerType::Tiles => LayerData::Tiles(Tiles::deserialize(reader)?),
+            LayerType::Background => LayerData::Background(
+                Background::deserialize(reader).ctx("deserializing background layer data")?,
+            ),
+            LayerType::Instances => LayerData::Instances(
+                Instances::deserialize(reader).ctx("deserializing instance layer data")?,
+            ),
+            LayerType::Assets => LayerData::Assets(
+                Assets::deserialize(reader).ctx("deserializing asset layer data")?,
+            ),
+            LayerType::Tiles => {
+                LayerData::Tiles(Tiles::deserialize(reader).ctx("deserializing tile layer data")?)
+            }
             LayerType::Effect => {
                 if reader.version >= GMVersion::GM2022_1 {
                     let effect_data = effect_data_2022_1.as_ref().unwrap();
@@ -60,7 +68,9 @@ impl GMElement for RoomLayer {
                         effect_data.effect_properties.clone();
                     LayerData::Effect(Effect { effect_type, properties })
                 } else {
-                    LayerData::Effect(Effect::deserialize(reader)?)
+                    LayerData::Effect(
+                        Effect::deserialize(reader).ctx("deserializing effect layer data")?,
+                    )
                 }
             }
         };
@@ -110,21 +120,21 @@ impl GMElement for RoomLayer {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LayerData2022_1 {
     pub effect_enabled: bool,
-    pub effect_type: GMRef<String>,
+    pub effect_type: Option<GMRef<String>>,
     pub effect_properties: Vec<effect::EffectProperty>,
 }
 
 impl GMElement for LayerData2022_1 {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let effect_enabled = reader.read_bool32()?;
-        let effect_type: GMRef<String> = reader.read_gm_string()?;
+        let effect_type = reader.read_gm_string_opt()?;
         let effect_properties: Vec<effect::EffectProperty> = reader.read_simple_list()?;
         Ok(Self { effect_enabled, effect_type, effect_properties })
     }
 
     fn serialize(&self, writer: &mut DataWriter) -> Result<()> {
         writer.write_bool32(self.effect_enabled);
-        writer.write_gm_string(self.effect_type)?;
+        writer.write_gm_string_opt(self.effect_type)?;
         writer.write_simple_list(&self.effect_properties)?;
         Ok(())
     }

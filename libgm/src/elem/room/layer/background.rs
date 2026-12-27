@@ -11,7 +11,7 @@ use crate::wad::save::writer::DataWriter;
 pub struct Background {
     pub visible: bool,
     pub foreground: bool,
-    pub sprite: GMRef<Sprite>,
+    pub sprite: Option<GMRef<Sprite>>,
     pub tiled_horizontally: bool,
     pub tiled_vertically: bool,
     pub stretch: bool,
@@ -25,7 +25,7 @@ impl GMElement for Background {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let visible = reader.read_bool32()?;
         let foreground = reader.read_bool32()?;
-        let sprite: GMRef<Sprite> = reader.read_resource_by_id()?;
+        let sprite = reader.read_resource_by_id_opt()?;
         let tiled_horizontally = reader.read_bool32()?;
         let tiled_vertically = reader.read_bool32()?;
         let stretch = reader.read_bool32()?;
@@ -51,7 +51,7 @@ impl GMElement for Background {
     fn serialize(&self, writer: &mut DataWriter) -> Result<()> {
         writer.write_bool32(self.visible);
         writer.write_bool32(self.foreground);
-        writer.write_resource_id(self.sprite);
+        writer.write_resource_id_opt(self.sprite);
         writer.write_bool32(self.tiled_horizontally);
         writer.write_bool32(self.tiled_vertically);
         writer.write_bool32(self.stretch);

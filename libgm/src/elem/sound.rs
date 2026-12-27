@@ -36,7 +36,6 @@ pub struct Sound {
     pub name: GMRef<String>,
 
     /// The flags of this sound.
-    /// This field is a bit unstable and may be changed in the future.
     pub flags: SoundFlags,
 
     /// The file format of the audio entry.
@@ -45,7 +44,7 @@ pub struct Sound {
     /// - `.wav`
     /// - `.mp3`
     /// - `.ogg`
-    pub audio_type: GMRef<String>,
+    pub audio_type: Option<GMRef<String>>,
 
     /// The original file name of the audio entry.
     /// This is the full filename how it was loaded in the project.
@@ -100,7 +99,7 @@ impl GMElement for Sound {
         let flags = reader.read_u32()?;
         let flags = SoundFlags::from_bits(flags)
             .ok_or_else(|| format!("Invalid Sound Flags {flags:08X}"))?;
-        let audio_type: GMRef<String> = reader.read_gm_string()?;
+        let audio_type = reader.read_gm_string_opt()?;
         let file: GMRef<String> = reader.read_gm_string()?;
         let effects = reader.read_u32()?;
         let volume = reader.read_f32()?;
@@ -141,7 +140,7 @@ impl GMElement for Sound {
     fn serialize(&self, writer: &mut DataWriter) -> Result<()> {
         writer.write_gm_string(self.name)?;
         writer.write_u32(self.flags.bits());
-        writer.write_gm_string(self.audio_type)?;
+        writer.write_gm_string_opt(self.audio_type)?;
         writer.write_gm_string(self.file)?;
         writer.write_u32(self.effects);
         writer.write_f32(self.volume);

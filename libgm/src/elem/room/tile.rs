@@ -30,7 +30,7 @@ impl GMElement for RoomTile {
         let x = reader.read_i32()?;
         let y = reader.read_i32()?;
         let texture: Texture = if reader.version >= GMVersion::GMS2 {
-            Texture::Sprite(reader.read_resource_by_id()?)
+            Texture::Sprite(reader.read_resource_by_id_opt()?)
         } else {
             Texture::Tileset(reader.read_resource_by_id()?)
         };
@@ -64,14 +64,13 @@ impl GMElement for RoomTile {
         writer.write_i32(self.y);
         match self.texture {
             Texture::Sprite(sprite_ref) => {
-                if writer.version() >= GMVersion::GMS2 {
-                    writer.write_resource_id(sprite_ref);
-                } else {
+                if writer.version() < GMVersion::GMS2 {
                     bail!(
                         "Room tile texture should be a Tileset/Background reference before GMS2; \
                          not a Sprite reference"
                     );
                 }
+                writer.write_resource_id_opt(sprite_ref);
             }
             Texture::Tileset(background_ref) => {
                 if writer.version() >= GMVersion::GMS2 {
@@ -98,6 +97,6 @@ impl GMElement for RoomTile {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Texture {
-    Sprite(GMRef<Sprite>),
+    Sprite(Option<GMRef<Sprite>>),
     Tileset(GMRef<Tileset>),
 }

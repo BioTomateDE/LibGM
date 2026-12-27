@@ -12,7 +12,7 @@ use crate::wad::save::writer::DataWriter;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Tiles {
-    pub tileset: GMRef<Tileset>,
+    pub tileset: Option<GMRef<Tileset>>,
     /// Flattened 2D Array. Access using `tile_data[row + width * col]`
     /// or via the provided  methods.
     pub tile_data: Vec<u32>,
@@ -22,7 +22,7 @@ pub struct Tiles {
 
 impl GMElement for Tiles {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
-        let tileset: GMRef<Tileset> = reader.read_resource_by_id()?;
+        let tileset = reader.read_resource_by_id_opt()?;
         let width = reader.read_u32()?;
         let height = reader.read_u32()?;
         let mut tile_data: Vec<u32> = vec_with_capacity(width * height)?;
@@ -41,7 +41,7 @@ impl GMElement for Tiles {
     }
 
     fn serialize(&self, writer: &mut DataWriter) -> Result<()> {
-        writer.write_resource_id(self.tileset);
+        writer.write_resource_id_opt(self.tileset);
         writer.write_u32(self.width);
         writer.write_u32(self.height);
         if writer.version() >= GMVersion::GM2024_2 {

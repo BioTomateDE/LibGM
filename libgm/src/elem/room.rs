@@ -45,7 +45,7 @@ impl GMElement for Rooms {
 #[repr(C)] // Need explicit layout so memory addresses for gm pointers don't collide
 pub struct Room {
     pub name: GMRef<String>,
-    pub caption: GMRef<String>, // TODO: can this be null?
+    pub caption: Option<GMRef<String>>,
     pub width: u32,
     pub height: u32,
     pub speed: u32,
@@ -74,7 +74,7 @@ pub struct Room {
 impl GMElement for Room {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let name: GMRef<String> = reader.read_gm_string()?;
-        let caption: GMRef<String> = reader.read_gm_string()?;
+        let caption = reader.read_gm_string_opt()?;
         let width = reader.read_u32()?;
         let height = reader.read_u32()?;
         let speed = reader.read_u32()?;
@@ -171,7 +171,7 @@ impl GMElement for Room {
 
     fn serialize(&self, writer: &mut DataWriter) -> Result<()> {
         writer.write_gm_string(self.name)?;
-        writer.write_gm_string(self.caption)?;
+        writer.write_gm_string_opt(self.caption)?;
         writer.write_u32(self.width);
         writer.write_u32(self.height);
         writer.write_u32(self.speed);
@@ -258,7 +258,7 @@ impl Default for Room {
 
         Self {
             name: GMRef::from_i32(0), // "room{idx}"
-            caption: GMRef::from_i32(0),
+            caption: None,
             width: 640,
             height: 480,
             speed: 0,

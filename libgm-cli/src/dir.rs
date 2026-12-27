@@ -56,5 +56,6 @@ pub fn get_data_files(input_files: &[PathBuf]) -> Result<Vec<PathBuf>> {
         }
     }
 
+    files.sort();
     Ok(files)
 }

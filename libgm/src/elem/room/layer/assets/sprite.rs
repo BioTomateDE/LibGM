@@ -10,7 +10,7 @@ use crate::wad::save::writer::DataWriter;
 #[derive(Debug, Clone, PartialEq)]
 pub struct SpriteInstance {
     pub name: GMRef<String>,
-    pub sprite: GMRef<Sprite>,
+    pub sprite: Option<GMRef<Sprite>>,
     pub x: i32,
     pub y: i32,
     pub scale_x: f32,
@@ -25,7 +25,7 @@ pub struct SpriteInstance {
 impl GMElement for SpriteInstance {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
         let name: GMRef<String> = reader.read_gm_string()?;
-        let sprite: GMRef<Sprite> = reader.read_resource_by_id()?;
+        let sprite = reader.read_resource_by_id_opt()?;
         let x = reader.read_i32()?;
         let y = reader.read_i32()?;
         let scale_x = reader.read_f32()?;
@@ -52,7 +52,7 @@ impl GMElement for SpriteInstance {
 
     fn serialize(&self, writer: &mut DataWriter) -> Result<()> {
         writer.write_gm_string(self.name)?;
-        writer.write_resource_id(self.sprite);
+        writer.write_resource_id_opt(self.sprite);
         writer.write_i32(self.x);
         writer.write_i32(self.y);
         writer.write_f32(self.scale_x);
