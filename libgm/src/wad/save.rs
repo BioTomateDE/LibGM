@@ -32,7 +32,8 @@ use crate::wad::data::GMData;
 /// For more information on the data file format, see [`crate::wad`].
 #[inline]
 pub fn save_bytes(gm_data: &GMData) -> Result<Vec<u8>> {
-    serialize(gm_data).ctx("building GameMaker data bytes")
+    let ver = gm_data.meta.version;
+    serialize(gm_data).ctx(|| format!("building GameMaker data bytes with format version {ver}"))
 }
 
 #[deprecated(since = "0.8.0", note = "renamed to save_bytes")]
@@ -48,8 +49,10 @@ pub fn build_bytes(gm_data: &GMData) -> Result<Vec<u8>> {
 /// For more information on the data file format, see [`crate::wad`].
 pub fn save_file(gm_data: &GMData, path: impl AsRef<Path>) -> Result<()> {
     let path: &Path = path.as_ref();
-    let bytes: Vec<u8> = catch(|| serialize(gm_data))
-        .ctx(|| format!("building GameMaker data file {}", path.display()))?;
+    let ver = gm_data.meta.version;
+    let bytes: Vec<u8> = catch(|| serialize(gm_data)).ctx(|| {
+        format!("building GameMaker data file {} with format version {ver}", path.display())
+    })?;
 
     let _stopwatch = Stopwatch::start();
     std::fs::write(path, bytes).ctx_any("writing data file")?;

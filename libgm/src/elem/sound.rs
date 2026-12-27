@@ -85,8 +85,8 @@ pub struct Sound {
     pub audio_group: Option<GMRef<AudioGroup>>,
 
     /// The reference to the [`Audio`] audio file.
-    /// This is used if the [`SoundFlags::EMBEDDED`] flag is set.
-    pub audio: GMRef<Audio>,
+    /// This is set if the [`SoundFlags::EMBEDDED`] flag is set.
+    pub audio: Option<GMRef<Audio>>,
 
     /// The precomputed length of the sound's audio data.
     /// Introduced in GameMaker 2024.6.
@@ -115,7 +115,7 @@ impl GMElement for Sound {
             None
         };
 
-        let audio: GMRef<Audio> = reader.read_resource_by_id()?;
+        let audio = reader.read_resource_by_id_opt()?;
         let audio_length: Option<f32> = reader.deserialize_if_version(GMVersion::GM2024_6)?;
 
         // // GMS1 asset compiler is stupid and keeps repeating the previous embedded audio id
@@ -153,7 +153,7 @@ impl GMElement for Sound {
         } else {
             writer.write_bool32(true); // Preload
         }
-        writer.write_resource_id(self.audio);
+        writer.write_resource_id_opt(self.audio);
         writer.write_if_ver(&self.audio_length, "Audio Length", GMVersion::GM2024_6)?;
         Ok(())
     }

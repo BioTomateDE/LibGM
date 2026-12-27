@@ -64,7 +64,7 @@ pub struct GameObject {
     pub name: GMRef<String>,
 
     /// The sprite this game object uses.
-    pub sprite: GMRef<Sprite>,
+    pub sprite: Option<GMRef<Sprite>>,
 
     /// Whether the game object is visible.
     pub visible: bool,
@@ -85,7 +85,7 @@ pub struct GameObject {
     pub parent: Option<GMRef<Self>>,
 
     /// The texture mask this game object is using.
-    pub texture_mask: GMRef<Sprite>,
+    pub texture_mask: Option<GMRef<Sprite>>,
 
     /// Whether this object uses GameMaker physics.
     pub uses_physics: bool,
@@ -135,7 +135,7 @@ impl GMComplexElement for GameObject {
 
     fn deserialize_complex(reader: &mut DataReader, self_ref: GMRef<Self>) -> Result<Self> {
         let name: GMRef<String> = reader.read_gm_string()?;
-        let sprite: GMRef<Sprite> = reader.read_resource_by_id()?;
+        let sprite: Option<GMRef<Sprite>> = reader.read_resource_by_id_opt()?;
 
         let visible = reader.read_bool32()?;
         let mut managed: bool = false;
@@ -154,7 +154,7 @@ impl GMComplexElement for GameObject {
             _ => Some(GMRef::from_i32(parent_id)),
         };
 
-        let texture_mask: GMRef<Sprite> = reader.read_resource_by_id()?;
+        let texture_mask: Option<GMRef<Sprite>> = reader.read_resource_by_id_opt()?;
 
         let uses_physics = reader.read_bool32()?;
         let is_sensor = reader.read_bool32()?;
@@ -209,7 +209,7 @@ impl GMComplexElement for GameObject {
 
     fn serialize_complex(&self, writer: &mut DataWriter, self_ref: GMRef<Self>) -> Result<()> {
         writer.write_gm_string(self.name)?;
-        writer.write_resource_id(self.sprite);
+        writer.write_resource_id_opt(self.sprite);
         writer.write_bool32(self.visible);
         if writer.version() >= GMVersion::GM2022_5 && writer.version() < GMVersion::GM2026_1 {
             writer.write_bool32(self.managed);
@@ -222,7 +222,7 @@ impl GMComplexElement for GameObject {
             Some(obj_ref) if obj_ref == self_ref => writer.write_i32(-1), // Parent is Self
             Some(obj_ref) => writer.write_resource_id(obj_ref), // Normal Parent
         }
-        writer.write_resource_id(self.texture_mask);
+        writer.write_resource_id_opt(self.texture_mask);
         writer.write_bool32(self.uses_physics);
         writer.write_bool32(self.is_sensor);
         writer.write_enum(self.collision_shape);

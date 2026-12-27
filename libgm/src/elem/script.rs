@@ -44,7 +44,7 @@ impl GMElement for Script {
             code_id &= 0x7FFF_FFFF;
             is_constructor = true;
         }
-        let code = Some(GMRef::from_i32(code_id));
+        let code = GMRef::try_from_i32(code_id);
         Ok(Self { name, is_constructor, code })
     }
 

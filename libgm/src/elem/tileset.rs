@@ -96,14 +96,19 @@ impl GMElement for Tilesets {
 pub struct Tileset {
     /// The name of the background.
     pub name: GMRef<String>,
+
     /// Whether the background should be transparent.
     pub transparent: bool,
+
     /// Whether the background should get smoothed.
     pub smooth: bool,
+
     /// Whether to preload the background.
     pub preload: bool,
+
     /// The [`TexturePageItem`] this background uses.
-    pub texture: GMRef<TexturePageItem>,
+    pub texture: Option<GMRef<TexturePageItem>>,
+
     /// Only set in GMS 2.0+.
     pub gms2_data: Option<GMS2Data>,
 }
@@ -119,7 +124,7 @@ impl GMComplexElement for Tileset {
         let transparent = reader.read_bool32()?;
         let smooth = reader.read_bool32()?;
         let preload = reader.read_bool32()?;
-        let texture: GMRef<TexturePageItem> = reader.read_gm_texture()?;
+        let texture = reader.read_gm_texture_opt()?;
         let gms2_data: Option<GMS2Data> = reader.deserialize_if_version(GMVersion::GMS2)?;
 
         Ok(Self { name, transparent, smooth, preload, texture, gms2_data })
@@ -130,7 +135,7 @@ impl GMComplexElement for Tileset {
         writer.write_bool32(self.transparent);
         writer.write_bool32(self.smooth);
         writer.write_bool32(self.preload);
-        writer.write_gm_texture(self.texture)?;
+        writer.write_gm_texture_opt(self.texture)?;
         writer.write_if_ver(&self.gms2_data, "GMS2 data", GMVersion::GMS2)?;
         Ok(())
     }

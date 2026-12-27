@@ -98,7 +98,7 @@ impl ColoredLog {
 
         let state = Arc::new(Mutex::new(State::Pending(Vec::new())));
         // Capturing `host2` here also keeps the host object alive.
-        let (host2, edit2, state2) = (host.clone(), edit.clone(), state.clone());
+        let (host2, edit2, state2) = (host.clone(), Rc::clone(&edit), Arc::clone(&state));
         host.on().wm_create(move |_| {
             let rc = host2.hwnd().GetClientRect()?;
             let hwnd = unsafe {
@@ -131,7 +131,7 @@ impl ColoredLog {
             Ok(0)
         });
 
-        let edit2 = edit.clone();
+        let edit2 = Rc::clone(&edit);
         host.on().wm_size(move |p| {
             if let Some(hwnd) = edit2.borrow().as_ref() {
                 hwnd.MoveWindow(w::POINT::new(), p.client_area, true)?;
@@ -150,7 +150,7 @@ impl ColoredLog {
             Ok(0)
         });
 
-        let state2 = state.clone();
+        let state2 = Arc::clone(&state);
         host.on().wm_nc_destroy(move || {
             *state2.lock().unwrap() = State::Closed;
             Ok(())
@@ -167,7 +167,7 @@ impl ColoredLog {
             State::Closed => return,
         }; // unlocked here: never hold the lock across SendMessage
 
-        let host = unsafe { w::HWND::from_ptr(ptr as _) };
+        let host = unsafe { w::HWND::from_ptr(ptr as *mut std::ffi::c_void) };
         let req = Append { text, color };
         unsafe { send(&host, WM_APPEND, 0, &raw const req as isize) };
     }

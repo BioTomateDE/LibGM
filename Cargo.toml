@@ -22,6 +22,10 @@ pedantic = { level = "warn", priority = -1 }
 
 literal_string_with_formatting_args = "deny" # Forgot a `format!`; fix it immediately
 
+as_underscore = "warn"
+assertions_on_result_states = "warn"
+clone_on_ref_ptr = "warn"
+
 missing_errors_doc = "allow"       # Reads can always be out of bounds; no need for the same doc everywhere
 struct_excessive_bools = "allow"   # Really dumb lint; I know what an enum is, thanks
 cast_sign_loss = "allow"           # Intended behavior; can be replaced with methods when they're stable

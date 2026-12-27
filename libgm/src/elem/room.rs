@@ -45,14 +45,14 @@ impl GMElement for Rooms {
 #[repr(C)] // Need explicit layout so memory addresses for gm pointers don't collide
 pub struct Room {
     pub name: GMRef<String>,
-    pub caption: GMRef<String>,
+    pub caption: GMRef<String>, // TODO: can this be null?
     pub width: u32,
     pub height: u32,
     pub speed: u32,
     pub persistent: bool,
     pub background_color: u32,
     pub draw_background_color: bool,
-    pub creation_code: GMRef<Code>,
+    pub creation_code: Option<GMRef<Code>>,
     pub flags: RoomFlags,
     pub backgrounds: Vec<RoomBackground>,
     pub views: Vec<RoomView>,
@@ -84,7 +84,7 @@ impl GMElement for Room {
         let background_color: u32 = reader.read_u32()? ^ 0xFF00_0000;
 
         let draw_background_color = reader.read_bool32()?;
-        let creation_code: GMRef<Code> = reader.read_resource_by_id()?;
+        let creation_code = reader.read_resource_by_id_opt()?;
         let flags = reader.read_u32()?;
         let flags =
             RoomFlags::from_bits(flags).ok_or_else(|| format!("Invalid Room Flags {flags:08X}"))?;
@@ -181,7 +181,7 @@ impl GMElement for Room {
         writer.write_u32(self.background_color ^ 0xFF00_0000);
 
         writer.write_bool32(self.draw_background_color);
-        writer.write_resource_id(self.creation_code);
+        writer.write_resource_id_opt(self.creation_code);
         writer.write_u32(self.flags.bits());
         writer.write_pointer(&self.backgrounds);
         writer.write_pointer(&self.views);
@@ -253,7 +253,7 @@ impl Default for Room {
             border_y: 32,
             speed_x: -1,
             speed_y: -1,
-            object: GMRef::from_i32(0),
+            object: None,
         };
 
         Self {
@@ -265,7 +265,7 @@ impl Default for Room {
             persistent: false,
             background_color: 0xFF00_0000,
             draw_background_color: false,
-            creation_code: GMRef::from_i32(0),
+            creation_code: None,
             flags: RoomFlags::ENABLE_VIEWS
                 | RoomFlags::CLEAR_VIEW_BACKGROUND
                 | RoomFlags::GM2

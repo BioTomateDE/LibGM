@@ -15,7 +15,7 @@ pub struct RoomGameObject {
     pub y: i32,
     pub object_definition: GMRef<GameObject>,
     pub instance_id: InstanceID,
-    pub creation_code: GMRef<Code>,
+    pub creation_code: Option<GMRef<Code>>,
     pub scale_x: f32,
     pub scale_y: f32,
     pub image_speed: Option<f32>,
@@ -32,7 +32,7 @@ impl GMElement for RoomGameObject {
         let y = reader.read_i32()?;
         let object_definition: GMRef<GameObject> = reader.read_resource_by_id()?;
         let instance_id = InstanceID(reader.read_i32()?);
-        let creation_code: GMRef<Code> = reader.read_resource_by_id()?;
+        let creation_code = reader.read_resource_by_id_opt()?;
         let scale_x = reader.read_f32()?;
         let scale_y = reader.read_f32()?;
         let mut image_speed: Option<f32> = None;
@@ -43,10 +43,8 @@ impl GMElement for RoomGameObject {
         }
         let color = reader.read_u32()?;
         let rotation = reader.read_f32()?; // {~~} FloatAsInt (negative zero handling stuff)
-
-        // TODO: is that dependent on WAD or something else?
         let pre_create_code = if reader.version >= GMVersion::Wad16 {
-            Some(reader.read_resource_by_id()?)
+            reader.read_resource_by_id_opt()?
         } else {
             None
         };
@@ -72,7 +70,7 @@ impl GMElement for RoomGameObject {
         writer.write_i32(self.y);
         writer.write_resource_id(self.object_definition);
         writer.write_i32(self.instance_id.0);
-        writer.write_resource_id(self.creation_code);
+        writer.write_resource_id_opt(self.creation_code);
         writer.write_f32(self.scale_x);
         writer.write_f32(self.scale_y);
         writer.write_if_ver(&self.image_speed, "Image Speed", GMVersion::GMS2_2_2_302)?;
@@ -80,8 +78,7 @@ impl GMElement for RoomGameObject {
         writer.write_u32(self.color);
         writer.write_f32(self.rotation);
         if writer.version() >= GMVersion::Wad16 {
-            let code = self.pre_create_code.ok_or("Pre-Create code not set in WAD16+")?;
-            writer.write_resource_id(code);
+            writer.write_resource_id_opt(self.pre_create_code);
         }
         Ok(())
     }

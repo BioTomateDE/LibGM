@@ -139,15 +139,15 @@ impl<T> GMRef<T> {
     /// Converts the provided integer into a `GMRef<T>`, panicking if it is negative.
     #[inline]
     #[must_use]
-    pub fn from_i32(int: i32) -> Self {
-        Self::try_from_i32(int).unwrap_or_else(|| panic!("integer {int} is -1"))
+    pub const fn from_i32(int: i32) -> Self {
+        Self::try_from_i32(int).expect("integer is -1")
     }
 
     /// Converts the provided integer into a `GMRef<T>`, panicking if the highest bit is set (-1).
     #[inline]
     #[must_use]
-    pub fn from_u32(int: u32) -> Self {
-        Self::try_from_u32(int).unwrap_or_else(|| panic!("integer {int} has highest bit set"))
+    pub const fn from_u32(int: u32) -> Self {
+        Self::try_from_u32(int).expect("integer has highest bit set")
     }
 
     /// Attempts to resolve this reference to an element in the given slice by its index.
@@ -243,7 +243,7 @@ impl GMRef<String> {
 }
 
 /// An object that can be [displayed](fmt::Display).
-/// 
+///
 /// This is returned by [`GMRef::<String>::display`](GMRef::display).
 #[must_use = "use this struct as a format argument"]
 pub struct StringRefDisplay<'a>(Option<&'a str>);

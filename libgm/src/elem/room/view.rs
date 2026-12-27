@@ -51,7 +51,7 @@ pub struct RoomView {
     /// The game object which this camera view follows.
     ///
     /// "Object Following - (Game Object Selector)"
-    pub object: GMRef<GameObject>,
+    pub object: Option<GMRef<GameObject>>,
 }
 
 impl GMElement for RoomView {
@@ -69,7 +69,7 @@ impl GMElement for RoomView {
         let border_y = reader.read_u32()?;
         let speed_x = reader.read_i32()?;
         let speed_y = reader.read_i32()?;
-        let object: GMRef<GameObject> = reader.read_resource_by_id()?;
+        let object = reader.read_resource_by_id_opt()?;
 
         Ok(Self {
             enabled,
@@ -103,7 +103,7 @@ impl GMElement for RoomView {
         writer.write_u32(self.border_y);
         writer.write_i32(self.speed_x);
         writer.write_i32(self.speed_y);
-        writer.write_resource_id(self.object);
+        writer.write_resource_id_opt(self.object);
         Ok(())
     }
 }
