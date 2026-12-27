@@ -46,14 +46,14 @@ fn main() {
 
     let cb_verbose = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
         text: "&Verbose logging",
-        position: gui::dpi(380, 60),
+        position: gui::dpi(380, 80),
         size: gui::dpi(150, 40),
         resize_behavior: (gui::Horz::Repos, gui::Vert::None),
         ..Default::default()
     });
     let cb_lenient = gui::CheckBox::new(&wnd, gui::CheckBoxOpts {
         text: "&Lenient",
-        position: gui::dpi(310, 60),
+        position: gui::dpi(310, 80),
         size: gui::dpi(60, 40),
         resize_behavior: (gui::Horz::Repos, gui::Vert::None),
         ..Default::default()
@@ -175,14 +175,19 @@ fn init_wnd() -> gui::WindowMain {
         p.info.ptMinTrackSize = w::POINT::with(cx, cy);
         Ok(())
     });
+    let wnd2 = wnd.clone();
+    wnd.on().wm_create(move |_| {
+        wnd2.hwnd().SetForegroundWindow();
+        Ok(0)
+    });
     wnd
 }
 
 fn init_logger(wnd: &gui::WindowMain) {
     let logbox = ColoredLog::new(
         wnd,
-        gui::dpi(10, 100),
-        gui::dpi(480, 390),
+        gui::dpi(10, 120),
+        gui::dpi(480, 370),
         (gui::Horz::Resize, gui::Vert::Resize),
     );
 
