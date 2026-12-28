@@ -128,6 +128,7 @@
 //! It also applies to contents of an error, i.e. the message
 //! string and the context chain (strings and lengths).
 //! So yeah, don't try to extract stuff from logs or error messages.
+//! Also stuff marked as `#[doc(hidden)]` is to be considered internal.
 //!
 //! If you come across an item with docs saying "this may change in the future",
 //! then don't worry; those changes will still require a SemVer minor increment.
@@ -157,14 +158,14 @@ mod actions;
 mod util;
 
 // Public modules
-pub mod elem;
+pub mod elem; // this one's important
 pub mod error;
 pub mod gm_enum;
 pub mod gml;
 pub mod log;
 pub mod prelude;
 pub mod upgrade;
-pub mod wad;
+pub mod wad; // this one's also important
 
 // This thing
 #[cfg(doc)]

@@ -16,3 +16,4 @@ Cargo.lock
 *.part
 *.bin
 *.DS_Store
+profile.json.gz
