@@ -237,7 +237,7 @@ pub fn load_audiogroup_bytes(bytes: impl AsRef<[u8]>) -> Result<Audios> {
 fn read_file(path: &Path, kind: &'static str) -> Result<Vec<u8>> {
     let meta: std::fs::Metadata = std::fs::metadata(path)
         .ctx_any(|| format!("fetching metadata of {kind} file `{}`", path.display()))?;
-    if meta.len() > i32::MAX as u64 {
+    if meta.len() >= i32::MAX as u64 {
         bail!("{ERR_MASSIVE}");
     }
     let _stopwatch = Stopwatch::start();
@@ -249,22 +249,35 @@ fn read_file(path: &Path, kind: &'static str) -> Result<Vec<u8>> {
 
 #[cfg(feature = "mmap")]
 fn mmap(path: &Path, kind: &'static str) -> Result<memmap2::Mmap> {
-    let file = std::fs::File::open(path)
-        .ctx_any(|| format!("opening {kind} file `{}`", path.display()))?;
+    use std::fs::File;
+
+    let options = &mut File::options();
+    options.read(true);
+    #[cfg(windows)]
+    {
+        // Properly locks the file; cannot be modified or deleted by other processes.
+        // https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilea#:~:text=FILE%5FSHARE%5FREAD
+        std::os::windows::fs::OpenOptionsExt::share_mode(options, 1);
+    }
+    let file =
+        options.open(path).ctx_any(|| format!("opening {kind} file `{}`", path.display()))?;
     let meta: std::fs::Metadata = file
         .metadata()
         .ctx_any(|| format!("fetching metadata of {kind} file `{}`", path.display()))?;
-    // assert!(meta.is_file(), "Data file is not a file somehow: {meta:?}");
-    if meta.len() > i32::MAX as u64 {
+    if meta.len() >= i32::MAX as u64 {
         bail!("{ERR_MASSIVE}");
     }
 
-    // Only advisory; may be bypassed by privileged processes
-    file.try_lock().ctx_any("locking file")?;
+    // No need to lock again on Windows.
+    #[cfg(not(windows))]
+    {
+        // Only advisory! This basically does nothing, unless the other processes explicitly check it.
+        file.try_lock().ctx_any("locking file")?;
+    }
 
-    // SAFETY: We have placed a lock on the file to ensure the file cannot be modified
-    //         while mapped (except maybe by privileged processes, but that's not my problem)
+    // SAFETY: no not really
     unsafe { ::memmap2::Mmap::map(&file) }.ctx_any("memory-mapping data file")
+
     // TODO: should we use the `populate` option to prefault the pages? benchmarks welcome
 }
 

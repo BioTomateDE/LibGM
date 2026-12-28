@@ -81,10 +81,11 @@ The new GMRT runtime (currently in beta) will also have a new format which LibGM
 - **png-image** enables PNG (de)serialization.
   In games older than GM 2022.2, you will not be able to serialize
   `GMImage`s storing `DynamicImage`s with this feature disabled.
-- **mmap** reduces RAM usage for file loading by mapping the file contents
-  to memory instead of copying the bytes. The file is locked before mapping it.
-  If a privileged process modifies the file while mapped, bypassing the lock, then
-  Undefined Behavior may occur or the program may abort with SIGBUS.
+- **mmap** reduces RAM usage for file loading by mapping the file contents to
+  memory instead of copying the bytes. **WARNING**: This may result in undefined
+  behavior or a SIGBUS if another process modifies the file during deserialization.
+  Only use this if you trust the processes running on your device.
+  On Windows, the file is locked properly, so this *probably* shouldn't be an issue there.
 - **log** enables additional logging using the `log` crate.
   The builtin logging facade (`LoadingOptions.logger`) allows you to pass in `FnMut`
   closures and makes it possible to differentiate between different data files' logs when

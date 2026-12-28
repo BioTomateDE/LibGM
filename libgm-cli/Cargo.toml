@@ -14,8 +14,18 @@ license.workspace = true
 [lints]
 workspace = true
 
+[features]
+default = ["catch-panic", "check-integrity", "bzip2-image", "png-image"]
+catch-panic = ["libgm/catch-panic"]
+mmap = ["libgm/mmap"]
+check-integrity = ["libgm/check-integrity"]
+bzip2-image = ["libgm/bzip2-image"]
+png-image = ["libgm/png-image"]
+log = ["libgm/log"]
+
 [dependencies.libgm]
 path = "../libgm"
+default-features = false
 
 [dependencies]
 clap = { version = "4.6", features = ["derive"] }
