@@ -10,6 +10,9 @@ use crate::elem::string::Strings;
 use crate::prelude::*;
 use crate::util::fmt::typename;
 
+// This is some bullshit to get a niche for `GMRef<T>` in -1 so that `Option<GMRef<T>>`
+// is also only 4 bytes. I ran this through MIRI and it seems sound.
+// TODO: replace this with `i32 is ..0x7FFF_FFFF` when pattern types are stable.
 type EvilAssType = cfg_select! {
     all(
         not(any(target_arch = "avr", target_arch = "msp430")), // exclude c_int = i16

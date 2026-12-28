@@ -66,7 +66,7 @@ pub fn hexdump_range(bytes: &[u8], range: impl RangeBounds<usize>) -> Result<Str
 ///
 /// It basically just gets the typename in a slightly more readable manner.
 pub fn typename<T>() -> &'static str {
-    // HACK: When Rust adds support for handling typenames at compile time, use that.
+    // TODO: When Rust adds support for handling typenames at compile time, use that.
     let ty = std::any::type_name::<T>();
     let ty =
         trim_prefixes(ty, &["libgm::elem::", "libgm::wad::reference::", "libgm::wad::", "libgm::"]);

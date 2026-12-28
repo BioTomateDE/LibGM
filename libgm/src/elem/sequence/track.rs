@@ -42,8 +42,8 @@ pub struct Track {
     /// Owned resources of this track (such as animation curves).
     pub owned_resources: Vec<AnimationCurve>,
 
-    /// This is a hack
-    // "GMAnimCurve". Null when owned_resources.is_empty()
+    /// `"GMAnimCurve"`. None when `owned_resources.is_empty()`.
+    // This is kind of a hack
     pub animcurve_string: Option<GMRef<String>>,
 }
 

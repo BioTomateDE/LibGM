@@ -64,7 +64,7 @@
 //! More complicated deserialization for data files stored in memory:
 //! ```no_run
 //! # fn some_sophisticated_source() -> &'static [u8] { &[] }
-//! # fn main() -> libgm::Result<()> {
+//! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! use libgm::elem::audio::Audio;
 //! use libgm::elem::sound::SoundFlags;
 //! use libgm::prelude::*;
@@ -175,11 +175,17 @@ pub mod __spec {}
 pub use self::error::Error;
 pub use self::error::Result;
 
-// === Some TODOs for the entire library ===
-//
-// When Rust finally drops Macros 2.0:
-// * Migrate all `macro_rules!` to `macro`s and remove exporting from crate root.
-// Reference: https://github.com/rust-lang/rust/issues/39412
-//
-// When most traits (`Into`, `TryInto`, `Iterator`, `PartialEq`) are const-stable:
-// * Clean up all `const-hack`s
+// Unstable rust features that the library could benefit from:
+// * Reflection -- `type_info` @ https://github.com/rust-lang/rust/issues/146922
+//   -> Better `typename` util: sensibly shorten paths, even in generics, at compile time
+// * Custom niches -- `pattern_types` @ https://github.com/rust-lang/rust/issues/123646
+//   -> Clean up the `GMRef` niche hack; also constrain it further that the high bit is never set
+// * Macros 2.0 -- `decl_macro` @ https://github.com/rust-lang/rust/issues/39412
+//   -> Proper macro paths; stop exporting at crate root
+//   -> No need to re-export macros within the crate
+//   -> Migrate `macro_rules!` to `macro`; slightly nicer syntax
+// * Const traits -- too many feature gates
+//   -> can more functions const, perhaps turn some stuff into constants
+//   -> can replace `matches!` with `==` in const fns
+// * Const block items -- `const_block_items` @ https://github.com/rust-lang/rust/issues/149226
+//   -> Replace `const _: () = assert!(...);` with `const { assert!(...) }`

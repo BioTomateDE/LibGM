@@ -41,11 +41,43 @@ struct VersionCheck {
 }
 
 impl VersionCheck {
-    // HACK: make this const when const traits are finally supported
-    fn new(chunk: ChunkName, checker_fn: CheckerFn, req: GMVersion, target: GMVersion) -> Self {
+    const fn new(
+        chunk: ChunkName,
+        checker_fn: CheckerFn,
+        req: GMVersion,
+        target: GMVersion,
+    ) -> Self {
         Self { chunk_name: chunk, checker_fn, required_version: req, target_version: target }
     }
 }
+
+const VERSION_CHECKS: [VersionCheck; 25] = [
+    VersionCheck::new(SOND, sond::check_2024_6, GM2022_2, GM2024_6),
+    VersionCheck::new(SPRT, sprt::check_2024_6, GM2022_2, GM2024_6),
+    VersionCheck::new(FONT, font::check_2023_6_and_2024_11, GM2024_6, GM2024_11),
+    VersionCheck::new(FONT, font::check_2023_6_and_2024_11, GM2022_8, GM2024_11),
+    VersionCheck::new(ROOM, room::check_2022_1, GMS2_3, GM2022_1),
+    VersionCheck::new(ROOM, room::check_2024_2_and_2024_4, GM2023_2, GM2024_4),
+    VersionCheck::new(ROOM, room::check_2_2_2_302, GMS2, GMS2_2_2_302),
+    VersionCheck::new(EXTN, extn::check_2022_6, GMS2_3, GM2022_6),
+    VersionCheck::new(TXTR, txtr::check_2022_5, GM2022_3, GM2022_5),
+    VersionCheck::new(TXTR, txtr::check_2022_3, GMS2_3, GM2022_6),
+    VersionCheck::new(FONT, font::check_2024_14, GM2024_13, GM2024_14),
+    VersionCheck::new(AGRP, agrp::check_2024_14, GM2024_13, GM2024_14),
+    VersionCheck::new(EXTN, extn::check_2023_4, GM2022_6, GM2023_4),
+    VersionCheck::new(TGIN, tgin::check_2023_1, GM2022_9, GM2023_1),
+    VersionCheck::new(OBJT, objt::check_2022_5, GMS2_3, GM2022_5),
+    VersionCheck::new(SPRT, sprt::check_2_3_2, GMS2, GMS2_3_2),
+    VersionCheck::new(TGIN, tgin::check_2022_9, GMS2_3, GM2022_9),
+    VersionCheck::new(TXTR, txtr::check_2_0_6, GMS2, GMS2_0_6),
+    VersionCheck::new(PSEM, psem::check_2023_x, GM2023_2, GM2023_8),
+    VersionCheck::new(ACRV, acrv::check_2_3_1, GMS2_3, GMS2_3_1),
+    VersionCheck::new(BGND, bgnd::check_2024_14_1, GM2024_13, GM2024_14_1),
+    VersionCheck::new(FUNC, func::check_2024_8, Wad14, GM2024_8),
+    VersionCheck::new(FONT, font::check_2022_2, GMS2_2_1, GM2022_2),
+    VersionCheck::new(OBJT, objt::check_2026_1, GMS2_3, GM2026_1),
+    VersionCheck::new(CODE, code::check_2023_8_and_2024_4, Wad15, GM2024_4),
+];
 
 fn init_by_chunk_existence(reader: &mut DataReader) -> Option<GMVersion> {
     const UPGRADES: [(ChunkName, GMVersion); 6] = [
@@ -67,37 +99,6 @@ fn init_by_chunk_existence(reader: &mut DataReader) -> Option<GMVersion> {
     }
 
     None
-}
-
-/// HACK: The `Into` trait is still not const unfortunately.
-fn create_version_checks() -> [VersionCheck; 25] {
-    [
-        VersionCheck::new(SOND, sond::check_2024_6, GM2022_2, GM2024_6),
-        VersionCheck::new(SPRT, sprt::check_2024_6, GM2022_2, GM2024_6),
-        VersionCheck::new(FONT, font::check_2023_6_and_2024_11, GM2024_6, GM2024_11),
-        VersionCheck::new(FONT, font::check_2023_6_and_2024_11, GM2022_8, GM2024_11),
-        VersionCheck::new(ROOM, room::check_2022_1, GMS2_3, GM2022_1),
-        VersionCheck::new(ROOM, room::check_2024_2_and_2024_4, GM2023_2, GM2024_4),
-        VersionCheck::new(ROOM, room::check_2_2_2_302, GMS2, GMS2_2_2_302),
-        VersionCheck::new(EXTN, extn::check_2022_6, GMS2_3, GM2022_6),
-        VersionCheck::new(TXTR, txtr::check_2022_5, GM2022_3, GM2022_5),
-        VersionCheck::new(TXTR, txtr::check_2022_3, GMS2_3, GM2022_6),
-        VersionCheck::new(FONT, font::check_2024_14, GM2024_13, GM2024_14),
-        VersionCheck::new(AGRP, agrp::check_2024_14, GM2024_13, GM2024_14),
-        VersionCheck::new(EXTN, extn::check_2023_4, GM2022_6, GM2023_4),
-        VersionCheck::new(TGIN, tgin::check_2023_1, GM2022_9, GM2023_1),
-        VersionCheck::new(OBJT, objt::check_2022_5, GMS2_3, GM2022_5),
-        VersionCheck::new(SPRT, sprt::check_2_3_2, GMS2, GMS2_3_2),
-        VersionCheck::new(TGIN, tgin::check_2022_9, GMS2_3, GM2022_9),
-        VersionCheck::new(TXTR, txtr::check_2_0_6, GMS2, GMS2_0_6),
-        VersionCheck::new(PSEM, psem::check_2023_x, GM2023_2, GM2023_8),
-        VersionCheck::new(ACRV, acrv::check_2_3_1, GMS2_3, GMS2_3_1),
-        VersionCheck::new(BGND, bgnd::check_2024_14_1, GM2024_13, GM2024_14_1),
-        VersionCheck::new(FUNC, func::check_2024_8, Wad14, GM2024_8),
-        VersionCheck::new(FONT, font::check_2022_2, GMS2_2_1, GM2022_2),
-        VersionCheck::new(OBJT, objt::check_2026_1, GMS2_3, GM2026_1),
-        VersionCheck::new(CODE, code::check_2023_8_and_2024_4, Wad15, GM2024_4),
-    ]
 }
 
 fn init_by_gen8(reader: &mut DataReader) -> Result<GMVersion> {
@@ -160,12 +161,10 @@ pub fn detect_format_version(reader: &mut DataReader) -> Result<GMVersion> {
         return Ok(reader.version);
     }
 
-    let checks: &[VersionCheck] = &create_version_checks();
-
     loop {
         let mut same_version: bool = true;
 
-        for check in checks {
+        for check in VERSION_CHECKS {
             // Skip checks that are already fulfilled.
             if reader.version >= check.target_version {
                 continue;

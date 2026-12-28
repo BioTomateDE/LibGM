@@ -109,7 +109,6 @@ impl GMImage {
     /// Whether the underlying image data ([`ImageFormat`]) is a [`DynamicImage`].
     #[must_use]
     pub const fn is_dynamic_image(&self) -> bool {
-        // HACK: const PartialEq not yet supported
         matches!(self.format(), ImageFormat::Dyn)
     }
 
