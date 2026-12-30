@@ -320,14 +320,15 @@ fn fatal(message: impl core::fmt::Display) {
     _ = w::HWND::NULL.MessageBox(message, "Fatal LibGM Error", co::MB::ICONERROR);
 }
 
+#[inline]
 fn load_data_file(path: impl AsRef<Path>) -> bool {
-    let path = path.as_ref();
+    load_data_file_(path.as_ref())
+}
+
+fn load_data_file_(path: &Path) -> bool {
     log::info!("Loading data file {}", path.display());
-    let mut loader = if LOAD_LENIENT.load(Ordering::Relaxed) {
-        libgm::wad::load::LoadingOptions::new_lenient()
-    } else {
-        libgm::wad::load::LoadingOptions::new_strict()
-    };
+    let lenient = LOAD_LENIENT.load(Ordering::Relaxed);
+    let mut loader = libgm::wad::load::LoadingOptions::default().strict(!lenient);
     let data = match loader.load_file(path) {
         Ok(gmdata) => gmdata,
         Err(error) => {

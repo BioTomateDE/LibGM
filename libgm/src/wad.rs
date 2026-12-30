@@ -24,28 +24,7 @@ pub use self::save::save_bytes;
 pub use self::save::save_file;
 pub use self::version::GMVersion;
 
-// use-aliases don't show deprecated warnings for some reason
-#[deprecated(since = "0.8.0", note = "renamed to load_bytes")]
-pub fn parse_bytes(bytes: impl AsRef<[u8]>) -> crate::Result<GMData> {
-    load_bytes(bytes)
-}
-
-#[deprecated(since = "0.8.0", note = "renamed to load_file")]
-pub fn parse_file(data_file_path: impl AsRef<std::path::Path>) -> crate::Result<GMData> {
-    load_file(data_file_path)
-}
-
-#[deprecated(since = "0.8.0", note = "renamed to save_bytes")]
-pub fn build_bytes(gm_data: &GMData) -> crate::Result<Vec<u8>> {
-    save_bytes(gm_data)
-}
-
-#[deprecated(since = "0.8.0", note = "renamed to save_bytes")]
-pub fn build_file(gm_data: &GMData, path: impl AsRef<std::path::Path>) -> crate::Result<()> {
-    save_file(gm_data, path)
-}
-
-/// A wrapper struct that holds a vector or array.
+/// A wrapper struct that holds a vector, slice or array.
 ///
 /// This allows for Debug derives but does not print out the entire data as numbers.
 #[derive(Clone, PartialEq, Eq, Default)]
@@ -71,6 +50,7 @@ impl<T: BlobLike> DerefMut for Blob<T> {
     }
 }
 
+/// A vector, slice or array; usually of `u8`.
 pub trait BlobLike: private::Sealed {
     /// Not part of the public API.
     #[doc(hidden)]
@@ -80,21 +60,21 @@ pub trait BlobLike: private::Sealed {
 impl<T: Copy> private::Sealed for Vec<T> {}
 impl<T: Copy> BlobLike for Vec<T> {
     fn debugfmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "Blob<Vec<{}; #{}>>", type_name::<T>(), self.len())
+        write!(f, "Vec<{}> ({} elems)", type_name::<T>(), self.len())
     }
 }
 
 impl<T: Copy> private::Sealed for &[T] {}
 impl<T: Copy> BlobLike for &[T] {
     fn debugfmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "Blob<[{}]#{}>", type_name::<T>(), self.len())
+        write!(f, "[{}] ({} elems)", type_name::<T>(), self.len())
     }
 }
 
 impl<T: Copy, const N: usize> private::Sealed for [T; N] {}
 impl<T: Copy, const N: usize> BlobLike for [T; N] {
     fn debugfmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "Blob<[{}; {}]>", type_name::<T>(), self.len())
+        write!(f, "[{}; {}]", type_name::<T>(), N)
     }
 }
 

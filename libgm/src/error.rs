@@ -45,7 +45,6 @@ use std::fmt::Write;
 ///
 /// For more information, see the [module level documentation][self].
 #[derive(Debug)]
-#[non_exhaustive]
 pub struct Error {
     message: String,
     context: Vec<String>,
@@ -55,6 +54,7 @@ impl Error {
     /// Creates a new [`Error`] with the given message.
     ///
     /// The context chain will be empty.
+    #[inline]
     #[must_use]
     pub const fn new(message: String) -> Self {
         Self { message, context: Vec::new() }
@@ -64,6 +64,7 @@ impl Error {
     ///
     /// This function is marked as *cold*, meaning the compiler assumes this is unlikely to happen
     /// and can make some optimizations based on that.
+    #[inline]
     #[cold]
     #[must_use]
     pub const fn new_cold(message: String) -> Self {
@@ -71,6 +72,7 @@ impl Error {
     }
 
     /// Pushes context to the end of the context chain, in-place.
+    #[inline]
     pub fn push_ctx(&mut self, context: impl StringLike) {
         self.context.push(context.into_string());
     }
@@ -78,13 +80,14 @@ impl Error {
     /// Pushes context to the end of the context chain.
     ///
     /// This function consumes `self` and returns a modified version of it.
+    #[inline]
     #[must_use = "returns a new error with additional context"]
     pub fn ctx(mut self, context: impl StringLike) -> Self {
         self.push_ctx(context);
         self
     }
 
-    /// Print out the chain with the specified arrow character.
+    /// Prints out the chain with the specified arrow character.
     ///
     /// This will span multiple lines: one for the required message
     /// and one more for each string in the context chain.
@@ -106,6 +109,7 @@ impl Error {
     /// Prints out the error chain with `>` or `↳` as an arrow character, depending on the OS.
     ///
     /// For more information about printing chains, see [`Self::chain_with`].
+    #[inline]
     #[must_use]
     pub fn chain(&self) -> String {
         let ch = if cfg!(target_os = "windows") {
@@ -144,7 +148,7 @@ impl From<&str> for Error {
 ///
 /// Any `FnOnce` that returns something that is [`StringLike`] will also implement this trait.
 /// In its definition, it will call the closure to get the string-like value.
-/// This is useful because it can combine eager and lazy evalutation into one trait (and therefore one context adding method).
+/// This is useful because it can combine eager and lazy evalutation into one trait.
 pub trait StringLike {
     fn into_string(self) -> String;
 }
@@ -188,9 +192,8 @@ pub trait Context<T> {
     /// This pushes a string to the end of the error context chain
     /// in case of [`Err`] and is a no-op in case of [`Ok`].
     ///
-    /// **Avoid allocating `String`s before the error actually.**
-    /// This usually happens when you use `format!`.
-    /// Just wrap it in a closure: `|| format!(...)`, now it's lazily evaluated.
+    /// Avoid allocating [`String`]s before the error actually occurs.
+    /// Just wrap it in a closure: `.ctx(|| format!(...))`, now it's lazily evaluated.
     fn ctx(self, context: impl StringLike) -> Result<T>;
 }
 
@@ -244,12 +247,9 @@ fn ascii_capitalize(mut string: String) -> String {
     string
 }
 
-/// Creates a new [LibGM Error](Error) using the specified format string (assumes cold path).
+/// Creates a new LibGM [Error] using the specified format string (assumes cold path).
 ///
-/// This is a simple alias for `Error::new(format!(...)`.
-///
-/// This macro is currently exported at crate root but this may change in the
-/// future when [Macros 2.0](https://github.com/rust-lang/rust/issues/39412) are stabilized.
+/// This is a simple alias for `Error::new_cold(format!(...)`.
 #[macro_export]
 #[clippy::format_args]
 macro_rules! err {
@@ -260,10 +260,7 @@ macro_rules! err {
 
 /// Performs an early return with the specified formatted message (assumes cold path).
 ///
-/// This is a simple alias for `return Err(Error::new(format!(...));`.
-///
-/// This macro is currently exported at crate root but this may change in the
-/// future when [Macros 2.0](https://github.com/rust-lang/rust/issues/39412) are stabilized.
+/// This is a simple alias for `return Err(Error::new_cold(format!(...))`.
 #[macro_export]
 #[clippy::format_args]
 macro_rules! bail {

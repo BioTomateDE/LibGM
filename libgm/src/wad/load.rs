@@ -66,6 +66,37 @@ use crate::wad::version_detection::detect_format_version;
 const ERR_MASSIVE: &str = "Data file size exceeds the signed 32-bit integer limit which will lead \
                            to bugs in LibGM and the runner";
 
+/// Options for loading a data file.
+///
+/// # Examples
+/// Use the Default trait to create new options:
+/// ```no_run
+/// # use libgm::wad::load::LoadingOptions;
+/// # fn main() -> libgm::Result<()> {
+/// let path = "/home/you/data.win";
+/// LoadingOptions::default().with_strictness(false).load_file(path)?;
+/// # Ok(()) }
+/// ```
+///
+/// Custom logger:
+/// ```no_run
+/// # use libgm::wad::load::LoadingOptions;
+/// # use libgm::prelude::*;
+/// use libgm::elem::audio::Audios;
+///
+/// fn logger(message: libgm::Error, level: libgm::log::LogLevel) {
+///     // ...
+/// }
+///
+/// # fn main() -> libgm::Result<()> {
+/// # let paths: &[&std::path::Path] = &[];
+/// let mut loader = LoadingOptions::default().with_logger(logger);
+/// for path in paths {
+///     let audios: Audios = loader.load_audiogroup_file(path)?;
+///     println!("Audio group `{}` has {} audio entries", path.display(), audios.len());
+/// }
+/// # Ok(()) }
+#[non_exhaustive]
 pub struct LoadingOptions {
     /// Validates that known constant values in the data format
     /// match their expected values (e.g., reserved fields that should be zero
@@ -97,19 +128,11 @@ impl fmt::Debug for LoadingOptions {
 }
 
 impl LoadingOptions {
-    /// Creates loading options with `strict = true` and a default logger.
+    /// Replaces `self.strict` and returns the modified loading options.
     #[must_use]
-    pub fn new_strict() -> Self {
-        Self { strict: true, ..Default::default() }
-    }
-
-    /// Creates loading options with `strict = false` and a default logger.
-    ///
-    /// You should usually choose the strict option, otherwise you may end up
-    /// with broken [`GMData`].
-    #[must_use]
-    pub fn new_lenient() -> Self {
-        Self { strict: false, ..Default::default() }
+    pub const fn strict(mut self, strict: bool) -> Self {
+        self.strict = strict;
+        self
     }
 
     /// Replaces `self.logger` and returns the modified loading options.
@@ -139,11 +162,6 @@ impl LoadingOptions {
         deserialize(bytes, self).ctx("loading GameMaker data from bytes")
     }
 
-    #[deprecated(since = "0.8.0", note = "renamed to load_bytes")]
-    pub fn parse_bytes(&mut self, bytes: impl AsRef<[u8]>) -> Result<GMData> {
-        self.load_bytes(bytes)
-    }
-
     /// Deseerializes a GameMaker data file (stored on disk) with the specified options.
     ///
     /// If you want to deserialize a data file stored in memory, check out [`LoadingOptions::load_bytes`].
@@ -159,11 +177,6 @@ impl LoadingOptions {
             result.ctx(|| format!("deserializing GameMaker data file `{}`", path.display()))?;
         gm_data.meta.location = Some(path.to_path_buf());
         Ok(gm_data)
-    }
-
-    #[deprecated(since = "0.8.0", note = "renamed to load_file")]
-    pub fn parse_file(&mut self, data_file_path: impl AsRef<Path>) -> Result<GMData> {
-        self.load_file(data_file_path)
     }
 
     /// Deserializes a GameMaker audio group file with the specified options.
@@ -195,22 +208,12 @@ pub fn load_bytes(bytes: impl AsRef<[u8]>) -> Result<GMData> {
     LoadingOptions::default().load_bytes(bytes)
 }
 
-#[deprecated(since = "0.8.0", note = "renamed to load_bytes")]
-pub fn parse_bytes(bytes: impl AsRef<[u8]>) -> Result<GMData> {
-    load_bytes(bytes)
-}
-
 /// Deserializes a GameMaker data file (stored on disk) with default options.
 ///
 /// If you want to customize deserialization options or load a data file
 /// stored in memory, check out [`LoadingOptions::load_bytes`].
 pub fn load_file(data_file_path: impl AsRef<Path>) -> Result<GMData> {
     LoadingOptions::default().load_file(data_file_path)
-}
-
-#[deprecated(since = "0.8.0", note = "renamed to load_file")]
-pub fn parse_file(data_file_path: impl AsRef<Path>) -> Result<GMData> {
-    load_file(data_file_path)
 }
 
 /// Deserializes a GameMaker audio group file (stored on disk) with default options.

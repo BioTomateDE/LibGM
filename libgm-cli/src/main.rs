@@ -51,7 +51,7 @@ use info;
 
 fn handle_file(path: &Path, args: &Args) -> Result<Duration> {
     info!("Loading data file {}", path.display());
-    let mut loader = LoadingOptions { strict: !args.lenient, logger: Box::new(logger) };
+    let mut loader = LoadingOptions::default().strict(!args.lenient).with_logger(logger);
     let begin = Instant::now();
     let mut data: GMData = loader.load_file(path)?;
     let time = begin.elapsed();

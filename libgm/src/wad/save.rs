@@ -36,11 +36,6 @@ pub fn save_bytes(gm_data: &GMData) -> Result<Vec<u8>> {
     serialize(gm_data).ctx(|| format!("building GameMaker data bytes with format version {ver}"))
 }
 
-#[deprecated(since = "0.8.0", note = "renamed to save_bytes")]
-pub fn build_bytes(gm_data: &GMData) -> Result<Vec<u8>> {
-    save_bytes(gm_data)
-}
-
 /// Builds a GameMaker data file to the specified file path.
 ///
 /// If you want to build the data file to a buffer in memory, check out
@@ -58,11 +53,6 @@ pub fn save_file(gm_data: &GMData, path: impl AsRef<Path>) -> Result<()> {
     std::fs::write(path, bytes).ctx_any("writing data file")?;
     log::trace!("Writing data file took {_stopwatch}");
     Ok(())
-}
-
-#[deprecated(since = "0.8.0", note = "renamed to save_bytes")]
-pub fn build_file(gm_data: &GMData, path: impl AsRef<Path>) -> Result<()> {
-    save_file(gm_data, path)
 }
 
 fn serialize(data: &GMData) -> Result<Vec<u8>> {

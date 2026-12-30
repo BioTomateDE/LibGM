@@ -71,7 +71,7 @@
 //! use libgm::wad::load::LoadingOptions;
 //!
 //! let bytes: &[u8] = some_sophisticated_source();
-//! let mut loader = LoadingOptions::new_lenient();
+//! let mut loader = LoadingOptions::default().with_strictness(true);
 //! let data: GMData = loader.load_bytes(bytes)?;
 //! std::fs::create_dir_all("exported_sounds")?;
 //!
@@ -154,10 +154,10 @@ use wad::{
 };
 
 // Private modules
-mod actions;
 mod util;
 
 // Public modules
+pub mod actions;
 pub mod elem; // this one's important
 pub mod error;
 pub mod gm_enum;

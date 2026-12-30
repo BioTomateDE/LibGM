@@ -2,6 +2,7 @@
 mod shuffle_textures;
 
 use clap::ValueEnum;
+use libgm::actions::toggle_debug;
 use libgm::elem::texture_page::ImageFormat;
 use libgm::prelude::*;
 
@@ -21,8 +22,8 @@ pub enum Action {
 impl Action {
     pub fn perform(self, data: &mut GMData) -> Result<()> {
         match self {
-            Self::EnableDebug => data.enable_debug()?,
-            Self::DisableDebug => data.disable_debug()?,
+            Self::EnableDebug => toggle_debug(data, true)?,
+            Self::DisableDebug => toggle_debug(data, false)?,
             Self::DeserializeTextures => data.deserialize_all_textures()?,
             Self::SerializeTexturesPng => serialize_textures(data, ImageFormat::Png)?,
             Self::SerializeTexturesQoi => serialize_textures(data, ImageFormat::Qoi)?,

@@ -15,36 +15,22 @@ use crate::gml::instruction::Instruction;
 use crate::prelude::*;
 use crate::wad::GMVersion;
 
-impl GMData {
-    /// Tries to enable or disable debug mode, based on the argument.
-    ///
-    /// This function currently supports:
-    /// * Undertale
-    /// * NXTALE
-    /// * Deltarune Chapter 1 (aka. `SURVEY_PROGRAM`)
-    /// * Deltarune Chapter 1&2 Demo (Old)
-    /// * Deltarune Chapter 1&2 LTS Demo (New)
-    /// * Deltarune Chapters 1-4 (paid game)
-    pub fn toggle_debug(&mut self, enable: bool) -> Result<()> {
-        toggle_debug(self, enable).ctx(|| format!("toggling debug mode to {enable}"))
-    }
-
-    /// Enables debug mode.
-    ///
-    /// For more information, see [`Self::toggle_debug`].
-    pub fn enable_debug(&mut self) -> Result<()> {
-        toggle_debug(self, true).ctx("enabling debug mode")
-    }
-
-    /// Disables debug mode.
-    ///
-    /// For more information, see [`Self::toggle_debug`].
-    pub fn disable_debug(&mut self) -> Result<()> {
-        toggle_debug(self, false).ctx("disabling debug mode")
-    }
+/// Tries to enable or disable debug mode, based on the argument.
+///
+/// This function currently supports:
+/// * Undertale
+/// * NXTALE
+/// * Deltarune Chapter 1 (aka. `SURVEY_PROGRAM`)
+/// * Deltarune Chapter 1&2 Demo (Old)
+/// * Deltarune Chapter 1&2 LTS Demo (New)
+/// * Deltarune Chapters 1-4 (paid game)
+#[inline]
+pub fn toggle_debug(data: &mut GMData, enable: bool) -> Result<()> {
+    let ctx = if enable { "enabling debug mode" } else { "disabling debug mode" };
+    toggle_debug_(data, enable).ctx(ctx)
 }
 
-fn toggle_debug(data: &mut GMData, enable: bool) -> Result<()> {
+fn toggle_debug_(data: &mut GMData, enable: bool) -> Result<()> {
     let gen8 = &data.general_info;
     let display_name: &str = data.strings.by_ref(gen8.display_name)?;
     let internal_name: &str = data.strings.by_ref(gen8.game_name)?;
