@@ -32,7 +32,7 @@ impl GMElement for KText {
         writer.write_gm_string(self.text)?;
         writer.write_bool32(self.line_wrapping);
         writer.write_i32(i32::from(self.alignment_v) << 8 | i32::from(self.alignment_h));
-        // TODO(weak): no idea what this is but shouldn't it be a GMRef<GMFont> instead of an i32?
+        // TODO(weak): no idea what this is but shouldn't it be a GMRef<Font> instead of an i32?
         writer.write_i32(self.font_index);
         Ok(())
     }

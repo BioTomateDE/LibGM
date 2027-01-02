@@ -2,13 +2,19 @@
 use std::fmt::Display;
 use std::fmt::Formatter;
 
+use crate::elem::GMAsset;
 use crate::elem::GMElement;
+use crate::elem::GMResource;
 use crate::elem::string::Strings;
 use crate::prelude::*;
 use crate::util::fmt::hexdump;
 use crate::wad::GMVersion;
 
+/// The 35 chunk names.
+///
+/// Debug chunks and platform-specific chunks (e.g. `PSPS` and `STAT`) may be added in the future.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum ChunkName {
     ACRV,
     AGRP,
@@ -411,18 +417,36 @@ pub trait GMListChunk: GMChunk {
     ///
     /// Be careful using `.enumerate()` on this; as it might not match up with
     /// the `GMRef` indices since elements removed by GMAC are skipped.
-    fn elements(&self) -> impl Iterator<Item = &Self::Element> {
-        self.element_refs().map(|(_ref, elem)| elem)
-    }
+    fn elements(&self) -> impl Iterator<Item = &Self::Element>;
 
     /// An iterator over mutable references to all elements in this chunk that are not null.
     ///
     /// Be careful using `.enumerate()` on this; as it might not match up with
     /// the `GMRef` indices since elements removed by GMAC are skipped.
-    fn elements_mut(&mut self) -> impl Iterator<Item = &mut Self::Element> {
-        self.element_refs_mut().map(|(_ref, elem)| elem)
+    fn elements_mut(&mut self) -> impl Iterator<Item = &mut Self::Element>;
+
+    /// The number of elements contained in this chunk.
+    ///
+    /// The count is truncated from a [`usize`] to a [`u32`] since
+    /// GameMaker data files break when crossing the 2 GB anyway.
+    /// If you need the *real* count, consider using `.elems.len()`.
+    #[must_use]
+    fn len(&self) -> u32;
+
+    /// Whether the element count is zero.
+    #[must_use]
+    fn is_empty(&self) -> bool {
+        self.len() == 0
     }
 
+    /// Adds an element to the end of the list.
+    ///
+    /// You should use [`GMResourceListChunk::push`] if applicable.
+    fn push_non_resource(&mut self, element: Self::Element);
+}
+
+/// A chunk that stores a list of [`GMResource`] elements (most chunks).
+pub trait GMResourceListChunk: GMListChunk<Element: GMResource> {
     /// An iterator of elements and their corresponding [`GMRef`]s.
     fn element_refs(&self) -> impl Iterator<Item = (GMRef<Self::Element>, &Self::Element)>;
 
@@ -461,20 +485,6 @@ pub trait GMListChunk: GMChunk {
 
     /// Adds an element to the end of the list and returns a [`GMRef`] to it.
     fn push(&mut self, element: Self::Element) -> GMRef<Self::Element>;
-
-    /// The number of elements contained in this chunk.
-    ///
-    /// The count is truncated from a [`usize`] to a [`u32`] since
-    /// GameMaker data files break when crossing the 2 GB anyway.
-    /// If you need the *real* count, consider using `.elems.len()`.
-    #[must_use]
-    fn len(&self) -> u32;
-
-    /// Whether the element count is zero.
-    #[must_use]
-    fn is_empty(&self) -> bool {
-        self.len() == 0
-    }
 }
 
 /// A [`GMListChunk`] which stores `Vec<Self::Element>` instead of `Vec<Option<Self::Element>>`.
@@ -497,7 +507,7 @@ pub trait GMDirectListChunk: GMListChunk {
 /// They are globally referencable in GML source code.
 /// Asset pointers in the chunk pointer list can be zero/null in
 /// 2024.14+ because GMAC removes (nulls out) unused assets.
-pub trait GMAssetListChunk: GMListChunk<Element: GMNamedElement> {
+pub trait GMAssetListChunk: GMResourceListChunk<Element: GMAsset> {
     /// The vector which stores the elements (nullable; therefore wrapped in `Option`).
     #[must_use]
     fn all_elements(&self) -> &Vec<Option<Self::Element>>;
@@ -524,7 +534,7 @@ pub trait GMAssetListChunk: GMListChunk<Element: GMNamedElement> {
                 return Ok(gm_ref);
             }
         }
-        // Bypass the `new_cold`; this is allowed to fail
+        // Bypass the `new_cold`; this can reasonably fail
         Err(Error::new(format!(
             "Could not find {} with name {name:?}",
             crate::util::fmt::typename::<Self::Element>(),
@@ -541,6 +551,43 @@ macro_rules! gm_list_chunk {
         impl crate::wad::chunk::GMListChunk for $chunk_struct {
             type Element = $elem_type;
 
+            fn elements(&self) -> impl Iterator<Item = &Self::Element> {
+                self.elems.iter()
+            }
+
+            fn elements_mut(&mut self) -> impl Iterator<Item = &mut Self::Element> {
+                self.elems.iter_mut()
+            }
+
+            fn len(&self) -> u32 {
+                self.elems.len() as u32
+            }
+
+            fn push_non_resource(&mut self, element: Self::Element) {
+                self.elems.push(element);
+            }
+        }
+
+        impl crate::wad::chunk::GMDirectListChunk for $chunk_struct {
+            fn all_elements(&self) -> &Vec<Self::Element> {
+                &self.elems
+            }
+
+            fn all_elements_mut(&mut self) -> &mut Vec<Self::Element> {
+                &mut self.elems
+            }
+        }
+    };
+}
+
+macro_rules! gm_resource_list_chunk {
+    ($name:ident, $chunk_struct:ident, $elem_type:ty) => {
+        crate::wad::chunk::gm_list_chunk!($name, $chunk_struct, $elem_type);
+
+        impl crate::elem::GMResource for $elem_type {}
+        impl crate::elem::Sealed for $elem_type {}
+
+        impl crate::wad::chunk::GMResourceListChunk for $chunk_struct {
             fn element_refs(&self) -> impl Iterator<Item = (GMRef<Self::Element>, &Self::Element)> {
                 _ = i32::try_from(self.elems.len()).expect("too many damn elements");
                 self.elems.iter().enumerate().map(|(idx, elem)| (GMRef::from_i32(idx as i32), elem))
@@ -598,20 +645,6 @@ macro_rules! gm_list_chunk {
                 self.elems.push(element);
                 gm_ref
             }
-
-            fn len(&self) -> u32 {
-                self.elems.len() as u32
-            }
-        }
-
-        impl crate::wad::chunk::GMDirectListChunk for $chunk_struct {
-            fn all_elements(&self) -> &Vec<Self::Element> {
-                &self.elems
-            }
-
-            fn all_elements_mut(&mut self) -> &mut Vec<Self::Element> {
-                &mut self.elems
-            }
         }
     };
 }
@@ -622,9 +655,32 @@ macro_rules! gm_asset_list_chunk {
             const NAME: crate::wad::chunk::ChunkName = crate::wad::chunk::ChunkName::$name;
         }
 
+        impl crate::elem::GMResource for $elem_type {}
+        impl crate::elem::GMResourceByID for $elem_type {}
+        impl crate::elem::GMAsset for $elem_type {}
+        impl crate::elem::Sealed for $elem_type {}
+
         impl crate::wad::chunk::GMListChunk for $chunk_struct {
             type Element = $elem_type;
 
+            fn elements(&self) -> impl Iterator<Item = &Self::Element> {
+                self.elems.iter().flatten()
+            }
+
+            fn elements_mut(&mut self) -> impl Iterator<Item = &mut Self::Element> {
+                self.elems.iter_mut().flatten()
+            }
+
+            fn len(&self) -> u32 {
+                self.elems.len() as u32
+            }
+
+            fn push_non_resource(&mut self, element: Self::Element) {
+                self.elems.push(Some(element));
+            }
+        }
+
+        impl crate::wad::chunk::GMResourceListChunk for $chunk_struct {
             fn element_refs(&self) -> impl Iterator<Item = (GMRef<Self::Element>, &Self::Element)> {
                 _ = i32::try_from(self.elems.len()).expect("too many damn elements");
                 self.elems
@@ -685,10 +741,6 @@ macro_rules! gm_asset_list_chunk {
                 self.elems.push(Some(element));
                 gm_ref
             }
-
-            fn len(&self) -> u32 {
-                self.elems.len() as u32
-            }
         }
 
         impl crate::wad::chunk::GMAssetListChunk for $chunk_struct {
@@ -711,3 +763,4 @@ macro_rules! gm_asset_list_chunk {
 
 pub(crate) use gm_asset_list_chunk;
 pub(crate) use gm_list_chunk;
+pub(crate) use gm_resource_list_chunk;

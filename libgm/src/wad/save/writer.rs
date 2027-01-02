@@ -157,17 +157,16 @@ impl<'a> DataWriter<'a> {
     /// For writing regular pointer lists normally, see
     /// [`Self::write_pointer_list`].
     #[inline]
-    pub fn patch_pointer_list<T>(
+    pub fn patch_pointer_list(
         &mut self,
         pointer_list_start_pos: u32,
-        element_ref: GMRef<T>,
+        element_idx: u32,
     ) -> Result<()> {
         let number: u32 = self.pos();
-        let position: u32 = pointer_list_start_pos + 4 * element_ref.as_u32();
+        let position: u32 = pointer_list_start_pos + 4 * element_idx;
         self.patch_u32(number, position).ctx(|| {
             format!(
-                "overwriting pointer for element {element_ref:?} of pointer list with start \
-                 position {pointer_list_start_pos}"
+                "overwriting pointer for element #{element_idx} of pointer list with start position {pointer_list_start_pos}",
             )
         })
     }

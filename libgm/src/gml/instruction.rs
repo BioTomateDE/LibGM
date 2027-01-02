@@ -477,7 +477,7 @@ impl Instruction {
         }
     }
 
-    /// Attempts to extract a `GMRef<GMFunction>` from the instruction.
+    /// Attempts to extract a `GMRef<Function>` from the instruction.
     ///
     /// This can succeed for `Push` and `PushReference` and will always succeed
     /// for `Call`.
@@ -493,7 +493,7 @@ impl Instruction {
         }
     }
 
-    /// Attempts to extract a `GMRef<GMFunction>` from the instruction.
+    /// Attempts to extract a `GMRef<Function>` from the instruction.
     ///
     /// This can succeed for `Push` and `PushReference` and will always succeed for `Call`.
     #[must_use]

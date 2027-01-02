@@ -4,7 +4,7 @@ use crate::elem::GMElement;
 use crate::elem::texture_page::TexturePage;
 use crate::prelude::*;
 use crate::wad::GMRef;
-use crate::wad::chunk::gm_list_chunk;
+use crate::wad::chunk::gm_resource_list_chunk;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
@@ -13,7 +13,7 @@ pub struct TexturePageItems {
     pub elems: Vec<TexturePageItem>,
 }
 
-gm_list_chunk!(TPAG, TexturePageItems, TexturePageItem);
+gm_resource_list_chunk!(TPAG, TexturePageItems, TexturePageItem);
 
 impl GMElement for TexturePageItems {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {

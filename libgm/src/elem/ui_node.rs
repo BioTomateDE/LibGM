@@ -28,6 +28,7 @@ pub struct UINodes {
 
 // not sure if direct
 gm_list_chunk!(UILR, UINodes, UINode);
+// TODO: is this a resource?
 
 impl GMElement for UINodes {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {

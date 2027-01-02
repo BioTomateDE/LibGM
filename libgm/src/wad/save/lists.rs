@@ -63,9 +63,8 @@ impl DataWriter<'_> {
         }
 
         for (i, element) in elements.iter().enumerate() {
-            let gmref = GMRef::<T>::from_u32(i as u32);
             self.align(T::PRE_PADDING);
-            self.patch_pointer_list(pointer_list_pos, gmref).ctx(ctx)?;
+            self.patch_pointer_list(pointer_list_pos, i as u32).ctx(ctx)?;
             element.serialize_complex(self, write_context).ctx(ctx)?;
             self.align(T::POST_PADDING);
         }
@@ -99,9 +98,8 @@ impl DataWriter<'_> {
 
         for (i, element_opt) in elements.iter().enumerate() {
             let Some(element) = element_opt else { continue };
-            let gmref = GMRef::<T>::from_u32(i as u32);
             self.align(T::PRE_PADDING);
-            self.patch_pointer_list(pointer_list_pos, gmref).ctx(ctx)?;
+            self.patch_pointer_list(pointer_list_pos, i as u32).ctx(ctx)?;
             element.serialize_complex(self, write_context).ctx(ctx)?;
             self.align(T::POST_PADDING);
         }

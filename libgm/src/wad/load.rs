@@ -74,7 +74,7 @@ const ERR_MASSIVE: &str = "Data file size exceeds the signed 32-bit integer limi
 /// # use libgm::wad::load::LoadingOptions;
 /// # fn main() -> libgm::Result<()> {
 /// let path = "/home/you/data.win";
-/// LoadingOptions::default().with_strictness(false).load_file(path)?;
+/// LoadingOptions::default().strict(false).load_file(path)?;
 /// # Ok(()) }
 /// ```
 ///

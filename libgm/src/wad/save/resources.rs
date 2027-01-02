@@ -1,3 +1,4 @@
+use crate::elem::GMResourceByID;
 // SPDX-License-Identifier: GPL-3.0-only
 use crate::elem::texture_page_item::TexturePageItem;
 use crate::prelude::*;
@@ -10,7 +11,7 @@ impl DataWriter<'_> {
     /// # Parameters
     /// - `resource`: The resource reference whose index to write.
     #[inline]
-    pub fn write_resource_id<T>(&mut self, resource: GMRef<T>) {
+    pub fn write_resource_id<T: GMResourceByID>(&mut self, resource: GMRef<T>) {
         self.write_i32(resource.as_i32());
     }
 
@@ -19,7 +20,7 @@ impl DataWriter<'_> {
     /// # Parameters
     /// - `resource`: The resource reference whose index to write.
     #[inline]
-    pub fn write_resource_id_opt<T>(&mut self, resource: Option<GMRef<T>>) {
+    pub fn write_resource_id_opt<T: GMResourceByID>(&mut self, resource: Option<GMRef<T>>) {
         self.write_i32(resource.map_or(-1, GMRef::as_i32));
     }
 

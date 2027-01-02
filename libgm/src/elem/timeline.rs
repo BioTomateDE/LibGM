@@ -13,7 +13,6 @@ pub struct Timelines {
     pub elems: Vec<Option<Timeline>>,
 }
 
-// probably nullable?
 gm_asset_list_chunk!(TMLN, Timelines, Timeline);
 
 impl GMElement for Timelines {

@@ -41,7 +41,7 @@ use std::fmt;
 ///
 /// Contains an error message and a context chain.
 ///
-/// When [displayed](fmt::Display::display), it will write the entire chain.
+/// When [displayed](fmt::Display::fmt), it will write the entire chain.
 /// Use [`.message()`](Self::message) if you only want the base message.
 ///
 /// For more information, see the [module level documentation][self].

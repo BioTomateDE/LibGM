@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 use std::collections::HashMap;
 
+use crate::elem::GMResourceByID;
 use crate::elem::texture_page_item::TexturePageItem;
 use crate::prelude::*;
 use crate::util::fmt::typename;
@@ -91,7 +92,7 @@ impl<'data> DataReader<'data, '_> {
     }
 
     #[inline]
-    pub fn read_resource_by_id<T>(&mut self) -> Result<GMRef<T>> {
+    pub fn read_resource_by_id<T: GMResourceByID>(&mut self) -> Result<GMRef<T>> {
         if let Some(ret) = self.read_resource_by_id_opt().transpose() {
             ret
         } else {
@@ -99,7 +100,7 @@ impl<'data> DataReader<'data, '_> {
         }
     }
 
-    pub fn read_resource_by_id_opt<T>(&mut self) -> Result<Option<GMRef<T>>> {
+    pub fn read_resource_by_id_opt<T: GMResourceByID>(&mut self) -> Result<Option<GMRef<T>>> {
         let ctx = || format!("reading {} resource by ID", typename::<T>());
 
         let number = self.read_i32().ctx(ctx)?;

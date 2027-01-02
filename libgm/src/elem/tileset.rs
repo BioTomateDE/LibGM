@@ -79,8 +79,7 @@ impl GMElement for Tilesets {
             if self.align {
                 writer.align(ALIGNMENT);
             }
-            let gmref = GMRef::<Tileset>::from_u32(i as u32);
-            writer.patch_pointer_list(pointer_list_pos, gmref).ctx(ctx)?;
+            writer.patch_pointer_list(pointer_list_pos, i as u32).ctx(ctx)?;
             writer.write_elem_ctx(tileset, ()).ctx(ctx)?;
         }
         Ok(())

@@ -196,7 +196,7 @@ impl Default for GMData {
         let mut audio_groups = AudioGroups::default();
         audio_groups.push(AudioGroup {
             name: strings.make("audiogroup_default"),
-            path: Some(strings.make("audiogroup_default.dat"))
+            path: Some(strings.make("audiogroup_default.dat")),
         });
         let audios = Audios::default();
         let codes = Codes::default();

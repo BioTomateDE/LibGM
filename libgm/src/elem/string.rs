@@ -3,7 +3,7 @@ use crate::elem::GMElement;
 use crate::prelude::*;
 use crate::util::assert::assert_int;
 use crate::wad::GMVersion;
-use crate::wad::chunk::gm_list_chunk;
+use crate::wad::chunk::gm_resource_list_chunk;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
@@ -12,7 +12,7 @@ pub struct Strings {
     pub elems: Vec<String>,
 }
 
-gm_list_chunk!(STRG, Strings, String);
+gm_resource_list_chunk!(STRG, Strings, String);
 
 impl GMElement for Strings {
     // be sure not to use `reader.general_info` here, as it is not initialized yet!
@@ -56,7 +56,7 @@ impl GMElement for Strings {
             if writer.version() >= GMVersion::GMS2_3 {
                 writer.align(4);
             }
-            writer.patch_pointer_list(pointer_list_pos, gmref)?;
+            writer.patch_pointer_list(pointer_list_pos, gmref.as_u32())?;
             writer.write_u32(string.len() as u32);
             writer.resolve_pointer(string)?;
             writer.write_bytes(string.as_bytes());

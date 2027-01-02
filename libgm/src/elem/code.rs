@@ -25,7 +25,7 @@ use crate::util::fmt::hexdump;
 use crate::util::init::vec_with_capacity;
 use crate::wad::GMRef;
 use crate::wad::GMVersion;
-use crate::wad::chunk::gm_list_chunk;
+use crate::wad::chunk::gm_resource_list_chunk;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
@@ -66,7 +66,8 @@ impl Codes {
     }
 }
 
-gm_list_chunk!(CODE, Codes, Code);
+gm_resource_list_chunk!(CODE, Codes, Code);
+impl crate::elem::GMResourceByID for Code {}
 
 impl GMElement for Codes {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
@@ -188,7 +189,7 @@ impl GMElement for Codes {
         // WAD < 15 my beloved
         if writer.version() < GMVersion::Wad15 {
             for (gmref, code) in self.element_refs() {
-                writer.patch_pointer_list(pointer_list_pos, gmref)?;
+                writer.patch_pointer_list(pointer_list_pos, gmref.as_u32())?;
                 writer.write_gm_string(code.name)?;
                 let length_placeholder_pos = writer.pos();
                 writer.write_u32(0xDEAD_C0DE);
@@ -226,7 +227,7 @@ impl GMElement for Codes {
         }
 
         for (gmref, code) in self.element_refs() {
-            writer.patch_pointer_list(pointer_list_pos, gmref)?;
+            writer.patch_pointer_list(pointer_list_pos, gmref.as_u32())?;
             let (start, end) = instructions_ranges[gmref.as_usize()];
             let length: u32 = end - start;
             let data: &ModernCodeData = code.modern_data.as_ref().ok_or_else(|| {
@@ -550,9 +551,15 @@ impl DataReader<'_, '_> {
             DataType::Double => self.read_f64().map(PushValue::Double),
             DataType::Bool => self.read_bool32().map(PushValue::Bool),
             DataType::String => {
-                // yes, strings in Push instructions are encoded as ID instead of pointer for some reason
-                let string: GMRef<String> = self.read_resource_by_id()?;
-                Ok(PushValue::String(string))
+                // yes, strings in push instructions are encoded as ID instead of address for some reason
+                let id = self.read_i32()?;
+                if id as usize > self.string_occurrences.len() {
+                    bail!(
+                        "Invalid string reference by ID {id}; there are only {} strings",
+                        self.string_occurrences.len()
+                    )
+                }
+                Ok(PushValue::String(GMRef::from_i32(id)))
             }
             DataType::Variable => read_variable(self, int16).map(PushValue::Variable),
         }
@@ -734,7 +741,7 @@ fn encode_push(writer: &mut DataWriter, opcode: u8, value: PushValue) -> Result<
         PushValue::Long(long) => writer.write_i64(long),
         PushValue::Double(double) => writer.write_f64(double),
         PushValue::Bool(boolean) => writer.write_bool32(boolean),
-        PushValue::String(string) => writer.write_resource_id(string),
+        PushValue::String(string) => writer.write_i32(string.as_i32()), /* string ref is actually an id here */
         PushValue::Variable(code_variable) => write_variable_occurrence(
             writer,
             code_variable.variable,

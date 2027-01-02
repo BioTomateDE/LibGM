@@ -3,7 +3,7 @@ use crate::elem::sprite::Sprite;
 use crate::gm_enum::gm_enum;
 use crate::wad::GMRef;
 use crate::wad::GMVersion;
-use crate::wad::chunk::gm_list_chunk;
+use crate::wad::chunk::gm_resource_list_chunk;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 // SPDX-License-Identifier: GPL-3.0-only
@@ -14,7 +14,8 @@ pub struct ParticleEmitters {
     pub elems: Vec<ParticleEmitter>,
 }
 
-gm_list_chunk!(PSEM, ParticleEmitters, ParticleEmitter);
+gm_resource_list_chunk!(PSEM, ParticleEmitters, ParticleEmitter);
+impl crate::elem::GMResourceByID for ParticleEmitter {}
 
 impl GMElement for ParticleEmitters {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {

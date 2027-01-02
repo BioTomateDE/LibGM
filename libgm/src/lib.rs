@@ -71,7 +71,7 @@
 //! use libgm::wad::load::LoadingOptions;
 //!
 //! let bytes: &[u8] = some_sophisticated_source();
-//! let mut loader = LoadingOptions::default().with_strictness(true);
+//! let mut loader = LoadingOptions::default().strict(true);
 //! let data: GMData = loader.load_bytes(bytes)?;
 //! std::fs::create_dir_all("exported_sounds")?;
 //!

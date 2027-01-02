@@ -9,7 +9,7 @@ use crate::prelude::*;
 use crate::util::init::vec_with_capacity;
 use crate::wad::GMVersion;
 use crate::wad::chunk::ChunkName;
-use crate::wad::chunk::gm_list_chunk;
+use crate::wad::chunk::gm_resource_list_chunk;
 use crate::wad::load::chunk::ChunkBounds;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
@@ -20,7 +20,8 @@ pub struct Functions {
     pub code_locals: Vec<CodeLocal>,
 }
 
-gm_list_chunk!(FUNC, Functions, Function);
+gm_resource_list_chunk!(FUNC, Functions, Function);
+impl crate::elem::GMResourceByID for Function {}
 
 impl Functions {
     #[must_use]

@@ -51,7 +51,7 @@ impl GMElement for GameObjects {
         }
 
         for (gm_ref, obj) in self.element_refs() {
-            writer.patch_pointer_list(pointer_list_pos, gm_ref)?;
+            writer.patch_pointer_list(pointer_list_pos, gm_ref.as_u32())?;
             writer.write_elem_ctx(obj, gm_ref)?;
         }
         Ok(())

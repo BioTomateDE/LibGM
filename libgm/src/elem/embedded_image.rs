@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use super::string::Strings;
 use crate::elem::GMElement;
-use crate::elem::GMNamedElement;
 use crate::elem::texture_page_item::TexturePageItem;
 use crate::prelude::*;
 use crate::wad::GMRef;
@@ -41,17 +39,6 @@ impl GMElement for EmbeddedImages {
 pub struct EmbeddedImage {
     pub name: GMRef<String>,
     pub texture_entry: GMRef<TexturePageItem>,
-}
-
-impl GMNamedElement for EmbeddedImage {
-    fn name_ref(&self) -> GMRef<String> {
-        self.name
-    }
-
-    fn validate_name(&self, _: &Strings) -> Result<()> {
-        // this will be a filename or path probably
-        Ok(())
-    }
 }
 
 impl GMElement for EmbeddedImage {

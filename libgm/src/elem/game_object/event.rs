@@ -199,7 +199,7 @@ impl GMElement for EventGroups {
 
         macro_rules! write_events {
             ($($field:ident $index:expr),*) => {{ $(
-                writer.patch_pointer_list(pointer_list_pos, GMRef::<()>::from_i32($index))?;
+                writer.patch_pointer_list(pointer_list_pos, $index)?;
                 writer.write_pointer_list(&self.$field)?;
             )* }};
         }

@@ -10,7 +10,7 @@ use crate::elem::texture_page::img::BZip2QoiHeader;
 use crate::prelude::*;
 use crate::util::fmt::hexdump;
 use crate::wad::GMVersion;
-use crate::wad::chunk::gm_list_chunk;
+use crate::wad::chunk::gm_resource_list_chunk;
 use crate::wad::data::Endianness;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
@@ -24,7 +24,8 @@ pub struct TexturePages {
     pub elems: Vec<TexturePage>,
 }
 
-gm_list_chunk!(TXTR, TexturePages, TexturePage);
+gm_resource_list_chunk!(TXTR, TexturePages, TexturePage);
+impl crate::elem::GMResourceByID for TexturePage {}
 
 impl GMElement for TexturePages {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
@@ -92,7 +93,7 @@ impl GMElement for TexturePages {
         let mut texture_block_size_placeholders = vec![0u32; count];
 
         for (gmref, texture_page) in self.element_refs() {
-            writer.patch_pointer_list(pointer_list_pos, gmref)?;
+            writer.patch_pointer_list(pointer_list_pos, gmref.as_u32())?;
 
             writer.write_u32(texture_page.scaled);
             writer.write_if_ver(

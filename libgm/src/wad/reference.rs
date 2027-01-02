@@ -6,6 +6,7 @@ use std::hash::Hash;
 use std::hash::Hasher;
 use std::marker::PhantomData;
 
+use crate::elem::GMResource;
 use crate::elem::string::Strings;
 use crate::prelude::*;
 use crate::util::fmt::typename;
@@ -46,7 +47,7 @@ const _: () = assert!(size_of::<EvilAssType>() == 4, "your c_int is too probably
 /// which needs the vector the elements are stored in.
 /// This means that removing or inserting elements in the middle of
 /// the list will shift all their `GMRef`s; breaking them.
-pub struct GMRef<T> {
+pub struct GMRef<T: GMResource> {
     /// The GameMaker ID / Index of this resource in the corresponding element vector.
     ///
     /// Depending on the platform, this has a niche in the all ones bitpattern (-1).
@@ -58,51 +59,51 @@ pub struct GMRef<T> {
     _marker: PhantomData<T>,
 }
 
-impl<T> Copy for GMRef<T> {}
-impl<T> Clone for GMRef<T> {
+impl<T: GMResource> Copy for GMRef<T> {}
+impl<T: GMResource> Clone for GMRef<T> {
     fn clone(&self) -> Self {
         *self
     }
 }
 
-impl<T> PartialEq for GMRef<T> {
+impl<T: GMResource> PartialEq for GMRef<T> {
     fn eq(&self, other: &Self) -> bool {
         self.as_i32() == other.as_i32()
     }
 }
-impl<T> Eq for GMRef<T> {}
+impl<T: GMResource> Eq for GMRef<T> {}
 
-impl<T> Hash for GMRef<T> {
+impl<T: GMResource> Hash for GMRef<T> {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.as_i32().hash(state);
     }
 }
 
-impl<T> From<GMRef<T>> for i32 {
+impl<T: GMResource> From<GMRef<T>> for i32 {
     fn from(gm_ref: GMRef<T>) -> Self {
         gm_ref.as_i32()
     }
 }
 
-impl<T> From<GMRef<T>> for u32 {
+impl<T: GMResource> From<GMRef<T>> for u32 {
     fn from(gm_ref: GMRef<T>) -> Self {
         gm_ref.as_u32()
     }
 }
 
-impl<T> From<GMRef<T>> for usize {
+impl<T: GMResource> From<GMRef<T>> for usize {
     fn from(gm_ref: GMRef<T>) -> Self {
         gm_ref.as_usize()
     }
 }
 
-impl<T> fmt::Debug for GMRef<T> {
+impl<T: GMResource> fmt::Debug for GMRef<T> {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         write!(f, "GMRef<{}#{}>", typename::<T>(), self.as_i32())
     }
 }
 
-impl<T> GMRef<T> {
+impl<T: GMResource> GMRef<T> {
     #[inline]
     #[must_use]
     pub const fn as_i32(self) -> i32 {

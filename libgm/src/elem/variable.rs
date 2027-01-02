@@ -10,7 +10,7 @@ use crate::prelude::*;
 use crate::wad::GMRef;
 use crate::wad::GMVersion;
 use crate::wad::chunk::ChunkName;
-use crate::wad::chunk::gm_list_chunk;
+use crate::wad::chunk::gm_resource_list_chunk;
 use crate::wad::load::chunk::ChunkBounds;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
@@ -24,7 +24,8 @@ pub struct Variables {
     pub modern_header: Option<VaroChunkHeaderWad15>,
 }
 
-gm_list_chunk!(VARI, Variables, Variable);
+gm_resource_list_chunk!(VARI, Variables, Variable);
+impl crate::elem::GMResourceByID for Variable {}
 
 impl GMElement for Variables {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {

@@ -3,7 +3,7 @@
 use crate::elem::GMElement;
 use crate::prelude::*;
 use crate::wad::Blob;
-use crate::wad::chunk::gm_list_chunk;
+use crate::wad::chunk::gm_resource_list_chunk;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
 
@@ -12,7 +12,8 @@ pub struct Audios {
     pub elems: Vec<Audio>,
 }
 
-gm_list_chunk!(AUDO, Audios, Audio);
+gm_resource_list_chunk!(AUDO, Audios, Audio);
+impl crate::elem::GMResourceByID for Audio {}
 
 impl GMElement for Audios {
     fn deserialize(reader: &mut DataReader) -> Result<Self> {
@@ -42,7 +43,7 @@ impl GMElement for Audios {
         }
 
         for (gmref, audio) in self.element_refs() {
-            writer.patch_pointer_list(pointer_list_pos, gmref)?;
+            writer.patch_pointer_list(pointer_list_pos, gmref.as_u32())?;
             writer.write_usize(audio.data.len())?;
             writer.write_bytes(&audio.data);
             if gmref.as_usize() != count - 1 {
