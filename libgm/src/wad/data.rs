@@ -47,8 +47,8 @@ use crate::elem::variable::Variables;
 use crate::elem::variable::VaroChunkHeaderWad15;
 use crate::prelude::*;
 use crate::wad::Blob;
-use crate::wad::GMVersion;
 use crate::wad::chunk::ChunkOrder;
+use crate::wad::version::GMVersion;
 use crate::wad::version::IdeVersion;
 
 /// Byte order (endianness) for integers and chunk names in data files.

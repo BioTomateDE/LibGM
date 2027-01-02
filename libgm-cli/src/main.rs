@@ -17,7 +17,6 @@ use libgm::log::LogLevel;
 use libgm::prelude::*;
 use libgm::wad::data::GMData;
 use libgm::wad::load::LoadingOptions;
-use libgm::wad::save::save_file;
 
 use self::cli::Args;
 use self::diff::print_diffs;
@@ -106,10 +105,10 @@ fn handle_file(path: &Path, args: &Args) -> Result<Duration> {
 
     if let Some(out_file) = &args.out {
         info!("Encoding data file {}", out_file.display());
-        save_file(&data, out_file)?;
+        libgm::save_file(&data, out_file)?;
     } else if args.in_place {
         info!("Encoding data file to same location");
-        save_file(&data, path)?;
+        libgm::save_file(&data, path)?;
     }
 
     Ok(time)

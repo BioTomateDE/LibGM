@@ -24,10 +24,10 @@ use crate::prelude::*;
 use crate::util::fmt::hexdump;
 use crate::util::init::vec_with_capacity;
 use crate::wad::GMRef;
-use crate::wad::GMVersion;
 use crate::wad::chunk::gm_resource_list_chunk;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
+use crate::wad::version::GMVersion;
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Codes {

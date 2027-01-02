@@ -1,4 +1,4 @@
-use libgm::wad::GMData;
+use libgm::wad::data::GMData;
 
 pub fn print_info(data: &GMData) {
     let g = &data.general_info;

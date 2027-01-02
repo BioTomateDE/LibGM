@@ -29,7 +29,7 @@
 //! use libgm::prelude::*;
 //!
 //! let path = "C:/Program Files (x86)/Steam/steamapps/common/Undertale/data.win";
-//! let data: GMData = libgm::wad::load_file(path)?;
+//! let data: GMData = libgm::load_file(path)?;
 //!
 //! let name: &str = data.strings.by_ref(data.general_info.display_name)?;
 //! let width = data.general_info.window_width;
@@ -47,7 +47,7 @@
 //! use libgm::elem::sprite::Sprite;
 //! use libgm::prelude::*;
 //!
-//! let mut data: GMData = libgm::wad::load_file("game.unx")?;
+//! let mut data: GMData = libgm::load_file("game.unx")?;
 //! let object: &mut GameObject = data.game_objects.by_name_mut("obj_mysteryman", &data.strings)?;
 //! object.solid = true;
 //! object.depth = 66666;
@@ -57,7 +57,7 @@
 //! let h: u32 = sprite.width;
 //! println!("Mysteryman's sprite dimensions are {w}x{h} pixels");
 //!
-//! libgm::wad::save_file(&data, "game_modded.unx")?;
+//! libgm::save_file(&data, "game_modded.unx")?;
 //! # Ok(()) }
 //! ```
 //!
@@ -138,19 +138,14 @@
 //! [UndertaleModTool](https://github.com/UnderminersTeam/UndertaleModTool).
 //! Version detection code, some element docstrings and other parts are taken from there.
 //! Huge shoutout to the Underminers Team!
+//!
+//! [`LoadingOptions`]: crate::wad::load::LoadingOptions
 
 const _: () = assert!(
     size_of::<usize>() >= size_of::<u32>(),
     "Cannot safely convert from u32 to usize on this platform. \
      Since GameMaker data files are 32-bit, this library will not function properly."
 );
-
-#[rustfmt::skip]
-#[cfg(doc)]
-use wad::{
-    load::{LoadingOptions, load_bytes, load_file},
-    save::{save_bytes, save_file},
-};
 
 // Private modules
 mod util;
@@ -172,8 +167,12 @@ pub mod wad; // this one's also important
 pub mod __spec {}
 
 // Convenience re-exports
-pub use self::error::Error;
-pub use self::error::Result;
+pub use crate::error::Error;
+pub use crate::error::Result;
+pub use crate::wad::load::load_bytes;
+pub use crate::wad::load::load_file;
+pub use crate::wad::save::save_bytes;
+pub use crate::wad::save::save_file;
 
 // Unstable rust features that the library could benefit from:
 // * Reflection -- `type_info` @ https://github.com/rust-lang/rust/issues/146922

@@ -11,9 +11,9 @@ pub use self::text_item::TextItemInstance;
 use crate::elem::GMElement;
 use crate::elem::room::tile::RoomTile;
 use crate::prelude::*;
-use crate::wad::GMVersion;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
+use crate::wad::version::GMVersion;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Assets {

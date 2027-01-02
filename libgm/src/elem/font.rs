@@ -9,10 +9,10 @@ use crate::elem::texture_page_item::TexturePageItem;
 use crate::prelude::*;
 use crate::wad::Blob;
 use crate::wad::GMRef;
-use crate::wad::GMVersion;
 use crate::wad::chunk::gm_asset_list_chunk;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
+use crate::wad::version::GMVersion;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Fonts {

@@ -5,9 +5,9 @@ use crate::elem::room::InstanceID;
 use crate::gml::Code;
 use crate::prelude::*;
 use crate::wad::GMRef;
-use crate::wad::GMVersion;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
+use crate::wad::version::GMVersion;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct RoomGameObject {

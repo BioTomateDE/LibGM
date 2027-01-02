@@ -2,8 +2,8 @@
 use crate::elem::GMElement;
 use crate::prelude::*;
 use crate::util::fmt::typename;
-use crate::wad::GMVersion;
 use crate::wad::save::writer::DataWriter;
+use crate::wad::version::GMVersion;
 
 // The element fields store `Option<T>`, so passing `Option<&T>` instead
 // of `&Option<T>` would require using `.as_ref()` in every call.

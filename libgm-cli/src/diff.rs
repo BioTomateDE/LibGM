@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 use std::fmt::Debug;
 
-use libgm::wad::GMData;
+use libgm::wad::data::GMData;
 use similar_asserts::SimpleDiff;
 
 pub fn print_diff<T: Debug + PartialEq + ?Sized>(old: &T, new: &T) {

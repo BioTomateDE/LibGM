@@ -5,10 +5,10 @@ use crate::elem::GMComplexElement;
 use crate::elem::GMElement;
 use crate::prelude::*;
 use crate::util::fmt::typename;
-use crate::wad::GMVersion;
 use crate::wad::data::Endianness;
 use crate::wad::data::GMData;
 use crate::wad::save::pointers::Pointer;
+use crate::wad::version::GMVersion;
 
 // The Default value should never be read.
 // This can only happen if there are zero existent chunks, though.

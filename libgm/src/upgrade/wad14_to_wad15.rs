@@ -9,7 +9,7 @@ use crate::gml::instruction::PushValue;
 use crate::gml::instruction::VariableType;
 use crate::log;
 use crate::prelude::*;
-use crate::wad::GMVersion;
+use crate::wad::version::GMVersion;
 
 /// Upgrades the data file from WAD 14 to WAD 15.
 ///

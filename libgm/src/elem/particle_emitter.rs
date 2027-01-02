@@ -2,10 +2,10 @@ use crate::elem::GMElement;
 use crate::elem::sprite::Sprite;
 use crate::gm_enum::gm_enum;
 use crate::wad::GMRef;
-use crate::wad::GMVersion;
 use crate::wad::chunk::gm_resource_list_chunk;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
+use crate::wad::version::GMVersion;
 // SPDX-License-Identifier: GPL-3.0-only
 use crate::{log, prelude::*};
 

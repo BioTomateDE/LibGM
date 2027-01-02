@@ -18,9 +18,9 @@ use crate::elem::GMElement;
 use crate::prelude::*;
 use crate::util::assert::assert_int;
 use crate::util::fmt::typename;
-use crate::wad::GMVersion;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
+use crate::wad::version::GMVersion;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum EventGroup {

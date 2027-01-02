@@ -11,10 +11,10 @@ use crate::elem::validate_identifier;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
 use crate::wad::GMRef;
-use crate::wad::GMVersion;
 use crate::wad::chunk::gm_list_chunk;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
+use crate::wad::version::GMVersion;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TextureGroupInfos {

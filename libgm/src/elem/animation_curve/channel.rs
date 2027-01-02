@@ -3,9 +3,9 @@
 use crate::elem::GMElement;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
-use crate::wad::GMVersion;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
+use crate::wad::version::GMVersion;
 
 gm_enum!(
 /// The curve type determines how points flow to each other in a channel.

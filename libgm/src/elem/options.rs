@@ -10,10 +10,10 @@ use crate::elem::GMElement;
 use crate::elem::texture_page_item::TexturePageItem;
 use crate::prelude::*;
 use crate::wad::GMRef;
-use crate::wad::GMVersion;
 use crate::wad::chunk::ChunkName;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
+use crate::wad::version::GMVersion;
 
 /// Most (if not all) of these options are probably unused and remnant from GM8.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

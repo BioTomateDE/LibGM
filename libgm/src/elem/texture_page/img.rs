@@ -12,8 +12,8 @@ pub use self::bz2::BZip2QoiHeader;
 use crate::elem::texture_page::BZ2_QOI_HEADER;
 use crate::prelude::*;
 use crate::wad::Blob;
-use crate::wad::GMVersion;
 use crate::wad::save::writer::DataWriter;
+use crate::wad::version::GMVersion;
 
 /// An image format indicating how the underlying data of a [`GMImage`] is
 /// stored.

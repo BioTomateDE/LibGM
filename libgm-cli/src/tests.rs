@@ -7,7 +7,6 @@ use clap::ValueEnum;
 use libgm::prelude::*;
 use libgm::wad::data::GMData;
 use libgm::wad::load::load_bytes;
-use libgm::wad::save::save_bytes;
 
 use crate::info;
 
@@ -52,7 +51,7 @@ pub fn perform(data: &GMData, tests: &[Test], path: &Path) -> Result<()> {
             }
             Test::Builder => {
                 info!("Performing Builder Test");
-                save_bytes(data)?;
+                libgm::save_bytes(data)?;
             }
             Test::Reparse => {
                 info!("Performing Reparse Test");
@@ -72,7 +71,7 @@ pub fn perform(data: &GMData, tests: &[Test], path: &Path) -> Result<()> {
 }
 
 fn reparse(data: &GMData, path: &Path) -> Result<()> {
-    let serialized: Vec<u8> = save_bytes(data)?;
+    let serialized: Vec<u8> = libgm::save_bytes(data)?;
 
     let meta = std::fs::metadata(path).ctx_any("fetching metadata of data file")?;
     if meta.len() != serialized.len() as u64 {

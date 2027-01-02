@@ -8,7 +8,7 @@ use crate::elem::GMResource;
 use crate::elem::string::Strings;
 use crate::prelude::*;
 use crate::util::fmt::hexdump;
-use crate::wad::GMVersion;
+use crate::wad::version::GMVersion;
 
 /// The 35 chunk names.
 ///

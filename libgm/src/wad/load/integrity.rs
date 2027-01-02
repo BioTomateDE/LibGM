@@ -4,8 +4,8 @@ use std::fmt::UpperHex;
 
 use crate::gml::instruction::DataType;
 use crate::prelude::*;
-use crate::wad::GMVersion;
 use crate::wad::load::reader::DataReader;
+use crate::wad::version::GMVersion;
 
 impl DataReader<'_, '_> {
     /// Ensures the reader is at the specified position.

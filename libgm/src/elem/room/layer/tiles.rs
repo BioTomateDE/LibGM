@@ -6,9 +6,9 @@ use crate::elem::tileset::Tileset;
 use crate::prelude::*;
 use crate::util::init::vec_with_capacity;
 use crate::wad::GMRef;
-use crate::wad::GMVersion;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
+use crate::wad::version::GMVersion;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Tiles {

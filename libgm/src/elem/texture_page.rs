@@ -9,11 +9,11 @@ use crate::elem::GMElement;
 use crate::elem::texture_page::img::BZip2QoiHeader;
 use crate::prelude::*;
 use crate::util::fmt::hexdump;
-use crate::wad::GMVersion;
 use crate::wad::chunk::gm_resource_list_chunk;
 use crate::wad::data::Endianness;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
+use crate::wad::version::GMVersion;
 
 pub(crate) const PNG_HEADER: [u8; 8] = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]; // "‰PNG␍␊␚␊"
 pub(crate) const BZ2_QOI_HEADER: &[u8; 4] = b"2zoq"; // reversed "qoz2" cuz little endian

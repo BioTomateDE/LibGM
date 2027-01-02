@@ -1,11 +1,11 @@
 use crate::log;
 // SPDX-License-Identifier: GPL-3.0-only
 use crate::prelude::*;
-use crate::wad::GMVersion;
 use crate::wad::chunk::ChunkName;
 use crate::wad::data::Endianness;
 use crate::wad::save::writer::DataWriter;
 use crate::wad::save::writer::LastChunk;
+use crate::wad::version::GMVersion;
 
 impl DataWriter<'_> {
     /// Write a 4 character ASCII GameMaker chunk name.

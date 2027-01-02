@@ -3,9 +3,9 @@ use crate::elem::GMElement;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
 use crate::wad::Blob;
-use crate::wad::GMVersion;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
+use crate::wad::version::GMVersion;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BitmapData {

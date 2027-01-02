@@ -16,11 +16,11 @@ mod txtr;
 
 use crate::elem::GMElement;
 use crate::prelude::*;
-use crate::wad::GMVersion;
-use crate::wad::GMVersion::*;
 use crate::wad::chunk::ChunkName;
 use crate::wad::chunk::ChunkName::*;
 use crate::wad::load::reader::DataReader;
+use crate::wad::version::GMVersion;
+use crate::wad::version::GMVersion::*;
 use crate::wad::version::IdeVersion;
 
 type CheckerFn = fn(&mut DataReader) -> Result<Option<GMVersion>>;

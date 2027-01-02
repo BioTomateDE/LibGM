@@ -16,13 +16,7 @@ use std::fmt;
 use std::ops::Deref;
 use std::ops::DerefMut;
 
-pub use self::data::GMData;
-pub use self::load::load_bytes;
-pub use self::load::load_file;
 pub use self::reference::GMRef;
-pub use self::save::save_bytes;
-pub use self::save::save_file;
-pub use self::version::GMVersion;
 
 /// A wrapper struct that holds a vector, slice or array.
 ///

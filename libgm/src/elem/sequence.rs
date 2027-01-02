@@ -12,10 +12,10 @@ use crate::elem::GMElement;
 use crate::gm_enum::gm_enum;
 use crate::prelude::*;
 use crate::util::init::hashmap_with_capacity;
-use crate::wad::GMVersion;
 use crate::wad::chunk::gm_asset_list_chunk;
 use crate::wad::load::reader::DataReader;
 use crate::wad::save::writer::DataWriter;
+use crate::wad::version::GMVersion;
 
 /// This struct belong to the chunk SEQN.
 /// Sprites can _also_ contain sequences (not by reference; the actual data).

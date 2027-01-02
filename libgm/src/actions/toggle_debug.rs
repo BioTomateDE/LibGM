@@ -13,7 +13,7 @@ use crate::gml::Code;
 use crate::gml::instruction::InstanceType;
 use crate::gml::instruction::Instruction;
 use crate::prelude::*;
-use crate::wad::GMVersion;
+use crate::wad::version::GMVersion;
 
 /// Tries to enable or disable debug mode, based on the argument.
 ///
