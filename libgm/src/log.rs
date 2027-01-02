@@ -9,7 +9,32 @@ pub enum LogLevel {
     Warn,
 }
 
+// These impls are kinda useless cuz people using the `log` feature will probably
+// only care about that logging facade, but yk. free impls.
+#[cfg(feature = "log")]
+impl From<LogLevel> for ::log::Level {
+    fn from(log_level: LogLevel) -> Self {
+        match log_level {
+            LogLevel::Info => Self::Info,
+            LogLevel::Warn => Self::Warn,
+        }
+    }
+}
+
+#[cfg(feature = "log")]
+impl From<LogLevel> for ::log::LevelFilter {
+    fn from(log_level: LogLevel) -> Self {
+        match log_level {
+            LogLevel::Info => Self::Info,
+            LogLevel::Warn => Self::Warn,
+        }
+    }
+}
+
 /// A boxed logger function/closure.
+///
+/// Don't be confused by the [`Error`]: this closure getting called does not mean that an
+/// error occured. I could've used a [`String`] but then there wouldn't be any context chain.
 pub type Logger = Box<dyn FnMut(crate::Error, LogLevel) + core::panic::RefUnwindSafe>;
 
 /// The logger used by `LoadingOptions::default`.
@@ -18,9 +43,9 @@ pub type Logger = Box<dyn FnMut(crate::Error, LogLevel) + core::panic::RefUnwind
 #[expect(clippy::needless_pass_by_value)]
 pub fn default_logger(error: crate::Error, level: LogLevel) {
     match level {
-        // TODO: should this print to stderr?
-        LogLevel::Info => println!("\x1B[1m[INFO]\x1B[22m {error}"),
-        LogLevel::Warn => println!("\x1B[33;1m[WARN]\x1B[22m {error}\x1B0m"),
+        // Maybe stdout would be better, we're doing stderr for now.
+        LogLevel::Info => eprintln!("\x1B[1m[INFO]\x1B[22m {error}"),
+        LogLevel::Warn => eprintln!("\x1B[33;1m[WARN]\x1B[22m {error}\x1B0m"),
     }
 }
 
