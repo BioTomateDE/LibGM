@@ -139,7 +139,6 @@
 //! Version detection code, some element docstrings and other parts are taken from there.
 //! Huge shoutout to the Underminers Team!
 
-// Const assertion for soundness
 const _: () = assert!(
     size_of::<usize>() >= size_of::<u32>(),
     "Cannot safely convert from u32 to usize on this platform. \
@@ -185,6 +184,8 @@ pub use self::error::Result;
 //   -> Proper macro paths; stop exporting at crate root
 //   -> No need to re-export macros within the crate
 //   -> Migrate `macro_rules!` to `macro`; slightly nicer syntax
+// * Proper trait sealing -- `impl_restriction` @ https://github.com/rust-lang/rust/issues/105077
+//   -> Get rid of `trait Sealed {}` stuff and replace it with `pub trait impl(crate) ...`
 // * Const traits -- too many feature gates
 //   -> can more functions const, perhaps turn some stuff into constants
 //   -> can replace `matches!` with `==` in const fns
