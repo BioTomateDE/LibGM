@@ -152,6 +152,7 @@ fn main() {
     };
 
     let mut benches: Vec<Duration> = Vec::new();
+    let mut failures: usize = 0;
 
     let last_idx = files.len() - 1;
     for (idx, data_file_path) in files.into_iter().enumerate() {
@@ -159,24 +160,45 @@ fn main() {
             Ok(time) => benches.push(time),
             Err(e) => {
                 log_error(e);
+                failures += 1;
                 if args.fatal {
                     std::process::exit(2);
                 }
             }
         }
-        if idx != last_idx {
+        if idx < last_idx {
             println!();
         }
     }
 
-    if args.bench && benches.len() > 1 {
+    let count = args.files.len();
+    let data_files_str =
+        if count == 1 { format_args!("data file") } else { format_args!("{count} data files") };
+    if args.bench && !benches.is_empty() {
         let total_time: Duration = benches.iter().sum();
-        let count = benches.len(); // only successfully parsed data files
-        info!("Loading all {count} data files took {total_time:.4?}");
+        if failures > 0 {
+            if count == 1 {
+                info!("Loading data file took {total_time:.4?} (failed)");
+            } else {
+                info!("Loading {count} data files took {total_time:.4?} ({failures} failures)");
+            }
+        } else {
+            info!("Loading {data_files_str} took {total_time:.4?}");
+        }
+    } else if failures > 0 {
+        if count == 1 {
+            info!("Loading data file failed");
+        } else {
+            info!("Loaded {count} data files ({failures} failed)");
+        }
     } else {
-        info!("Done");
+        info!("Successfully loaded {data_files_str}");
+    }
+
+    if failures > 0 {
+        std::process::exit(2);
     }
 }
 
-// TODO: Overhaul the CLI: Allow for viewing of relevant data, exporting
-// assembly and more       Maybe move the CLI to a different repo / publish it?
+// TODO: Overhaul the CLI: Allow for viewing of relevant data, exporting assembly and more
+//       Maybe move the CLI to a different repo / publish it?
