@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //! Not the cleanest code lol
 
-use libgm::prelude::*;
 use libgm::elem::texture_page_item::TexturePageItem;
+use libgm::prelude::*;
 
 #[derive(Debug, Clone, Default)]
 struct Pools {
