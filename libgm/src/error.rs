@@ -35,13 +35,14 @@
 //! Examples: `bail!("Expected x, got {y}")` or `.ok_or("Code parent not set")?`.
 
 use std::borrow::Cow;
-use std::fmt::Display;
-use std::fmt::Formatter;
-use std::fmt::Write;
+use std::fmt;
 
 /// A LibGM error.
 ///
 /// Contains an error message and a context chain.
+///
+/// When [displayed](fmt::Display::display), it will write the entire chain.
+/// Use [`.message()`](Self::message) if you only want the base message.
 ///
 /// For more information, see the [module level documentation][self].
 #[derive(Debug)]
@@ -50,25 +51,33 @@ pub struct Error {
     context: Vec<String>,
 }
 
+#[allow(clippy::missing_const_for_fn)] // keep room open for making it a single vec
 impl Error {
     /// Creates a new [`Error`] with the given message.
     ///
     /// The context chain will be empty.
     #[inline]
     #[must_use]
-    pub const fn new(message: String) -> Self {
+    pub fn new(message: String) -> Self {
         Self { message, context: Vec::new() }
     }
 
     /// Creates a new [`Error`] with the given message.
     ///
-    /// This function is marked as *cold*, meaning the compiler assumes this is unlikely to happen
-    /// and can make some optimizations based on that.
+    /// This function is marked as *cold*, meaning the compiler assumes this
+    /// is unlikely to happen and can make some optimizations based on that.
     #[inline]
     #[cold]
     #[must_use]
-    pub const fn new_cold(message: String) -> Self {
+    pub fn new_cold(message: String) -> Self {
         Self::new(message)
+    }
+
+    /// The error message.
+    #[inline]
+    #[must_use]
+    pub fn message(&self) -> &String {
+        &self.message
     }
 
     /// Pushes context to the end of the context chain, in-place.
@@ -87,46 +96,39 @@ impl Error {
         self
     }
 
-    /// Prints out the chain with the specified arrow character.
+    /// The context chain of this error.
     ///
-    /// This will span multiple lines: one for the required message
-    /// and one more for each string in the context chain.
-    ///
-    /// The context chain will be printed in forward order and the word
-    /// "while" will be inserted before each context string.
-    ///
-    /// NOTE: Printing the chain is preferred over using the [`Display`] trait
-    /// directly. Otherwise, the context chain is lost.
-    #[must_use]
-    pub fn chain_with(&self, arrow: &str) -> String {
-        let mut output = self.message.clone();
-        for context in &self.context {
-            let _ = write!(output, "\n{arrow} while {context}");
-        }
-        output
-    }
-
-    /// Prints out the error chain with `>` or `↳` as an arrow character, depending on the OS.
-    ///
-    /// For more information about printing chains, see [`Self::chain_with`].
+    /// This does not include the base message.
+    /// The innermost context part will be the first element.
     #[inline]
     #[must_use]
-    pub fn chain(&self) -> String {
-        let ch = if cfg!(target_os = "windows") {
-            // Windows usually can't display these arrows correctly
-            ">"
-        } else {
-            "↳"
-        };
-        self.chain_with(ch)
+    pub fn chain(&self) -> &[String] {
+        &self.context
     }
 }
 
-/// NOTE: The `Display` implementation only prints out the root message.
-/// To use the context chain, consider printing using [`Error::chain`] instead.
-impl Display for Error {
-    fn fmt(&self, f: &mut Formatter) -> std::fmt::Result {
-        f.write_str(&self.message)
+/// Prints out the error with its chain on multiple lines.
+///
+/// The arrow character will be `>` on Windows and `↳` everywhere else.
+///
+/// The context chain will be printed in forward order and the word
+/// "while" will be inserted before each context string.
+///
+/// If you want to customize the format, you can retrieve the message and chain
+/// using [`.message()`](Self::message) and [`.chain()`](Self::chain).
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        let arrow = if cfg!(target_os = "windows") {
+            // Windows usually can't display these arrows correctly
+            '>'
+        } else {
+            '↳'
+        };
+        f.write_str(&self.message)?;
+        for context in &self.context {
+            write!(f, "\n{arrow} while {context}")?;
+        }
+        Ok(())
     }
 }
 
@@ -168,6 +170,12 @@ impl StringLike for String {
 impl StringLike for Cow<'_, str> {
     fn into_string(self) -> String {
         self.into_owned()
+    }
+}
+
+impl StringLike for Box<str> {
+    fn into_string(self) -> String {
+        self.into_string()
     }
 }
 

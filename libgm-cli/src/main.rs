@@ -30,15 +30,15 @@ fn logger(error: Error, level: LogLevel) {
 }
 
 fn log_info(message: impl Into<Error>) {
-    println!("\x1B[1m[INFO]\x1B[22m {}", message.into().chain());
+    println!("\x1B[1m[INFO]\x1B[22m {}", message.into());
 }
 
 fn log_warn(message: impl Into<Error>) {
-    println!("\x1B[33;1m[WARN]\x1B[22m {}\x1B[0m", message.into().chain());
+    println!("\x1B[33;1m[WARN]\x1B[22m {}\x1B[0m", message.into());
 }
 
 fn log_error(message: impl Into<Error>) {
-    println!("\x1B[31;1m[ERROR]\x1B[22m {}\x1B[0m", message.into().chain());
+    println!("\x1B[31;1m[ERROR]\x1B[22m {}\x1B[0m", message.into());
 }
 
 #[clippy::format_args]

@@ -839,7 +839,7 @@ fn read_variable(reader: &mut DataReader, raw_instance_type: i16) -> Result<Code
         .variable_occurrences
         .get(&occurrence_position)
         .ok_or_else(|| {
-            format!("Could not find variable with occurrence position {occurrence_position}")
+            err!("Could not find variable with occurrence position {occurrence_position}")
         })
         .ctx(CTX)?;
 

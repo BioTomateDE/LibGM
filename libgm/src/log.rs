@@ -19,8 +19,8 @@ pub type Logger = Box<dyn FnMut(crate::Error, LogLevel) + core::panic::RefUnwind
 pub fn default_logger(error: crate::Error, level: LogLevel) {
     match level {
         // TODO: should this print to stderr?
-        LogLevel::Info => println!("\x1B[1m[INFO]\x1B[22m {}", error.chain()),
-        LogLevel::Warn => println!("\x1B[33;1m[WARN]\x1B[22m {}\x1B0m", error.chain()),
+        LogLevel::Info => println!("\x1B[1m[INFO]\x1B[22m {error}"),
+        LogLevel::Warn => println!("\x1B[33;1m[WARN]\x1B[22m {error}\x1B0m"),
     }
 }
 

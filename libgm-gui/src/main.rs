@@ -332,12 +332,12 @@ fn load_data_file_(path: &Path) -> bool {
     let data = match loader.load_file(path) {
         Ok(gmdata) => gmdata,
         Err(error) => {
-            log::error!("{}\n", error.chain());
+            log::error!("{error}\n");
             return false;
         }
     };
     if let Err(error) = data.validate_names() {
-        log::warn!("{}", error.chain());
+        log::warn!("{error}");
     }
 
     let g = &data.general_info;
